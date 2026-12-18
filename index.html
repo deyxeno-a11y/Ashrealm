@@ -816,7 +816,6 @@ function startValley(){
   clearTimeout(autoTimer);step=0;repeat=!!hero.awoke;box.hidden=false;next.hidden=false;
   if(repeat){if(questTwo===0)showSpeech(false,'За часовней появились Пепельные волки и осквернённый страж. Их пробудил Великий Пеплопад. Победи троих и возвращайся ко мне.','Принять задание','Следы Пеплопада · Глава I');else if(questTwo===2)showSpeech(false,'Ты справился. В пепле осталось эхо старой клятвы. Возьми награду: 150 опыта, 75 золота и Пепельный клинок.','Завершить квест','Следы Пеплопада · Награда');else showSpeech(false,questTwo===1?'Победи чудовищ у часовни. Я буду ждать тебя здесь.':'Пепельный клинок напомнит тебе о прошлом. Скоро мы отправимся дальше.','До встречи','Следы Пеплопада');}
   else storyPage();
-  else storyPage();
   next.focus();
   scheduleAutoSpeech();
  }
