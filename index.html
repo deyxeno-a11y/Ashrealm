@@ -412,6 +412,34 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
 @keyframes ashVerse{0%,100%{opacity:0}18%,81%{opacity:1}0%{transform:translateY(9px)}100%{transform:translateY(-4px)}}
 @media(max-height:480px){#awakening p{top:61%;font-size:18px;width:80%}#awakening button{bottom:8px}}
 @media(prefers-reduced-motion:reduce){#awakening i,#awakening .soot,#awakening .flare{display:none}#awakening p span{transform:none!important}}
+
+#valley{position:fixed;inset:0;z-index:15;overflow:hidden;isolation:isolate;background:linear-gradient(#090f20a8,transparent 28%,transparent 78%,#081021ad),url(ash-chapel.png) center/cover;color:#ffebc6;touch-action:manipulation;--body:min(29vw,32vh,235px);font:16px Georgia,serif}
+#valley button,#valley .badge,#valley aside{border:1px solid #c49d59;background:linear-gradient(135deg,#223747f5,#081322f5);color:#ffe5b2;box-shadow:inset 0 0 0 3px #070e18a1,0 4px 14px #050b18aa;padding:12px;border-radius:8px;font:inherit;min-height:44px}
+#valley header,#valley footer{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:auto 3% max(12px,env(safe-area-inset-bottom));width:auto;transform:none;z-index:4;pointer-events:auto;gap:8px}
+#valley header{bottom:auto;top:max(10px,env(safe-area-inset-top))}
+#valley .badge{font-size:14px;overflow-wrap:anywhere}
+#valley small{display:block;font:13px/1.4 system-ui;color:#eadfcb}
+#valley #firstTask{text-align:left;border-left:3px solid #f6c55b}
+#valley #keeper,#wanderKnight{position:absolute;transform:translate(-50%,-94%);width:var(--body);height:var(--body);padding:0;background:transparent;border:none;box-shadow:none}
+#valley #keeper{left:68%;top:59%;background:url(elira.png) center/contain no-repeat;filter:drop-shadow(0 5px 4px #160b06aa)}
+#wanderKnight{pointer-events:none;background:url(ash-knight.png) 0 0/300% 300%;filter:drop-shadow(0 6px 5px #140f0b88)}
+#keeper b{position:absolute;bottom:101%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0b1824d9;border-radius:5px;padding:5px 9px;color:#ffe1a4;font:14px Georgia}
+#keeper em{position:absolute;bottom:calc(100% + 27px);left:50%;font:bold 34px Georgia;color:#ffdc58;text-shadow:0 1px 4px black;animation:questBob 1.6s ease-in-out infinite alternate}
+@keyframes questBob{to{transform:translateY(-6px)}}
+#valley aside{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(94%,610px);padding:18px 22px;max-height:75%;overflow:auto}
+#valley #talkFace{float:left;width:clamp(62px,13vw,106px);aspect-ratio:4/5;background:url(elira.png) 42% 6%/210% auto no-repeat #172634;border:1px solid #bf9954;border-radius:50% 50% 8px 8px;margin:0 15px 6px 0}
+#valley #talkFace.knightFace{background:url(ash-knight.png) 7% 1%/530% auto no-repeat #281f20}
+#valley #talkLine{min-height:5.8em;cursor:pointer}
+#valley #talkNote{clear:both}
+#valley aside:not([hidden]){animation:valleyTalk .3s ease-out}
+@keyframes valleyTalk{from{opacity:0;transform:translate(-50%,12px)}}
+@media(max-width:600px){#valley #talkLine{min-height:10em}}
+@media(prefers-reduced-motion:reduce){#valley aside:not([hidden]),#keeper em{animation:none}}
+#valley aside p{line-height:1.45;margin:10px 0;color:#f6eee4}
+#valley aside div{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#valley #talkNext{background:linear-gradient(#f8ce87,#b97a37);color:#1b1420;font-weight:bold}
+@media(max-width:600px){#valley{--body:min(36vw,25vh);font-size:14px}#valley header{flex-wrap:wrap}#valley .badge,#valley button{padding:9px}#valley #keeper{top:60%}#keeper b{font-size:12px}#valley aside{padding:13px}}
+@media(max-height:480px){#valley{--body:25vh;font-size:13px}#valley #keeper{top:64%}#valley header,#valley footer{gap:4px}#valley button,#valley .badge{padding:6px}#valley aside{padding:10px 16px}}
 </style>
 <canvas id="world"></canvas><div id="auth"><div id="gateFire" aria-hidden="true"></div><main><h1>ASHREALM</h1><div id="gate" class="box"></div></main></div>
 <div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><div id="cameraTools"><div>Лес <button id="scaleDown" aria-label="Отдалить">−</button><button id="scaleValue" title="Сбросить масштаб">100%</button><button id="scaleUp" aria-label="Приблизить">+</button></div><button id="nameMode"></button></div><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
@@ -604,14 +632,14 @@ function accountLobby(){
  const hero=acc.ashKnightV1;
  $('auth').classList.add('chooseKnight');
  gate('<small>ВЫБОР КЛАССА</small><h2>Пепельный рыцарь</h2><button id="knightPreview" type="button" aria-label="Пепельный рыцарь. Показать удар"><span class="knightCard"></span><span class="previewTag">Показать удар</span></button><b>Двуручный меч · Тяжёлая броня</b><p>Удары и полученный урон копят ярость. При полной шкале следующий удар наносит двойной урон.</p>'+
- (hero?'<h2 id="knightName"></h2><button type="button" class="big" id="go">На тренировку</button>':'<label for="nick">Имя рыцаря</label>'+field('Имя рыцаря','Создать рыцаря'))+
+ (hero?'<h2 id="knightName"></h2><button type="button" class="big" id="go">Войти в мир</button>':'<label for="nick">Имя рыцаря</label>'+field('Имя рыцаря','Создать рыцаря'))+
  '<small id="accountHeading"></small><button type="button" id="export" class="big">Скачать сохранение</button><button type="button" id="out" class="big">Выйти из аккаунта</button>');
  const preview=$('knightPreview');
  preview.onclick=()=>preview.classList.add('previewStrike');
  preview.addEventListener('animationend',e=>{if(e.animationName==='greatStrike')preview.classList.remove('previewStrike')});
  $('accountHeading').textContent='Аккаунт · '+acc.name;
  action('export',backup);action('out',login);
- if(hero){$('knightName').textContent=hero.name;action('go',startDuel);
+ if(hero){$('knightName').textContent=hero.name;action('go',startValley);
  $('go').insertAdjacentHTML('afterend','<button type="button" id="replayAsh" class="big">Повторить пролог</button>');
  action('replayAsh',()=>playAwakening(accountLobby));return}
  $('nick').value=acc.name;
@@ -626,8 +654,126 @@ function accountLobby(){
    $('go').disabled=cloudBlocked;
    $('err').textContent=cloudBlocked?'Сохранение изменилось. Выйди и войди снова.':'Не удалось сохранить героя. Попробуй ещё раз.';return;
   }
-  save();playAwakening(startDuel);
+  save();playAwakening(startValley);
  });
+}
+// Commit the quest flag and its reward together, using the existing account version.
+async function claimAwakening(){
+ const hero=acc.ashKnightV1;
+ if(hero.awoke)return;
+ if(cloudBusy||cloudBlocked||cloudVersion===null)throw Error('busy');
+ const gold=hero.gold??0;
+ if(!Number.isSafeInteger(gold+100))throw Error('balance');
+ const updated={...hero,gold:gold+100,awoke:true};
+ const payload={...acc,ashKnightV1:updated};
+ cloudBusy=true;
+ try{
+  const v=await cloudCall('ash_test_write',{nick:acc.name.toLowerCase(),payload,expected:cloudVersion});
+  if(v===null){cloudBlocked=true;throw Error('version')}
+  Object.assign(hero,updated);cloudVersion=v;cloudLast=JSON.stringify(payload);save();
+ }finally{cloudBusy=false}
+}
+function startValley(){
+ if($('valley'))return;
+ const hero=acc.ashKnightV1,root=document.createElement('section');
+ root.id='valley';
+ root.innerHTML=`<header><div class="badge"><b id="valleyName"></b><small id="valleyGold"></small></div><div class="badge">Пепельная долина<small>Старая часовня</small></div><button id="valleyExit">Назад</button></header>
+ <button id="keeper"><em id="questSign">!</em><b>Хранительница Элира</b></button><div id="wanderKnight"></div>
+ <footer><button id="firstTask"></button><button id="practice">Тренировка</button></footer>
+ <aside hidden role="dialog" aria-label="Разговор с Элирой" id="eliraTalk"><span id="talkFace" aria-hidden="true"></span><b id="talkWho"></b><p id="talkLine"></p><small id="talkNote"></small><div><button id="talkBack">Закрыть</button><button id="talkNext"></button></div></aside>`;
+ $('auth').hidden=true;document.body.append(root);
+ $('valleyName').textContent=hero.name;
+ const actor=$('wanderKnight'),npc=$('keeper'),box=$('eliraTalk'),task=$('firstTask'),next=$('talkNext');
+ let x=.29,y=.74,goal=null,raf=0,prev=0,step=0,saving=false,side=1;
+ function refresh(){
+  $('valleyGold').textContent='Золото · '+(hero.gold??0);
+  $('questSign').hidden=!!hero.awoke;
+  task.innerHTML=hero.awoke?'✓ Первое знакомство<small>Завершено · Элира</small>':'◆ Первое знакомство<small>Поговорить с Элирой →</small>';
+ }
+ function position(frame=0){
+  actor.style.left=x*100+'%';actor.style.top=y*100+'%';
+  actor.style.transform='translate(-50%,-94%) scaleX('+side+')';
+  actor.style.backgroundPosition=frame%3*50+'% '+Math.floor(frame/3)*50+'%';
+  actor.style.zIndex=y*root.clientHeight>=npc.offsetTop?'2':'0';npc.style.zIndex='1';
+ }
+ const story=[
+  [0,'Ты очнулся! Тише… Не спеши вставать. Ты помнишь, как тебя зовут?'],
+  [1,'Я… '+hero.name+'. А это место я знаю. Только здесь всегда звонили колокола. Кто ты?'],
+  [0,'Я Элира, хранительница часовни. Добро пожаловать в Пепельную долину, '+hero.name+'. Когда-то отсюда были видны башни Астериона.'],
+  [1,'Астерион… Я стоял у ворот. Помню, как из храма вырвалось пламя. Что стало с городом?'],
+  [0,'В ту ночь король попытался подчинить Вечное пламя. К утру город засыпало пеплом. Мы зовём ту ночь Великим Пеплопадом.'],
+  [1,'Но это было вчера. На моём мече ещё не остыл пепел.'],
+  [0,'Для тебя — вчера. Для меня прошло триста семнадцать лет. Перед последним боем ты попросил меня хранить здесь уголёк и ждать, пока он вспыхнет снова.'],
+  [1,'Значит, ты всё это время ждала меня?'],
+  [0,'Да. Сегодня на рассвете уголёк вспыхнул, и я услышала твой голос. Возьми этот кошель. Ты оставил его мне у ворот. Печать на нём поможет тебе вспомнить остальное.']
+ ];
+ let typing=0,full='',repeat=false;
+ const line=$('talkLine'),face=$('talkFace'),note=$('talkNote');
+ function reveal(){
+  clearInterval(typing);typing=0;line.textContent=full;
+ }
+ function showSpeech(player,words,button,info){
+  clearInterval(typing);typing=0;full=words;
+  $('talkWho').textContent=player?hero.name:'Хранительница Элира';
+  face.className=player?'knightFace':'';
+  if(face.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   face.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:320});
+  }
+  next.textContent=button;note.textContent=info;line.textContent='';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){reveal();return}
+  let n=0;
+  typing=setInterval(()=>{n+=2;line.textContent=full.slice(0,n);if(n>=full.length)reveal()},40);
+ }
+ function storyPage(){
+  const [player,words]=story[step];
+  showSpeech(player,words,step===story.length-1?'Забрать 100 золота':'Далее ›','Первое знакомство · '+(step+1)+' / '+story.length);
+ }
+ function talk(){
+  step=0;repeat=!!hero.awoke;box.hidden=false;next.hidden=false;
+  if(repeat)showSpeech(false,'Рада снова видеть тебя, '+hero.name+'. Помни, ты дал клятву у ворот не один.','До встречи','Первое знакомство · Завершено');
+  else storyPage();
+  next.focus();
+ }
+ line.onclick=reveal;
+ function walk(now){
+  const dt=prev?Math.min(.06,(now-prev)/1000):0;prev=now;
+  const w=root.clientWidth,h=root.clientHeight,dx=(goal.x-x)*w,dy=(goal.y-y)*h;
+  const dist=Math.hypot(dx,dy),pace=Math.max(120,actor.offsetWidth*1.65)*dt;
+  if(dist<=Math.max(1,pace)){
+   x=goal.x;y=goal.y;const meet=goal.meet;goal=null;raf=prev=0;
+   if(meet)side=1;position();if(meet)talk();return;
+  }
+  if(Math.abs(dx)>2)side=dx<0?-1:1;
+  x+=dx/dist*pace/w;y+=dy/dist*pace/h;position([3,4,5,4][Math.floor(now/110)%4]);
+  raf=requestAnimationFrame(walk);
+ }
+ function go(a,b,meet=false){
+  if(saving||!box.hidden)return;
+  goal={x:a,y:b,meet};if(!raf)raf=requestAnimationFrame(walk);
+ }
+ npc.onclick=task.onclick=()=>go(.68-actor.offsetWidth*.79/root.clientWidth,npc.offsetTop/root.clientHeight+.018,true);
+ root.onclick=e=>{
+  if(e.target!==root)return;
+  go(Math.max(.18,Math.min(.82,e.clientX/root.clientWidth)),Math.max(.52,Math.min(.77,e.clientY/root.clientHeight)));
+ };
+ $('talkBack').onclick=()=>{if(!saving){reveal();box.hidden=true}};
+ next.onclick=async()=>{
+  if(saving)return;
+  if(typing){reveal();return}
+  if(hero.awoke||repeat){box.hidden=true;return}
+  if(step<story.length-1){step++;storyPage();return}
+  saving=true;next.disabled=true;$('talkNote').textContent='Сохранение…';
+  try{
+   await claimAwakening();refresh();
+   showSpeech(false,'Видишь два скрещённых клинка на печати? Один твой. Когда вспомнишь, кому принадлежал второй, приходи ко мне.','До встречи','✓ Первое знакомство · Получено 100 золота');
+  }catch{
+   $('talkNote').textContent=cloudBlocked?'Сохранение изменилось. Выйди из аккаунта и войди снова.':'Не удалось подтвердить награду. Попробуй ещё раз.';
+  }finally{saving=false;next.disabled=false}
+ };
+ function leave(fn){if(saving)return;clearInterval(typing);cancelAnimationFrame(raf);root.remove();fn()}
+ $('valleyExit').onclick=()=>leave(accountLobby);
+ $('practice').onclick=()=>leave(startDuel);
+ refresh();position();
 }
 function duelStep(d,dt,move,attack){
  if(d.hp<=0||d.enemy<=0)return;
@@ -683,7 +829,7 @@ function startDuel(){
  let queued=false;
  action('swingBlade',()=>{if(!d.hp||!d.enemy)resetDuel();else if(!d.hit)queued=true});
  action('duelAuto',()=>{auto=!auto;$('duelAuto').textContent=auto?'Авто ✓':'Авто'});
- action('leaveYard',()=>{cancelAnimationFrame(raf);ac.abort();root.remove();accountLobby()});
+ action('leaveYard',()=>{cancelAnimationFrame(raf);ac.abort();root.remove();startValley()});
  function sprite(id,x,hit,run,dir){
   const el=$(id),seq=[0,1,2,1],frame=hit>0?(hit>.42?6:hit>.17?7:8):(run?3:0)+seq[Math.floor(d.t*(run?10:2))%4];
   const pos=frame%3*50+'% '+Math.floor(frame/3)*50+'%';
