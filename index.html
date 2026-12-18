@@ -505,6 +505,8 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
 #valley .valley-auto-label{display:flex;align-items:center;gap:3px;font:9px system-ui;color:#d9c9a8;margin-bottom:3px;cursor:pointer}#valley .valley-auto-label input{width:12px;height:12px;margin:0;accent-color:#d2a85a}
 
 #valley #valleyHunt{position:absolute;inset:0;z-index:1;pointer-events:none}#valley #valleyHunt[hidden]{display:none}#valley .ash-mob{position:absolute;pointer-events:auto;width:65px;height:70px;display:flex;align-items:center;justify-content:end;flex-direction:column;gap:3px;text-align:center;color:#ffe4bf;font:10px/1.1 system-ui;text-shadow:0 2px 3px #000;cursor:pointer;background:radial-gradient(ellipse at 50% 55%,#8a3e30 0 18%,#3a2421 32%,transparent 55%)}#valley .ash-mob:before{content:'♞';font-size:37px;color:#a66e5a;filter:drop-shadow(0 3px 3px #000)}#valley .ash-mob.guard:before{content:'⚔';color:#c1b5a6}#valley .ash-mob span{font-size:8px;color:#f9b5a9}#valley .ash-mob[data-mob="0"]{left:19%;top:50%}#valley .ash-mob[data-mob="1"]{left:35%;top:45%}#valley .ash-mob[data-mob="2"]{left:49%;top:48%}#valley #ashCombatNote{position:absolute;top:38%;left:35%;color:#ffdd9d;font:12px system-ui;text-shadow:0 2px 4px #000}
+
+#valley #ashPassage{position:absolute;z-index:4;left:50%;bottom:13%;transform:translateX(-50%);font:600 12px system-ui;max-width:44%;padding:7px 12px;min-height:32px;border:1px solid #d78d54;border-radius:20px;background:#241827dc;color:#ffe3ac;cursor:pointer}#valley #ashPassage[hidden]{display:none}#valley #ashTravel{position:absolute;z-index:8;left:50%;top:55%;width:90px;height:110px;border:7px solid #ffb66d;border-radius:50%;box-shadow:0 0 50px #ff7d34,inset 0 0 35px #ffe3a1;opacity:0;pointer-events:none}#valley.ash-travel #ashTravel{animation:ashTravelFX .85s ease-in-out}@keyframes ashTravelFX{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}45%{opacity:1;transform:translate(-50%,-50%) scale(1.5)}100%{opacity:0;transform:translate(-50%,-50%) scale(3)}}#valley.ash-wastes{background:radial-gradient(ellipse at 50% 70%,#a45335 0%,#49302f 38%,#161722 85%)}#valley.ash-wastes:before{content:"";position:absolute;inset:35% 0 0;background:repeating-linear-gradient(170deg,transparent 0 35px,#f7a76522 37px 39px,transparent 42px 65px);pointer-events:none}#valley.ash-wastes #keeper{display:none}#valley.ash-wastes header .badge:nth-child(2){font-size:0}#valley.ash-wastes header .badge:nth-child(2):before{content:"Пепельные пустоши";font-size:14px}#valley.ash-wastes .valley-map-title{font-size:0}#valley.ash-wastes .valley-map-title:after{content:"Пустоши";font-size:10px}#valley .ash-mob{background:radial-gradient(ellipse at center,#5b322f 10%,transparent 70%);width:95px;height:100px;animation:ashMobIdle 1.6s ease-in-out infinite}#valley .ash-mob:before{content:"";width:75px;height:75px;display:block;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23453c40' stroke='%23b56b52' stroke-width='3' d='M7 55L20 38 41 35 61 40 72 19 79 7 85 25 96 17 98 48 83 62 69 56 65 85 51 85 46 62 31 65 26 87 12 87 17 62Z'/%3E%3Cpath fill='%23ffb95a' d='M78 38h8v5h-8z'/%3E%3C/svg%3E")}#valley .ash-mob.guard:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 110'%3E%3Cpath fill='%23363845' stroke='%23bc8e72' stroke-width='3' d='M30 23L42 5 60 5 73 23 69 42 83 52 79 80 85 104 59 104 52 77 43 77 37 104 15 104 24 70 18 48 32 40Z'/%3E%3Cpath fill='%23ff7044' d='M39 25h12v5H39zm16 0h11v5H55z'/%3E%3Cpath stroke='%23e0c1a4' stroke-width='5' d='M81 15L92 94'/%3E%3C/svg%3E")}@keyframes ashMobIdle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}#valley .ash-mob.ash-defeated{animation:ashMobDie .35s forwards}@keyframes ashMobDie{to{opacity:0;transform:translateY(20px) rotate(25deg)}}#valley.ash-level-up #wanderKnight{filter:drop-shadow(0 0 22px #ffe899) brightness(1.5)}
 </style>
 <canvas id="world"></canvas><div id="auth"><div id="gateFire" aria-hidden="true"></div><main><h1>ASHREALM</h1><div id="gate" class="box"></div></main></div>
 <div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><div id="cameraTools"><div>Лес <button id="scaleDown" aria-label="Отдалить">−</button><button id="scaleValue" title="Сбросить масштаб">100%</button><button id="scaleUp" aria-label="Приблизить">+</button></div><button id="nameMode"></button></div><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
@@ -742,7 +744,7 @@ function startValley(){
  if($('valley'))return;
  const hero=acc.ashKnightV1,root=document.createElement('section');
  root.id='valley';
- root.innerHTML=`<header><div class="badge"><b id="valleyName"></b><small id="valleyGold"></small></div><div class="badge">Пепельная долина<small>Старая часовня</small></div><button id="valleyExit">Назад</button></header>
+ root.innerHTML=`<header><div class="badge"><b id="valleyName"></b><small id="valleyGold"></small></div><div class="badge">Пепельная долина<small>Старая часовня</small></div><button id="valleyExit">Назад</button></header><button id="ashPassage" type="button" hidden>⟡ Путь в Пепельные пустоши</button><div id="ashTravel" aria-hidden="true"></div>
  <button id="keeper"><em id="questSign">!</em><b>Хранительница Элира</b></button><div id="wanderKnight"></div><div id="valleyHunt" hidden><div class="ash-mob wolf" data-mob="0">Пепельный волк <span>HP 60</span></div><div class="ash-mob wolf" data-mob="1">Пепельный волк <span>HP 60</span></div><div class="ash-mob guard" data-mob="2">Осквернённый страж <span>HP 90</span></div><div id="ashCombatNote" aria-live="polite"></div></div>
  <div class="valley-player-hud" aria-label="Герой"><div class="valley-portrait" aria-hidden="true"></div><div class="valley-vitals"><strong id="valleyHeroLabel"></strong><div class="valley-hp"><span id="valleyHpFill"></span><small id="valleyHpText"></small></div><div class="valley-mp"><span id="valleyMpFill"></span><small id="valleyMpText"></small></div></div></div>
  <div class="valley-right-hud"><div class="valley-map" aria-label="Мини-карта Пепельной долины"><span class="valley-map-path"></span><span class="valley-map-keeper" title="Элира">!</span><span id="valleyMapPlayer" class="valley-map-player"></span><span class="valley-map-title">Часовня</span></div><div class="valley-quest-log"><b>Задания</b><label class="valley-auto-label"><input id="valleyAutoQuest" type="checkbox" checked> Автоквест</label><button id="firstTask"></button><small id="valleySideQuests">Других заданий пока нет</small></div></div>
@@ -754,21 +756,25 @@ function startValley(){
  const hp=Number(hero.hp??hero.maxHp??100),maxHp=Math.max(1,Number(hero.maxHp??100)),mp=Number(hero.mp??hero.maxMp??100),maxMp=Math.max(1,Number(hero.maxMp??100));
  $('valleyHpFill').style.width=Math.max(0,Math.min(100,hp/maxHp*100))+'%';$('valleyHpText').textContent='HP '+Math.round(hp)+'/'+Math.round(maxHp);
  $('valleyMpFill').style.width=Math.max(0,Math.min(100,mp/maxMp*100))+'%';$('valleyMpText').textContent='MP '+Math.round(mp)+'/'+Math.round(maxMp);
- const xp=Number(hero.xp??hero.exp??0),xpMax=Math.max(1,Number(hero.xpToNext??hero.nextLevelXp??100));$('valleyXpFill').style.width=Math.max(0,Math.min(100,xp/xpMax*100))+'%';$('valleyXpText').textContent='EXP '+Math.round(xp)+' / '+Math.round(xpMax);
+ function xpNeeded(l){return Math.round(100+Math.max(0,l-1)*65+Math.pow(Math.max(0,l-1),1.55)*20)}
+ function syncLevel(){hero.level=Math.max(1,Math.floor(Number(hero.level)||1));hero.xp=Math.max(0,Number(hero.xp)||0);let gained=0;while(hero.level<45&&hero.xp>=xpNeeded(hero.level)){hero.xp-=xpNeeded(hero.level);hero.level++;gained++}if(hero.level>=45)hero.xp=0;hero.xpToNext=hero.level>=45?0:xpNeeded(hero.level);$('valleyHeroLabel').textContent=hero.name+' · Ур. '+hero.level;$('valleyXpFill').style.width=(hero.level>=45?100:Math.min(100,hero.xp/hero.xpToNext*100))+'%';$('valleyXpText').textContent=hero.level>=45?'MAX · 45':'EXP '+Math.floor(hero.xp)+' / '+hero.xpToNext;if(gained){root.classList.add('ash-level-up');setTimeout(()=>root.classList.remove('ash-level-up'),1800);$('ashCombatNote').textContent='✦ Новый уровень: '+hero.level}return gained}
+ syncLevel();
 
  const actor=$('wanderKnight'),npc=$('keeper'),box=$('eliraTalk'),task=$('firstTask'),next=$('talkNext');
- let x=.29,y=.74,goal=null,raf=0,prev=0,step=0,saving=false,side=1,questTwo=0,huntKills=0,huntTimer=0;
+ let x=.29,y=.74,goal=null,raf=0,prev=0,step=0,saving=false,side=1,questTwo=0,huntKills=0,huntTimer=0,travelling=false;
  const questKey='ashrealm-quest2-'+String(hero.name).toLowerCase();
  try{questTwo=Math.max(0,Math.min(3,Number(localStorage.getItem(questKey)||0)))}catch{}
  const hunt=$('valleyHunt'),mobs=[...hunt.querySelectorAll('.ash-mob')];
  function saveQuest(){try{localStorage.setItem(questKey,String(questTwo))}catch{}}
- function updateHunt(){hunt.hidden=questTwo!==1;for(const mob of mobs)mob.hidden=Number(mob.dataset.mob)<huntKills;}
- function startHunt(){if(questTwo!==1)return;updateHunt();if(autoQuest)fightNext()}
- function fightNext(){if(!autoQuest||questTwo!==1||!box.hidden||huntTimer)return;if(huntKills>=3){finishHunt();return}const points=[[.23,.61],[.38,.56],[.52,.59]],p=points[huntKills];go(p[0],p[1],false);huntTimer=setTimeout(()=>{huntTimer=0;if(!root.isConnected||!autoQuest||questTwo!==1)return;huntKills++;mobs[huntKills-1].hidden=true;$('ashCombatNote').textContent='⚔ Победа! '+huntKills+'/3';refresh();if(huntKills===3)finishHunt();else fightNext()},2600)}
- function finishHunt(){questTwo=2;saveQuest();updateHunt();refresh();if(autoQuest)goToQuest()}
+ function updateHunt(){hunt.hidden=questTwo!==1||!root.classList.contains('ash-wastes');for(const mob of mobs)mob.hidden=Number(mob.dataset.mob)<huntKills;}
+ function startHunt(){if(questTwo!==1)return;travel(true)}
+ function fightNext(){if(!autoQuest||questTwo!==1||!root.classList.contains('ash-wastes')||!box.hidden||huntTimer||travelling)return;if(huntKills>=3){finishHunt();return}const points=[[.23,.61],[.38,.56],[.52,.59]],p=points[huntKills];go(p[0],p[1],false);huntTimer=setTimeout(()=>{huntTimer=0;if(!root.isConnected||!autoQuest||questTwo!==1)return;huntKills++;mobs[huntKills-1].classList.add('ash-defeated');setTimeout(()=>{mobs[huntKills-1]&&(mobs[huntKills-1].hidden=true)},350);$('ashCombatNote').textContent='⚔ Победа! '+huntKills+'/3';refresh();if(huntKills===3)finishHunt();else fightNext()},2600)}
+ function finishHunt(){questTwo=2;saveQuest();refresh();travel(false)}
+ function travel(toWastes){if(travelling||!box.hidden)return;travelling=true;goal=null;cancelAnimationFrame(raf);raf=prev=0;clearTimeout(huntTimer);huntTimer=0;root.classList.add('ash-travel');setTimeout(()=>{if(!root.isConnected)return;root.classList.toggle('ash-wastes',toWastes);x=toWastes?.15:.29;y=toWastes?.73:.74;position();updateHunt();root.classList.remove('ash-travel');travelling=false;refresh();if(toWastes){if(autoQuest)fightNext()}else if(autoQuest&&questTwo===2)goToQuest()},850)}
+ $('ashPassage').onclick=()=>travel(!root.classList.contains('ash-wastes'));
  mobs.forEach(mob=>mob.onclick=()=>{if(questTwo!==1||huntTimer)return;const n=Number(mob.dataset.mob);if(n!==huntKills)return;const was=autoQuest;autoQuest=true;fightNext();autoQuest=was});
  function refresh(){
-  $('valleyGold').textContent='Золото · '+(hero.gold??0);
+  syncLevel();$('valleyGold').textContent='Золото · '+(hero.gold??0);$('ashPassage').hidden=!hero.awoke||questTwo===0;$('ashPassage').textContent=root.classList.contains('ash-wastes')?'⟡ Вернуться к часовне':'⟡ Путь в Пепельные пустоши';
   $('questSign').hidden=!!hero.awoke;
   task.innerHTML=!hero.awoke?'◆ Первое знакомство <small>Поговорить с Элирой</small>':questTwo===0?'◆ Следы Пеплопада <small>Поговорить с Элирой</small>':questTwo===1?'⚔ Следы Пеплопада <small>Монстры '+huntKills+'/3</small>':questTwo===2?'◆ Следы Пеплопада <small>Вернуться к Элире</small>':'✓ Следы Пеплопада <small>Завершено</small>';
   $('valleySideQuests').textContent=hero.awoke?'Сюжет · Глава I':'Других заданий пока нет';
@@ -828,8 +834,8 @@ function startValley(){
    autoTimer=setTimeout(()=>{if(autoQuest&&!box.hidden&&!saving)next.click()},1250);
   },Math.min(5200,Math.max(1800,full.length*32)));
  }
- $('valleyAutoQuest').onchange=e=>{autoQuest=e.target.checked;if(autoQuest){if(!box.hidden)scheduleAutoSpeech();else if(!hero.awoke||questTwo===0||questTwo===2)goToQuest();else if(questTwo===1)fightNext()}else{clearTimeout(autoTimer);clearTimeout(huntTimer);huntTimer=0}};
- function goToQuest(){go(.68-actor.offsetWidth*.79/root.clientWidth,npc.offsetTop/root.clientHeight+.018,true)}
+ $('valleyAutoQuest').onchange=e=>{autoQuest=e.target.checked;if(autoQuest){if(!box.hidden)scheduleAutoSpeech();else if(!hero.awoke||questTwo===0||questTwo===2)goToQuest();else if(questTwo===1)travel(true)}else{clearTimeout(autoTimer);clearTimeout(huntTimer);huntTimer=0}};
+ function goToQuest(){if(root.classList.contains('ash-wastes')){travel(false);return}go(.68-actor.offsetWidth*.79/root.clientWidth,npc.offsetTop/root.clientHeight+.018,true)}
  line.onclick=reveal;
  function walk(now){
   const dt=prev?Math.min(.06,(now-prev)/1000):0;prev=now;
@@ -844,10 +850,10 @@ function startValley(){
   raf=requestAnimationFrame(walk);
  }
  function go(a,b,meet=false){
-  if(saving||!box.hidden)return;
+  if(saving||!box.hidden||travelling)return;
   goal={x:a,y:b,meet};if(!raf)raf=requestAnimationFrame(walk);
  }
- npc.onclick=goToQuest;task.onclick=()=>questTwo===1?fightNext():goToQuest();
+ npc.onclick=goToQuest;task.onclick=()=>questTwo===1?(root.classList.contains('ash-wastes')?fightNext():travel(true)):goToQuest();
  root.onclick=e=>{
   if(e.target!==root)return;
   go(Math.max(.18,Math.min(.82,e.clientX/root.clientWidth)),Math.max(.52,Math.min(.77,e.clientY/root.clientHeight)));
@@ -856,7 +862,7 @@ function startValley(){
  next.onclick=async()=>{
   if(saving)return;
   if(typing){reveal();return}
-  if(hero.awoke||repeat){clearTimeout(autoTimer);box.hidden=true;if(hero.awoke&&questTwo===0){questTwo=1;saveQuest();refresh();startHunt()}else if(hero.awoke&&questTwo===2){questTwo=3;saveQuest();hero.gold=(Number(hero.gold)||0)+75;hero.xp=(Number(hero.xp)||0)+150;hero.ashBlade=true;refresh();$('valleyXpFill').style.width=Math.min(100,hero.xp/Math.max(1,Number(hero.xpToNext??100))*100)+'%';}return}
+  if(hero.awoke||repeat){clearTimeout(autoTimer);box.hidden=true;if(hero.awoke&&questTwo===0){questTwo=1;saveQuest();refresh();startHunt()}else if(hero.awoke&&questTwo===2){questTwo=3;saveQuest();hero.gold=(Number(hero.gold)||0)+75;hero.xp=(Number(hero.xp)||0)+150;hero.ashBlade=true;syncLevel();save();refresh();}return}
   if(step<story.length-1){step++;storyPage();scheduleAutoSpeech();return}
   saving=true;next.disabled=true;$('talkNote').textContent='Сохранение…';
   try{
