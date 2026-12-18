@@ -346,15 +346,72 @@ function grantDiamondGift(a){
 const cloudURL='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const cloudKey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 let cloudVersion=null,cloudLast='',cloudBusy=false,cloudBlocked=false,cloudLoginBusy=false;
-async function cloudCall(fn,args){const r=await fetch(cloudURL+fn,{method:'POST',headers:{apikey:cloudKey,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-async function cloudFlush(){if(!acc||cloudVersion===null||cloudBusy||cloudBlocked||offlineSim)return;const current=acc,raw=JSON.stringify(current);if(raw===cloudLast)return;cloudBusy=true;try{const v=await cloudCall('ash_test_write',{nick:current.name.toLowerCase(),payload:JSON.parse(raw),expected:cloudVersion});if(v===null){cloudBlocked=true;msg('Конфликт сохранений. Войди заново.');return}cloudVersion=v;cloudLast=raw;}catch(e){console.warn(e);msg('Облако недоступно. Сохранено локально.')}finally{cloudBusy=false}}
+let session=null;
+const authURL=new URL('/auth/v1/',cloudURL);
+async function authenticate(grant,body){
+ const response=await fetch(authURL+'token?grant_type='+grant,{
+  method:'POST',headers:{apikey:cloudKey,'Content-Type':'application/json'},
+  body:JSON.stringify(body)
+ });
+ if(!response.ok)throw Error('Проверь почту и пароль или войди повторно.');
+ const data=await response.json();
+ if(!data.access_token||!data.refresh_token)throw Error('Нет сессии');
+ session=data;
+}
+async function cloudCall(fn,args){
+ if(!session)throw Error('Войди в аккаунт');
+ if(session.expires_at*1000<Date.now()+60000)
+  await authenticate('refresh_token',{refresh_token:session.refresh_token});
+ const response=await fetch(cloudURL+fn,{
+  method:'POST',headers:{apikey:cloudKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+  body:JSON.stringify(args)
+ });
+ if(!response.ok)throw Error('HTTP '+response.status);
+ return response.json();
+}
+function endSession(){
+ if(!session)return;
+ const token=session.access_token;
+ session=null;
+ fetch(authURL+'logout?scope=local',{method:'POST',headers:{apikey:cloudKey,Authorization:'Bearer '+token}}).catch(()=>{});
+}
+async function cloudFlush(){if(!acc||cloudVersion===null||cloudBusy||cloudBlocked||offlineSim)return;const current=acc,raw=JSON.stringify(current);if(raw===cloudLast)return;cloudBusy=true;try{const v=await cloudCall('ash_profile_write',{payload:JSON.parse(raw),expected:cloudVersion});if(v===null){cloudBlocked=true;msg('Конфликт сохранений. Войди заново.');return}cloudVersion=v;cloudLast=raw;}catch(e){console.warn(e);msg('Облако недоступно. Сохранено локально.')}finally{cloudBusy=false}}
 function login(){
  forgetHero();if(p&&towerFloor)towerStop();save();
  if(acc&&cloudVersion!==null&&!cloudBlocked&&JSON.stringify(acc)!==cloudLast){if(cloudBusy){msg('Подожди сохранения');return}cloudFlush().then(()=>{if(JSON.stringify(acc)===cloudLast||cloudBlocked)login()});return}
  p=null;acc=null;page='';cloudVersion=null;cloudBlocked=false;cloudLast='';
- gate('<h2>Вход в мир</h2>'+field('Ник аккаунта','Войти')+'<small>Тестовый облачный вход без пароля. Не используй личные данные.</small><button class="big" id="registerAccount">Регистрация нового аккаунта</button>');
- async function openCloud(name,register){if(cloudLoginBusy)return;cloudLoginBusy=true;$('err').textContent='Подключение…';try{let row=await cloudCall('ash_test_read',{nick:name.toLowerCase()});if(!row){if(!register){$('err').textContent='Аккаунт не найден. Нажми Регистрация.';return}let local=db.accounts.find(a=>a.name.toLowerCase()===name.toLowerCase());let data=local||{name,chars:[],welcomeMail:{claimed:false,created:Date.now()},sharedProgress:{bonusPackGiftV1:true,bonusPetPackGiftV1:true}};let v=await cloudCall('ash_test_write',{nick:name.toLowerCase(),payload:data,expected:0});if(v===null)throw Error('Аккаунт уже существует');row={progress:data,version:v};}else if(register){$('err').textContent='Аккаунт уже существует. Нажми Войти.';return}if(!row.progress||!Array.isArray(row.progress.chars)||!valid(row.progress.name)||row.progress.name.toLowerCase()!==name.toLowerCase())throw Error('Некорректное сохранение');acc=row.progress;db.accounts=db.accounts.filter(a=>a.name.toLowerCase()!==name.toLowerCase());db.accounts.push(acc);cloudVersion=row.version;cloudLast=JSON.stringify(acc);save();rememberAccount();if(acc.chars.length)select();else create();}catch(e){console.warn(e);$('err').textContent='Не удалось подключиться к облаку: '+e.message;}finally{cloudLoginBusy=false}}
- bindName(name=>openCloud(name,false));action('registerAccount',()=>{const name=$('nick').value.trim();if(!valid(name)){$('err').textContent='Введи корректный логин.';return}openCloud(name,true)});
+ endSession();
+ gate(`<form id="cloudForm"><h2>Вход в AshRealm</h2>
+ <input type="email" id="email" autocomplete="username" placeholder="Электронная почта" required>
+ <input type="password" id="password" autocomplete="current-password" placeholder="Пароль" required>
+ <div id="err" role="alert"></div><button id="go" type="submit" class="big on">Войти</button>
+ <small>Для входа нужна привязка сохранения к подтверждённой почте.</small></form>`);
+ $('cloudForm').onsubmit=async event=>{
+  event.preventDefault();
+  if(cloudLoginBusy)return;
+  cloudLoginBusy=true;
+  const button=$('go'),error=$('err');
+  button.disabled=true;
+  error.textContent='Подключение…';
+  try{
+   await authenticate('password',{email:$('email').value.trim(),password:$('password').value});
+   $('password').value='';
+   const row=await cloudCall('ash_profile_read',{});
+   if(!row)throw Error('Сохранение ещё не привязано. Обратись к администратору.');
+   const data=row.progress;
+   if(!data||!Array.isArray(data.chars)||!valid(data.name)||!Number.isSafeInteger(row.version)||row.version<1)
+    throw Error('Некорректное сохранение');
+   acc=data;
+   db.accounts=db.accounts.filter(a=>a.name.toLowerCase()!==acc.name.toLowerCase());
+   db.accounts.push(acc);
+   cloudVersion=row.version;
+   cloudLast=JSON.stringify(acc);
+   save();rememberAccount();
+   if(acc.chars.length)select();else create();
+  }catch(e){
+   endSession();error.textContent=e.message;
+  }finally{cloudLoginBusy=false;button.disabled=false}
+ };
 }
 function create(){
 cls=0;gate('<h2>Выбор класса</h2><div class="cards">'+names.map((n,i)=>'<button id="class'+i+'">'+classPortrait(i)+n+'</button>').join('')+'</div><div id="desc"></div>'+field('Имя персонажа','Создать и играть')+'<button id="back">Назад</button>')
@@ -371,7 +428,7 @@ for(let h of a.chars){if(!valid(h.name)||![0,1,2,3].includes(h.cls)||!Number.isI
 for(let v of [h.weapon,h.chest,...(h.ring?[h.ring]:[]),...h.bag,...h.history])if(![1,2,3,4,5].includes(v.type)||!Number.isInteger(v.r)||!items[v.type][v.r]||!Number.isInteger(v.n))throw Error()
 for(let v of [h.weapon,h.chest,...(h.ring?[h.ring]:[]),...h.bag])if(!Number.isInteger(v.plus)||!/^[a-z0-9]+$/i.test(v.id))throw Error()}
 if(s.clans!==undefined&&(!Array.isArray(s.clans)||s.clans.some(c=>!c||!Array.isArray(c.members)||!Number.isFinite(c.level)||!Number.isFinite(c.xp))))throw Error();
-wallet(a);let i=db.accounts.findIndex(x=>x.name.toLowerCase()===a.name.toLowerCase());if(i>=0&&!confirm('Заменить аккаунт резервной копией?'))return;if(i<0)db.accounts.push(a);else db.accounts[i]=a;if(Array.isArray(s.clans)){let ids=new Set(a.chars.map(h=>h.id));db.clans=clanList().filter(c=>!c.members.some(m=>ids.has(m.id))&&!s.clans.some(x=>x.id===c.id));db.clans.push(...s.clans);}acc=a;save();select()}catch{msg('Нужен файл аккаунта нового сезона II')}finally{e.target.value=''}}
+if(!acc||a.name.toLowerCase()!==acc.name.toLowerCase())throw Error();wallet(a);let i=db.accounts.findIndex(x=>x.name.toLowerCase()===a.name.toLowerCase());if(i>=0&&!confirm('Заменить аккаунт резервной копией?'))return;if(i<0)db.accounts.push(a);else db.accounts[i]=a;if(Array.isArray(s.clans)){let ids=new Set(a.chars.map(h=>h.id));db.clans=clanList().filter(c=>!c.members.some(m=>ids.has(m.id))&&!s.clans.some(x=>x.id===c.id));db.clans.push(...s.clans);}acc=a;save();select()}catch{msg('Нужен файл аккаунта нового сезона II')}finally{e.target.value=''}}
 
 function item(type,r=0,n=1){return {type,r,n,id:uid(),plus:0,fresh:true,lock:false}}
 const rankNames=['Белый · обычный','Зелёный · необычный','Синий · редкий','Красный · легендарный'];
