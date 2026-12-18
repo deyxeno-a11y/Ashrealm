@@ -455,6 +455,19 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
 @keyframes valleyPasserTwo{0%{left:112%;transform:translate(-50%,-94%) scaleX(-1)}48%{left:65%;transform:translate(-50%,-94%) scaleX(-1)}50%{left:65%;transform:translate(-50%,-94%) scaleX(1)}98%{left:112%;transform:translate(-50%,-94%) scaleX(1)}100%{left:112%;transform:translate(-50%,-94%) scaleX(-1)}}
 @media(prefers-reduced-motion:reduce){#valley .valley-guard,#valley .valley-citizen{animation:none}}
 @media(max-width:600px){#valley .guard-left{left:46%}#valley .guard-right{left:89%}#valley .valley-guard span{font-size:10px}}
+
+/* Compact responsive HUD for the opening chapel */
+#valley header{left:0;right:0;top:max(8px,env(safe-area-inset-top));width:auto;margin:0 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start;justify-content:stretch}
+#valley header .badge{min-width:0;border-radius:11px;padding:7px 11px;background:linear-gradient(125deg,#122431ee,#0a1724e8);border:1px solid #a68a5a;box-shadow:0 3px 12px #0008;font:13px system-ui}
+#valley header .badge:first-child{grid-column:1;grid-row:1;justify-self:start;max-width:50vw}
+#valley header .badge:nth-child(2){grid-column:1;grid-row:2;justify-self:start;font-size:12px;max-width:70vw}
+#valley header .badge b{font:600 15px system-ui;color:#f4d6a0}
+#valley header .badge small{font:11px/1.4 system-ui;color:#c7d1d7}
+#valley #valleyExit{grid-column:2;grid-row:1;min-height:36px;padding:7px 12px;border-radius:9px;font:13px system-ui;background:#132636ed}
+#valley footer{left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));width:auto;margin:0;display:flex;justify-content:center;pointer-events:none}
+#valley #firstTask{pointer-events:auto;max-width:min(320px,82vw);min-height:44px;padding:9px 15px;border-radius:12px;font:600 14px system-ui;text-align:center;background:linear-gradient(135deg,#1c3344f2,#0a1726f4);border:1px solid #c49d59;box-shadow:0 4px 18px #0009}
+#valley #firstTask small{font:11px system-ui;margin-top:3px}
+@media(max-height:650px){#valley header .badge:nth-child(2){display:none}#valley #firstTask{min-height:38px;padding:6px 12px}}
 </style>
 <canvas id="world"></canvas><div id="auth"><div id="gateFire" aria-hidden="true"></div><main><h1>ASHREALM</h1><div id="gate" class="box"></div></main></div>
 <div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><div id="cameraTools"><div>Лес <button id="scaleDown" aria-label="Отдалить">−</button><button id="scaleValue" title="Сбросить масштаб">100%</button><button id="scaleUp" aria-label="Приблизить">+</button></div><button id="nameMode"></button></div><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
@@ -694,7 +707,7 @@ function startValley(){
  root.id='valley';
  root.innerHTML=`<header><div class="badge"><b id="valleyName"></b><small id="valleyGold"></small></div><div class="badge">Пепельная долина<small>Старая часовня</small></div><button id="valleyExit">Назад</button></header>
  <div class="valley-guard guard-left" aria-label="Страж у часовни"><span>Страж</span></div><div class="valley-guard guard-right" aria-label="Страж у часовни"><span>Страж</span></div><div class="valley-citizen citizen-one" aria-hidden="true"></div><div class="valley-citizen citizen-two" aria-hidden="true"></div><button id="keeper"><em id="questSign">!</em><b>Хранительница Элира</b></button><div id="wanderKnight"></div>
- <footer><button id="firstTask"></button><button id="practice">Тренировка</button></footer>
+ <footer><button id="firstTask"></button></footer>
  <aside hidden role="dialog" aria-label="Разговор с Элирой" id="eliraTalk"><span id="talkFace" aria-hidden="true"></span><b id="talkWho"></b><p id="talkLine"></p><small id="talkNote"></small><div><button id="talkBack">Закрыть</button><button id="talkNext"></button></div></aside>`;
  $('auth').hidden=true;document.body.append(root);
  $('valleyName').textContent=hero.name;
@@ -703,7 +716,7 @@ function startValley(){
  function refresh(){
   $('valleyGold').textContent='Золото · '+(hero.gold??0);
   $('questSign').hidden=!!hero.awoke;
-  task.innerHTML=hero.awoke?'✓ Первое знакомство<small>Завершено · Элира</small>':'◆ Первое знакомство<small>Поговорить с Элирой →</small>';
+  task.innerHTML=hero.awoke?'✓ Первое знакомство <small>Завершено</small>':'◆ Первое знакомство <small>Поговорить с Элирой</small>';
  }
  function position(frame=0){
   actor.style.left=x*100+'%';actor.style.top=y*100+'%';
@@ -787,7 +800,6 @@ function startValley(){
  };
  function leave(fn){if(saving)return;clearInterval(typing);cancelAnimationFrame(raf);root.remove();fn()}
  $('valleyExit').onclick=()=>leave(accountLobby);
- $('practice').onclick=()=>leave(startDuel);
  refresh();position();
 }
 function duelStep(d,dt,move,attack){
