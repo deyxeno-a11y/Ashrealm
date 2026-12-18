@@ -560,6 +560,42 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
  100%{translate:0 0;filter:brightness(1)}
 }
 @media(prefers-reduced-motion:reduce){#valley #wanderKnight.ash-running{animation:none}}
+
+/* Knight animation v2: sprite-sheet frames do the limb articulation.
+   Avoid deforming the whole body; sync effects to contact frames. */
+#valley #wanderKnight.ash-running{
+ animation:ashKnightNaturalStep .52s ease-in-out infinite!important;
+ transform-origin:50% 92%;
+}
+@keyframes ashKnightNaturalStep{
+ 0%,100%{translate:0 0}
+ 25%{translate:0 -1px}
+ 50%{translate:0 -3px}
+ 75%{translate:0 -1px}
+}
+#valley #wanderKnight.ash-swing,
+#valley #wanderKnight.ash-cleave{
+ animation:none!important;translate:0 0!important;rotate:0deg!important;
+ filter:drop-shadow(0 5px 3px #06070a99);
+}
+#valley #wanderKnight.ash-swing .ash-weapon-trail{
+ animation:ashSwordContact .56s linear both!important;
+}
+#valley #wanderKnight.ash-cleave .ash-weapon-trail{
+ animation:ashSwordContact .81s linear both!important;
+}
+@keyframes ashSwordContact{
+ 0%,23%{opacity:0;transform:scale(.75) rotate(-15deg)}
+ 38%{opacity:.9;transform:scale(1) rotate(0)}
+ 55%{opacity:.7;transform:scale(1.13) rotate(9deg)}
+ 76%,100%{opacity:0;transform:scale(1.2) rotate(12deg)}
+}
+#valley #wanderKnight.ash-cleave .ash-ground-impact{
+ animation:ashGroundBurst .81s ease-out both!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #valley #wanderKnight.ash-running{animation:none!important}
+}
 </style>
 <canvas id="world"></canvas><div id="auth"><div id="gateFire" aria-hidden="true"></div><main><h1>ASHREALM</h1><div id="gate" class="box"></div></main></div>
 <div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><div id="cameraTools"><div>Лес <button id="scaleDown" aria-label="Отдалить">−</button><button id="scaleValue" title="Сбросить масштаб">100%</button><button id="scaleUp" aria-label="Приблизить">+</button></div><button id="nameMode"></button></div><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
@@ -826,8 +862,8 @@ function startValley(){
   const serial=++attackSerial;
   clearInterval(attackFrameTimer);attackFrameTimer=0;attackLocked=true;
   goal=null;actor.classList.remove('ash-running');cancelAnimationFrame(raf);raf=prev=0;
-  const frames=special?[{f:6,ms:0},{f:6,ms:145},{f:7,ms:290},{f:8,ms:470},{f:8,ms:620},{f:0,ms:840}]:[{f:6,ms:0},{f:7,ms:170},{f:8,ms:330},{f:0,ms:580}];
-  const impactAt=special?470:330,total=special?840:580;
+  const frames=special?[{f:6,ms:0},{f:6,ms:110},{f:7,ms:260},{f:8,ms:430},{f:8,ms:590},{f:0,ms:810}]:[{f:6,ms:0},{f:7,ms:140},{f:8,ms:300},{f:0,ms:560}];
+  const impactAt=special?430:300,total=special?810:560;
   actor.classList.remove('ash-swing','ash-cleave');void actor.offsetWidth;
   actor.classList.add(special?'ash-cleave':'ash-swing');
   let idx=0,hit=false;const began=performance.now();
@@ -954,7 +990,7 @@ function startValley(){
    if(meet)side=1;runDistance=0;actor.classList.remove('ash-running');position();if(meet)talk();return;
   }
   if(Math.abs(dx)>2)side=dx<0?-1:1;
-  x+=dx/dist*pace/w;y+=dy/dist*pace/h;runDistance+=pace;actor.classList.add('ash-running');position([3,4,5,4][Math.floor(runDistance/Math.max(12,actor.offsetWidth*.22))%4]);
+  x+=dx/dist*pace/w;y+=dy/dist*pace/h;runDistance+=pace;actor.classList.add('ash-running');position([3,4,5,4][Math.floor(runDistance/Math.max(18,actor.offsetWidth*.36))%4]);
   raf=requestAnimationFrame(walk);
  }
  function go(a,b,meet=false){
