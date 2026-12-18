@@ -717,6 +717,67 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
  #valley .ash-gorge-mob:nth-child(3){left:52%!important}
  #valley .ash-gorge-mob:nth-child(4){left:66%!important}
 }
+
+/* Gorge rebuild: intentionally remove every old polygon, icon card and vector creature.
+   The detailed painted chapel courtyard is a temporary coherent environment until
+   dedicated hand-painted gorge assets exist. */
+#valley.ash-ember-gorge{
+ background:linear-gradient(180deg,#190e1766,#371c2155 52%,#1b0e16a8),url('./ash-chapel.png') center center/cover no-repeat!important;
+}
+#valley.ash-ember-gorge:before,#valley.ash-ember-gorge:after{content:none!important;display:none!important}
+#valley.ash-ember-gorge #keeper,#valley.ash-ember-gorge #valleyHunt,#valley.ash-ember-gorge #ashAltar{display:none!important}
+#valley #ashGorgeGuide{
+ left:78%!important;top:63%!important;width:var(--body)!important;height:var(--body)!important;
+ max-width:210px!important;max-height:250px!important;min-width:90px!important;min-height:120px!important;
+ background:url('./ash-knight.png') 0 0/300% 300% no-repeat!important;
+ border:0!important;clip-path:none!important;box-shadow:none!important;
+ filter:drop-shadow(0 8px 7px #0c0911a0)!important;
+ animation:gorgeScoutIdle 3.4s ease-in-out infinite!important;
+}
+#valley #ashGorgeGuide .gorge-scout-art{display:none!important}
+#valley #ashGorgeGuide b{
+ position:absolute!important;left:50%!important;bottom:-5px!important;transform:translateX(-50%)!important;
+ width:max-content!important;max-width:190px!important;
+ padding:5px 9px!important;border-radius:7px!important;
+ border:1px solid #cfa56d!important;background:#131b2ce8!important;
+ color:#ffe2b6!important;font:700 13px Georgia,serif!important;
+ text-shadow:0 2px 3px #000!important;
+}
+#valley #ashGorgeGuide em{left:50%!important;top:-13px!important}
+#valley #ashGorgeHunt{position:absolute!important;inset:0!important;z-index:3!important;pointer-events:none!important}
+#valley .ash-gorge-mob{
+ position:absolute!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:flex-end!important;pointer-events:auto!important;
+ background:none!important;border:none!important;box-shadow:none!important;
+ width:clamp(92px,16vw,160px)!important;height:clamp(100px,23vh,165px)!important;
+ padding:0 0 14px!important;filter:none!important;overflow:visible!important;
+ color:#ffdfb4!important;font:700 11px Georgia,serif!important;
+ text-shadow:0 2px 5px #000,0 0 4px #000!important;
+}
+#valley .ash-gorge-mob .gorge-creature-art{display:none!important}
+#valley .ash-gorge-mob:before{
+ content:"";display:block!important;flex:1 1 auto;width:100%;min-height:65px;
+ background:url('./ash-knight.png') 0 0/300% 300% no-repeat!important;
+ filter:sepia(.7) saturate(1.5) hue-rotate(325deg) brightness(.7) drop-shadow(0 7px 5px #0b0813);
+}
+#valley .ash-gorge-mob.gorge-crawler:before{filter:sepia(1) saturate(3) hue-rotate(320deg) brightness(.8) drop-shadow(0 0 10px #e56d28)}
+#valley .ash-gorge-mob.gorge-sentinel:before{filter:sepia(.3) saturate(1.4) brightness(.55) drop-shadow(0 0 9px #d35c2d)}
+#valley .ash-gorge-mob:nth-child(1){left:8%!important;top:52%!important}
+#valley .ash-gorge-mob:nth-child(2){left:29%!important;top:46%!important}
+#valley .ash-gorge-mob:nth-child(3){left:49%!important;top:52%!important}
+#valley .ash-gorge-mob:nth-child(4){left:65%!important;top:32%!important;width:clamp(120px,20vw,205px)!important;height:clamp(150px,31vh,220px)!important}
+#valley .ash-gorge-mob:after{bottom:3px!important;left:16%!important;width:68%!important}
+#valley #ashGorgePassage{top:26%!important;right:2%!important;font-size:12px!important;padding:9px 12px!important}
+#valley.ash-ember-gorge #ashPassage{display:none!important}
+#valley.ash-ember-gorge .valley-map-keeper{display:none!important}
+@media(max-width:650px){
+ #valley #ashGorgeGuide{left:83%!important;top:73%!important}
+ #valley .ash-gorge-mob:nth-child(1){left:5%!important;top:54%!important}
+ #valley .ash-gorge-mob:nth-child(2){left:27%!important;top:46%!important}
+ #valley .ash-gorge-mob:nth-child(3){left:48%!important;top:53%!important}
+ #valley .ash-gorge-mob:nth-child(4){left:64%!important;top:33%!important}
+}
+#valley .ash-gorge-mob[hidden],#valley #ashGorgeGuide[hidden],#valley #ashGorgeHunt[hidden],#valley #ashGorgePassage[hidden]{display:none!important}
 </style>
 <canvas id="world"></canvas><div id="auth"><div id="gateFire" aria-hidden="true"></div><main><h1>ASHREALM</h1><div id="gate" class="box"></div></main></div>
 <div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><div id="cameraTools"><div>Лес <button id="scaleDown" aria-label="Отдалить">−</button><button id="scaleValue" title="Сбросить масштаб">100%</button><button id="scaleUp" aria-label="Приблизить">+</button></div><button id="nameMode"></button></div><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
@@ -1022,7 +1083,7 @@ function startValley(){
   const coords=[[.17,.69],[.38,.63],[.60,.72],[.75,.56]][gorgeKills];if(!coords)return;
   go(coords[0],coords[1]);setTimeout(()=>{if(inGorge()&&questFour===1&&autoQuest)fourthAttack(Date.now()>=skillCooldownUntil)},850);
  }
- function fourthGo(){if(!inGorge()){travel('gorge');return}if(questFour===1){fourthAutoFight();return}go(.72,.67);setTimeout(()=>{if(inGorge()&&box.hidden)fourthDialogue()},850)}
+ function fourthGo(){if(!inGorge()){travel('gorge');return}if(questFour===1){fourthAutoFight();return}if(!box.hidden)return;go(.70,.68);setTimeout(()=>{if(inGorge()&&box.hidden)fourthDialogue()},900)}
  guide.onclick=fourthDialogue;
  gorgeMobs.forEach((m,i)=>m.onclick=()=>{if(i===gorgeKills)fourthAttack(false)});
  $('ashGorgePassage').onclick=()=>travel(inGorge()?'wastes':'gorge');
@@ -1085,7 +1146,7 @@ function startValley(){
  $('ashSkillAuto').classList.add('active');
  const skillClock=setInterval(()=>{if(!root.isConnected){clearInterval(skillClock);return}const left=Math.max(0,Math.ceil((skillCooldownUntil-Date.now())/1000));$('ashSkillCD').textContent=left||'';$('ashSkillCleave').classList.toggle('cooling',left>0)},250);
  function finishHunt(){questTwo=2;saveQuest();refresh();travel(false)}
- function travel(toWastes){if(travelling||!box.hidden)return;const toGorge=toWastes==='gorge';toWastes=toGorge?false:toWastes;travelling=true;goal=null;cancelAnimationFrame(raf);raf=prev=0;cancelAnimationFrame(attackFrameTimer);attackSerial++;attackLocked=false;actor.classList.remove('ash-swing','ash-cleave');clearTimeout(huntTimer);huntTimer=0;root.classList.add('ash-travel');setTimeout(()=>{if(!root.isConnected)return;root.classList.toggle('ash-wastes',toWastes);root.classList.toggle('ash-ember-gorge',toGorge);$('ashAltar').hidden=!toWastes||questTwo!==3||questThree!==1;x=toGorge?.13:toWastes?.15:.29;y=toGorge?.73:toWastes?.73:.74;position();updateHunt();updateGorge();root.classList.remove('ash-travel');travelling=false;refresh();if(toGorge){if(autoQuest)fourthGo()}else if(toWastes){if(autoQuest&&questTwo===1)fightNext();else if(autoQuest&&questTwo===3&&questThree===1)setTimeout(activateAltar,1600)}else if(autoQuest&&(questTwo===2||questTwo===3&&questThree===2))goToQuest()},850)}
+ function travel(toWastes){if(travelling||!box.hidden)return;const toGorge=toWastes==='gorge';toWastes=toGorge?false:toWastes;travelling=true;goal=null;cancelAnimationFrame(raf);raf=prev=0;cancelAnimationFrame(attackFrameTimer);attackSerial++;attackLocked=false;actor.classList.remove('ash-swing','ash-cleave');clearTimeout(huntTimer);huntTimer=0;root.classList.add('ash-travel');setTimeout(()=>{if(!root.isConnected)return;root.classList.toggle('ash-wastes',toWastes);root.classList.toggle('ash-ember-gorge',toGorge);$('ashAltar').hidden=!toWastes||questTwo!==3||questThree!==1;x=toGorge?.13:toWastes?.15:.29;y=toGorge?.73:toWastes?.73:.74;position();updateHunt();updateGorge();root.classList.remove('ash-travel');travelling=false;refresh();if(toGorge){if(autoQuest)setTimeout(fourthGo,300)}else if(toWastes){if(autoQuest&&questTwo===1)fightNext();else if(autoQuest&&questTwo===3&&questThree===1)setTimeout(activateAltar,1600)}else if(autoQuest&&(questTwo===2||questTwo===3&&questThree===2))goToQuest()},850)}
  $('ashPassage').onclick=()=>travel(!root.classList.contains('ash-wastes'));
  mobs.forEach(mob=>mob.onclick=()=>{if(questTwo!==1||huntTimer||Number(mob.dataset.mob)!==huntKills)return;attackMob(false)});
  function refresh(){
@@ -1181,7 +1242,7 @@ function startValley(){
  next.onclick=async()=>{
   if(saving)return;
   if(typing){reveal();return}
-  if(hero.awoke||repeat){clearTimeout(autoTimer);box.hidden=true;if(gorgeDialog){gorgeDialog=false;if(questFour===0){questFour=1;saveFourth();refresh();if(autoQuest)fourthAutoFight()}else if(questFour===2){questFour=3;saveFourth();hero.gold=(Number(hero.gold)||0)+200;hero.xp=(Number(hero.xp)||0)+400;syncLevel();save();refresh()}return}if(hero.awoke&&questTwo===3&&questThree===0){questThree=1;saveThird();refresh();if(autoQuest)travel(true)}else if(hero.awoke&&questTwo===3&&questThree===2){questThree=3;saveThird();hero.gold=(Number(hero.gold)||0)+120;hero.xp=(Number(hero.xp)||0)+250;syncLevel();save();refresh()}else if(hero.awoke&&questTwo===0){questTwo=1;saveQuest();refresh();startHunt()}else if(hero.awoke&&questTwo===2){questTwo=3;saveQuest();hero.gold=(Number(hero.gold)||0)+75;hero.xp=(Number(hero.xp)||0)+150;hero.ashBlade=true;syncLevel();save();refresh();}return}
+  if(hero.awoke||repeat){clearTimeout(autoTimer);box.hidden=true;if(gorgeDialog){gorgeDialog=false;if(questFour===0){questFour=1;saveFourth();refresh();if(autoQuest)setTimeout(fourthAutoFight,400)}else if(questFour===2){questFour=3;saveFourth();hero.gold=(Number(hero.gold)||0)+200;hero.xp=(Number(hero.xp)||0)+400;syncLevel();save();refresh()}return}if(hero.awoke&&questTwo===3&&questThree===0){questThree=1;saveThird();refresh();if(autoQuest)travel(true)}else if(hero.awoke&&questTwo===3&&questThree===2){questThree=3;saveThird();hero.gold=(Number(hero.gold)||0)+120;hero.xp=(Number(hero.xp)||0)+250;syncLevel();save();refresh()}else if(hero.awoke&&questTwo===0){questTwo=1;saveQuest();refresh();startHunt()}else if(hero.awoke&&questTwo===2){questTwo=3;saveQuest();hero.gold=(Number(hero.gold)||0)+75;hero.xp=(Number(hero.xp)||0)+150;hero.ashBlade=true;syncLevel();save();refresh();}return}
   if(step<story.length-1){step++;storyPage();scheduleAutoSpeech();return}
   saving=true;next.disabled=true;$('talkNote').textContent='Сохранение…';
   try{
