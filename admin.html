@@ -5,7 +5,7 @@
 main.expanded{width:min(96vw,1000px)}#panel{text-align:left}input{width:100%;padding:12px;background:#09141e;color:#eee;border:1px solid #8d7447;border-radius:6px;font:inherit}.account{border:1px solid #66583e;border-radius:8px;padding:16px;margin:12px 0;background:#152635}.character{padding:10px;margin-top:8px;background:#0b1822;border-radius:5px;color:#d1d9df}.toolbar{display:flex;gap:10px;align-items:center}.toolbar button{width:auto;white-space:nowrap}#count{color:#a8b8c5}pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){.toolbar{flex-wrap:wrap}.toolbar button{width:100%}main{padding:16px}}
 select{min-width:0;max-width:100%;flex:2;padding:12px;background:#09141e;color:#eee;border:1px solid #8d7447;border-radius:6px;font:inherit}.toolbar input[type=number]{flex:1;min-width:90px}@media(max-width:600px){select{flex-basis:100%}}
-</style></head><body><main><h1>ASHREALM</h1><h2>Администрация</h2><p id="status" role="status" aria-live="polite">Проверка сессии…</p><button id="login" hidden>Войти через Google</button><section id="panel" hidden><p>Права администратора подтверждены сервером.</p><h2>Аккаунты и персонажи</h2><div class="toolbar"><input id="search" placeholder="Поиск по нику" aria-label="Поиск по нику"><button id="reload">Обновить</button></div><p id="count" role="status"></p><div id="accounts"></div><p id="operation" role="status" aria-live="polite"></p><small>Перед начислением игрок должен выйти из игры.</small></section><button id="logout" hidden>Выйти</button><p><a href="/">Вернуться в игру</a></p></main>
+.inventory-line{padding:8px;border-bottom:1px solid #465364;overflow-wrap:anywhere}#audit{max-height:350px;overflow:auto}</style></head><body><main><h1>ASHREALM</h1><h2>Администрация</h2><p id="status" role="status" aria-live="polite">Проверка сессии…</p><button id="login" hidden>Войти через Google</button><section id="panel" hidden><p>Права администратора подтверждены сервером.</p><h2>Аккаунты и персонажи</h2><div class="toolbar"><input id="search" placeholder="Поиск по нику" aria-label="Поиск по нику"><button id="reload">Обновить</button></div><p id="count" role="status"></p><div id="accounts"></div><button id="auditButton">Журнал выдачи предметов</button><div id="audit"></div><p id="operation" role="status" aria-live="polite"></p><small>Перед начислением игрок должен выйти из игры.</small></section><button id="logout" hidden>Выйти</button><p><a href="/">Вернуться в игру</a></p></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
 const client=createClient('https://nizbpetjrupbiguovhnn.supabase.co','sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI',{auth:{storageKey:'ashrealm-admin-auth',flowType:'pkce'}});
@@ -29,6 +29,20 @@ function grantForm(parent,nick,character){
  };
 }
 
+function inventoryView(parent,nick,character){
+ const button=document.createElement('button');button.textContent='Просмотреть инвентарь';
+ const box=document.createElement('div');parent.append(button,box);
+ button.onclick=async()=>{button.disabled=true;box.textContent='Загрузка…';try{
+ const {data,error}=await client.rpc('ash_admin_inventory',{p_nick:nick,p_character:character});if(error)throw error;
+ const d=typeof data==='string'?JSON.parse(data):data;box.replaceChildren();
+ const title=document.createElement('p');title.textContent='Куб: '+d.bag.length+' / '+d.capacity;box.append(title);
+ const sets=['Владыка войны','Лунный охотник','Повелитель теней','Вечная мерзлота'],parts=['Оружие','Нагрудник','Шлем','Перчатки','Сапоги','Пояс'];
+ const names=[[],['Железный меч','Клинок охотника','Меч рассвета','Кровавая клятва','Клинок бездны','Свет небес'],['Кожаная броня','Кираса следопыта','Латы стража','Броня дракона','Доспех тьмы','Латы бессмертия'],['Железная руда','Кожа зверя','Кристалл маны','Сердце демона','Звёздная пыль','Осколок вечности','Кожа','Ткань','Дерево','Сталь','Магический камень'],['Зелье здоровья','Свиток заточки','Свиток оружия','Свиток брони','Свиток бижутерии','Благословенный свиток оружия','Благословенный свиток брони','Благословенный свиток бижутерии','Часы библиотеки','Свиток телепортации'],['Медное кольцо','Серебряное кольцо','Сапфировое кольцо','Кольцо пламени']];
+ for(const v of d.bag){const line=document.createElement('div');line.className='inventory-line';line.textContent=(v.craftName??(Number.isInteger(v.setClass)?parts[v.setPart]+' · '+sets[v.setClass]:names[v.type]?.[v.r]??'Предмет '+v.type+'/'+v.r))+(v.plus?' +'+v.plus:'')+' ×'+(v.n??1)+(v.bound?' · Привязан':'')+(v.lock?' · 🔒':'');box.append(line);}
+ }catch(e){box.textContent='Ошибка: '+e.message;}finally{button.disabled=false;}};
+}
+async function showLog(){const box=el('audit');box.textContent='Загрузка…';try{const {data,error}=await client.rpc('ash_admin_log');if(error)throw error;box.replaceChildren();for(const v of data){const line=document.createElement('div');line.className='inventory-line';line.textContent=new Date(v.created_at).toLocaleString('ru-RU')+' · '+v.nick+' / '+(v.character_name??'Аккаунт')+' · '+v.kind+' ×'+v.amount+(v.enchant?' +'+v.enchant:'');box.append(line);}if(!data.length)box.textContent='Пока нет записей.';}catch(e){box.textContent='Ошибка: '+e.message;}}
+
 function itemGrantForm(parent,nick,character){
  const form=document.createElement('form');form.className='toolbar';
  const select=document.createElement('select');select.setAttribute('aria-label','Предмет');
@@ -36,11 +50,11 @@ function itemGrantForm(parent,nick,character){
  for(const [value,label] of options){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
  const input=document.createElement('input');input.type='number';input.min='1';input.max='10000';input.step='1';input.required=true;input.placeholder='Количество';
  const button=document.createElement('button');button.type='submit';button.textContent='Выдать';
- form.append(select,input,button);parent.append(form);
+ const plus=document.createElement('input');plus.type='number';plus.min='0';plus.max='20';plus.value='0';plus.required=true;plus.setAttribute('aria-label','Заточка');plus.title='Заточка +0…+20';const sync=()=>{plus.hidden=!select.value.startsWith('set_');if(plus.hidden)plus.value='0';};select.onchange=sync;sync();form.append(select,input,plus,button);parent.append(form);
  form.onsubmit=async e=>{e.preventDefault();if(busy)return;const amount=Number(input.value);if(!Number.isSafeInteger(amount)||amount<1||amount>10000)return;
  if(!confirm('Выдать '+amount+' × '+select.selectedOptions[0].textContent+' для '+(character??nick)+'? Игрок должен выйти из игры.'))return;
  busy=true;button.disabled=true;const current=revision;
- try{const {error}=await client.rpc('ash_admin_grant_item',{p_nick:nick,p_character:character??null,p_kind:select.value,p_amount:amount});if(error)throw error;if(current===revision){el('operation').textContent='Предметы выданы: '+amount+' × '+select.selectedOptions[0].textContent;await loadAccounts(current);}}
+ try{const {error}=await client.rpc('ash_admin_grant_item',{p_nick:nick,p_character:character??null,p_kind:select.value,p_amount:amount,p_plus:Number(plus.value)});if(error)throw error;if(current===revision){el('operation').textContent='Предметы выданы: '+amount+' × '+select.selectedOptions[0].textContent;await loadAccounts(current);}}
  catch(e){if(current===revision)el('operation').textContent='Ошибка выдачи: '+(e.message??'Неизвестная ошибка');}
  finally{busy=false;button.disabled=false;}
  };
@@ -61,7 +75,7 @@ function renderAccounts(){
   const add=(tag,value,parent=card)=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;};
   add('h2',String(nick));add('p','Алмазы: '+(field(a,'gems','diamonds')??field(p,'gems','diamonds')??'—'));if(nick!=='Без ника'){grantForm(card,String(nick));itemGrantForm(card,String(nick));}
   if(!list.length)add('small','Нет данных о персонажах');
-  for(const c of list){const row=add('div','');row.className='character';add('strong',String(field(c,'name','character_name','nick')??'Без имени'),row);add('p','Класс: '+(classNames[field(c,'cls','class','class_name')]??field(c,'cls','class','class_name')??'—')+' · Уровень: '+(field(c,'l','level','lvl')??'—')+' · Золото: '+(field(c,'gold')??'—'),row);const name=field(c,'name','character_name','nick');if(name&&list.filter(x=>field(x,'name','character_name','nick')===name).length===1){grantForm(row,String(nick),String(name));itemGrantForm(row,String(nick),String(name));}}
+  for(const c of list){const row=add('div','');row.className='character';add('strong',String(field(c,'name','character_name','nick')??'Без имени'),row);add('p','Класс: '+(classNames[field(c,'cls','class','class_name')]??field(c,'cls','class','class_name')??'—')+' · Уровень: '+(field(c,'l','level','lvl')??'—')+' · Золото: '+(field(c,'gold')??'—'),row);const name=field(c,'name','character_name','nick');if(name&&list.filter(x=>field(x,'name','character_name','nick')===name).length===1){grantForm(row,String(nick),String(name));itemGrantForm(row,String(nick),String(name));inventoryView(row,String(nick),String(name));}}
   root.append(card);
  }
  el('count').textContent=`Аккаунтов: ${count} из ${accounts.length}`;
@@ -74,7 +88,7 @@ async function loadAccounts(current=revision){
  }catch(e){if(current===revision)el('count').textContent='Ошибка загрузки: '+(e.message??'Неизвестная ошибка');}
  finally{if(current===revision)el('reload').disabled=false;}
 }
-el('search').oninput=renderAccounts;el('reload').onclick=()=>loadAccounts();
+el('auditButton').onclick=showLog;el('search').oninput=renderAccounts;el('reload').onclick=()=>loadAccounts();
 async function refresh(){
  const current=++revision;
  el('panel').hidden=true;el('login').hidden=true;el('logout').hidden=true;accounts=[];el('accounts').replaceChildren();document.querySelector('main').classList.remove('expanded');
