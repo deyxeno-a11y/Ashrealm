@@ -1,0 +1,55 @@
+name: AshRealm database migrations
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - '.github/workflows/database.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ashrealm-production-db
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply new migrations
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL" || { echo "Missing database secret"; exit 1; }
+          export PGCONNECT_TIMEOUT=15
+          python3 - <<'PY'
+          import os, pathlib, re, subprocess, hashlib
+          def run(sql):
+              return subprocess.run(['psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-d', os.environ['DATABASE_URL']], input=sql, text=True, capture_output=True, check=True).stdout.strip()
+          try:
+              run("select 1;")
+              run("create schema if not exists ash_deploy_private; revoke all on schema ash_deploy_private from public, anon, authenticated; create table if not exists ash_deploy_private.migrations (name text primary key, checksum text not null, applied_at timestamptz default now());")
+              for p in sorted(pathlib.Path('supabase/migrations').glob('*.sql')):
+                  if not re.fullmatch(r'[0-9]{14}_[a-zA-Z0-9_]+\.sql', p.name):
+                      continue
+                  if p.name < '20261218190000_admin_grant_items.sql':
+                      continue
+                  raw = p.read_text()
+                  checksum = hashlib.sha256(raw.encode()).hexdigest()
+                  old = run("select checksum from ash_deploy_private.migrations where name='"+p.name+"';")
+                  if old:
+                      if old != checksum:
+                          raise RuntimeError("Applied migration changed: "+p.name)
+                      continue
+                  # Existing migration has an outer transaction; use one transaction for SQL and ledger.
+                  body = re.sub(r'^\s*begin\s*;', '', raw, count=1, flags=re.I)
+                  body = re.sub(r'commit\s*;\s*$', '', body, count=1, flags=re.I)
+                  run("begin; select pg_advisory_xact_lock(761202618);\n"+body+"\ninsert into ash_deploy_private.migrations(name,checksum) values ('"+p.name+"','"+checksum+"');\ncommit;")
+                  print("Applied "+p.name, flush=True)
+              print("Database migrations complete")
+          except subprocess.CalledProcessError:
+              raise SystemExit("Database command failed; connection or SQL error. Details suppressed to protect credentials.")
+          PY
