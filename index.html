@@ -524,6 +524,42 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
 #valley #wanderKnight.ash-swing,#valley #wanderKnight.ash-cleave{animation:none!important;translate:none!important;rotate:none!important}#valley #wanderKnight.ash-swing .ash-weapon-trail{animation:ashTrail .58s ease-out both}#valley #wanderKnight.ash-cleave .ash-weapon-trail{animation:ashTrail .84s ease-out both}#valley #wanderKnight.ash-cleave .ash-ground-impact{animation:ashGroundBurst .84s ease-out both}#valley #wanderKnight{image-rendering:auto;backface-visibility:hidden}
 
 #valley #wanderKnight.ash-running{animation:ashKnightStride .3s ease-in-out infinite alternate}@keyframes ashKnightStride{from{translate:0 1px}to{translate:0 -3px}}
+
+/* Ash Knight motion pass: stable planted silhouette, no rubber-limb rotations. */
+#valley #wanderKnight{
+ transform-origin:50% 91%;will-change:left,top,translate;
+ image-rendering:auto;backface-visibility:hidden;
+ filter:drop-shadow(0 5px 3px #06070a99);
+}
+#valley #wanderKnight::after{
+ content:"";position:absolute;left:25%;right:25%;bottom:1%;height:7%;
+ border-radius:50%;background:#05080db8;filter:blur(5px);z-index:-1;
+}
+#valley #wanderKnight.ash-running{
+ animation:ashKnightFootfall .42s cubic-bezier(.36,0,.64,1) infinite;
+}
+@keyframes ashKnightFootfall{
+ 0%,100%{translate:0 0;filter:drop-shadow(0 5px 3px #06070a99)}
+ 25%{translate:0 -2px}50%{translate:0 -4px;filter:drop-shadow(0 8px 4px #06070a77)}
+ 75%{translate:0 -2px}
+}
+#valley #wanderKnight.ash-swing{animation:ashKnightWeightStrike .58s cubic-bezier(.2,.65,.25,1) both}
+@keyframes ashKnightWeightStrike{
+ 0%{translate:0 0;filter:brightness(1)}
+ 25%{translate:-5px -2px;filter:brightness(1.08)}
+ 52%{translate:10px 1px;filter:brightness(1.32)}
+ 72%{translate:5px 0}100%{translate:0 0;filter:brightness(1)}
+}
+#valley #wanderKnight.ash-cleave{animation:ashKnightHeavyCleave .84s cubic-bezier(.22,.6,.25,1) both}
+@keyframes ashKnightHeavyCleave{
+ 0%{translate:0 0;filter:brightness(1)}
+ 22%{translate:-8px -5px;filter:drop-shadow(0 0 9px #d77a32)}
+ 42%{translate:-10px -7px;filter:drop-shadow(0 0 14px #ff9a47)}
+ 58%{translate:15px 2px;filter:brightness(1.65) drop-shadow(0 0 18px #ff682a)}
+ 78%{translate:5px 0;filter:brightness(1.2)}
+ 100%{translate:0 0;filter:brightness(1)}
+}
+@media(prefers-reduced-motion:reduce){#valley #wanderKnight.ash-running{animation:none}}
 </style>
 <canvas id="world"></canvas><div id="auth"><div id="gateFire" aria-hidden="true"></div><main><h1>ASHREALM</h1><div id="gate" class="box"></div></main></div>
 <div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><div id="cameraTools"><div>Лес <button id="scaleDown" aria-label="Отдалить">−</button><button id="scaleValue" title="Сбросить масштаб">100%</button><button id="scaleUp" aria-label="Приблизить">+</button></div><button id="nameMode"></button></div><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
@@ -854,7 +890,7 @@ function startValley(){
  function position(frame=0){
   actor.style.left=x*100+'%';actor.style.top=y*100+'%';
   $('valleyMapPlayer').style.left=(x*100)+'%';$('valleyMapPlayer').style.top=(y*100)+'%';
-  actor.style.transform='translate(-50%,-94%) scaleX('+side+')';
+  actor.style.transform='translate(-50%,-94%) scaleX('+side+')';actor.style.setProperty('--facing',side);
   if(!attackLocked||frame>=6)actor.style.backgroundPosition=(frame%3*50)+'% '+(Math.floor(frame/3)*50)+'%';
   actor.style.zIndex=y*root.clientHeight>=npc.offsetTop?'2':'0';npc.style.zIndex='1';
  }
