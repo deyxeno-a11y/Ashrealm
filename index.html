@@ -255,7 +255,7 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
 @media(max-width:600px){#body .invGrid{grid-template-columns:repeat(6,minmax(0,1fr))}#body .invShell{grid-template-columns:52px minmax(0,1fr);gap:5px}#body .invBottom{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <canvas id="world"></canvas><div id="auth"><main><h1>ASHREALM</h1><small style="letter-spacing:3px;color:#d3b57e">СЕЗОН I · НОВОЕ НАЧАЛО</small><div id="gate" class="box" style="margin:22px auto"></div></main></div>
-<div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><button id="forestView" type="button">Лес · 3D</button><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
+<div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><button id="forestView" type="button">Лес · 2.5D</button><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
 <style>
 .ritualHall{min-height:80vh;text-align:center;background:radial-gradient(ellipse at 50% 75%,#34464a 0%,#142b30 38%,#080e17 80%);padding:16px;box-sizing:border-box;color:#e9e0cd}.ritualGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px;align-items:end;min-height:50vh}.ritualCard{background:transparent;border:1px solid #4c5156;color:#c9c9c9;min-width:0}.ritualCard .weapon{width:70%;height:140px}.ritualCard.hot{color:var(--rc);filter:drop-shadow(0 0 10px var(--rc))}.ritualActions{display:flex;justify-content:center;gap:10px;padding:18px}.resultHall{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 13%,#101c24 13.2% 14%,transparent 14.3% 20%),radial-gradient(ellipse at 50% 80%,#405359,#10252b 45%,#070d16 85%)}.resultLine{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:6px;align-items:end;min-height:55vh}.resultUnit{min-width:0;position:relative;color:var(--rc);display:flex;flex-direction:column;align-items:center;gap:5px}.resultFigure{height:clamp(85px,25vh,260px);width:100%;display:flex;align-items:end;justify-content:center;position:relative}.resultFigure svg{width:100%;max-width:none!important;max-height:100%;height:auto;overflow:visible}.resultFigure svg>rect,.resultFigure svg>circle.ar-aura{display:none}.resultUnit.lit .resultFigure{background:radial-gradient(ellipse at bottom,var(--rc),transparent 65%);filter:drop-shadow(0 0 8px var(--rc))}.resultUnit.featured .resultFigure{transform:scale(1.15);transform-origin:bottom}.resultPortrait{width:100%;border:1px solid var(--rc);background:#101923}.resultPortrait svg{width:100%;display:block;max-width:none!important}.resultUnit.lit .resultPortrait{box-shadow:0 0 12px var(--rc)}.resultUnit:not(.lit) .ar-aura{display:none}.resultUnit b{font-size:clamp(9px,1vw,15px);overflow-wrap:anywhere}.resultUnit small{font-size:10px}.resultHall .ritualActions button{min-width:100px}.resultHall .ritualActions{flex-wrap:wrap}@media(max-width:650px){.resultLine{overflow-x:auto;grid-template-columns:repeat(var(--count),minmax(65px,1fr));padding:12px 0}.resultHall{padding:6px}.resultFigure{height:100px}}
 </style><script>
@@ -2777,17 +2777,45 @@ function cityDraw(){
 
 
 // Forest renderer. Orthographic projection matches the existing ground hit tests.
-let forestGL,forestFailed=false,forestEnabled=true;
-try{forestEnabled=localStorage.getItem('ashForest3D')!=='off'}catch{}
+let forestGL,forestFailed=false;
+const paintedMap=new Image();
+paintedMap.src='./forest-crossroads.png';
+let forestMode='2.5D';
+try{forestMode=localStorage.getItem('ashForestMode')|| (localStorage.getItem('ashForest3D')==='off'?'2D':'2.5D')}catch{}
 const viewSwitch=$('forestView');
-function viewCaption(){viewSwitch.textContent='Лес · '+(forestFailed?'2D (WebGL недоступен)':forestEnabled?'3D ✓':'2D');}
+function viewCaption(){viewSwitch.textContent='Лес · '+forestMode+(forestMode==='2.5D'&&!paintedMap.naturalWidth?(paintedMap.complete?' (фон недоступен)':' (загрузка…)'):forestFailed&&forestMode!=='2D'?' (спрайты)':'');}
+paintedMap.onload=paintedMap.onerror=viewCaption;
 viewSwitch.onclick=()=>{
- forestEnabled=!forestEnabled;forestFailed=false;viewCaption();
- try{localStorage.setItem('ashForest3D',forestEnabled?'on':'off')}catch{}
+ forestMode=forestMode==='2.5D'?'3D':forestMode==='3D'?'2D':'2.5D';
+ forestFailed=false;viewCaption();
+ try{localStorage.setItem('ashForestMode',forestMode)}catch{}
 };
 viewCaption();
+function paintedForest(){
+ return !!(p&&!p.town&&p.zone===0&&!p.dungeonActive&&!p.libraryActive&&!towerFloor&&forestMode==='2.5D'&&paintedMap.complete&&paintedMap.naturalWidth);
+}
+function forestCamera(){
+ const width=Math.max(2500,w),height=Math.max(1560,h);
+ const left=Math.max(w-width,Math.min(0,w*.46-sx-width/2));
+ const top=Math.max(h-height,Math.min(0,h*.46-sy*.78-height/2));
+ return {width,height,left,top,x:left+width/2,y:top+height/2};
+}
+function paintMeadow(cam){
+ c.save();c.imageSmoothingEnabled=true;
+ c.drawImage(paintedMap,cam.left,cam.top,cam.width,cam.height);
+ c.globalCompositeOperation='lighter';
+ for(let i=0;i<125;i++){
+  const t=time*.65+i*2.4;
+  const x=cam.left+(i*977%2477)/2477*cam.width+12*Math.cos(t);
+  const y=cam.top+(i*431%1523)/1523*cam.height+9*Math.sin(t);
+  if(x<0||x>w||y<0||y>h)continue;
+  c.globalAlpha=.24+.21*Math.sin(t*1.8);
+  circle(x,y,4,'#ffb72d40');circle(x,y,1.4,'#fff4a2');
+ }
+ c.restore();
+}
 function createForestGL(){
- const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+ const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,antialias:true});
  if(!gl)throw Error('WebGL unavailable');
  const program=gl.createProgram();
  function shader(type,source){
@@ -2889,7 +2917,7 @@ function createForestGL(){
   function part(u,b,z,x,y,h,t,col,n=6,rot=0){
    solid(a.x+s*(ca*u-sa*b),a.y+s*(sa*u+ca*b),s*z,s*x,s*y,s*h,t,col,n,r+rot);
   }
-  disc(a.x+3,a.y+2,.3,17*s,13*s,0x284536);
+  if(!paintedForest())disc(a.x+3,a.y+2,.3,17*s,13*s,0x284536);
   if(a===target||a===p)for(let k=0;k<18;k++){const t=k*tau/18+time*.5;disc(a.x+19*s*cs(t),a.y+19*s*sn(t),1,1.9*s,1.9*s,a===p?0xffdc79:0xff6435,5)}
   if(monster){
    const i=a.species??0,col=a.boss?0x853747:[0x98acbd,0x996143,0x789663,0x73dfdc,0x69af55,0xab9b46][i]||0xa58171;
@@ -2933,22 +2961,28 @@ function createForestGL(){
    for(let j=0;j<8;j++)part(reach+j*len/8*strike,13*side,24+z+j*len/8*(1-strike),4-j*.28,2,5,.95,0xc3edff,4);
   }
  }
- return function renderForest(){
+ return function renderForest(painted){
   if(gl.isContextLost())throw Error('WebGL context lost');
   const scale=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2400000/(w*h)));
   const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
-  gl.viewport(0,0,W,H);gl.clearColor(.12,.24,.22,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniform4f(view,sx,sy,w,h);batch(fixed,count);cursor=0;
+  gl.viewport(0,0,W,H);if(painted)gl.clearColor(0,0,0,0);else gl.clearColor(.12,.24,.22,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform4f(view,sx,sy,w,h);if(!painted)batch(fixed,count);cursor=0;
   const actors=[...mobs,bosses[p.zone],...db.bots,p].filter(a=>a&&(a===p||(!a.dead&&a.zone===p.zone))&&Math.abs(a.x-sx)<w*.55+120&&Math.abs(a.y-sy)<h*.72+180);
-  for(const [x,y,s] of grove){
+  if(!painted)for(const [x,y,s] of grove){
    if(Math.abs(x-sx)>w*.55+60||Math.abs(y-sy)>h*.72+150)continue;
    if(actors.some(a=>Math.abs(a.x-x)<39*s+12&&a.y<y+42&&a.y>y-130*s))continue;
    disc(x+8,y+2,0,32*s,24*s,0x2e5640);
    solid(x,y,0,7*s,7*s,44*s,.6,0x704633);
    for(let k=0;k<3;k++)solid(x,y,(15+k*23)*s,(36-k*6)*s,(36-k*6)*s,54*s,0,[0x205342,0x307457,0x64a054][k],7,k);
   }
-  for(const a of actors)actor(a);
+  for(const a of actors){
+   if(painted){
+    c.save();c.translate(w*.46+a.x-sx-3,h*.46+(a.y-sy)*.78+1);c.scale(a.boss?54:23,a.boss?22:9);
+    const shadow=c.createRadialGradient(0,0,0,0,0,1);shadow.addColorStop(0,'#140f09cd');shadow.addColorStop(1,'#100d0800');circle(0,0,1,shadow);c.restore();
+   }
+   actor(a);
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER,moving);gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,cursor),gl.DYNAMIC_DRAW);batch(moving,cursor/6);
   c.drawImage(canvas,0,0,w,h);
   for(const a of actors){
@@ -2967,12 +3001,12 @@ function createForestGL(){
   }
  };
 }
-function tryForest(){
- if(!forestEnabled||forestFailed||p.zone!==0||p.dungeonActive||p.libraryActive||towerFloor||p.deadPending)return false;
+function tryForest(painted){
+ if((!painted&&forestMode!=="3D")||forestFailed||p.zone!==0||p.dungeonActive||p.libraryActive||towerFloor||p.deadPending)return false;
  c.save();
  try{
   forestGL??=createForestGL();
-  forestGL();
+  forestGL(painted);
   return true;
  }catch(error){
   console.warn('Forest 3D',error);forestGL=null;forestFailed=true;viewCaption();return false;
@@ -2984,11 +3018,18 @@ if(p?.town)return cityDraw()
 if(!p){let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#08121f');g.addColorStop(.6,'#34566a');g.addColorStop(1,'#07151f');c.fillStyle=g;c.fillRect(0,0,w,h);circle(w*.74,h*.21,44,'#bdd9db66')
 for(let j=0;j<4;j++){c.fillStyle=['#264556','#1c3346','#112839','#0a1d2a'][j];c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+10;x+=9)c.lineTo(x,h*(.53+j*.12)+Math.sin(x*.017+j*5)*38+Math.cos(x*.04)*15);c.lineTo(w,h);c.fill()}
 for(let [x,y,s] of trees)circle(x+w/2,(y-time*12+h*4)%h,s*1.8,'#ffdc9577');return}
-if(tryForest()){
+const painted=paintedForest(),oldX=sx,oldY=sy;
+if(painted){
+ const cam=forestCamera();
+ paintMeadow(cam);
+ sx=w*.46-cam.x;sy=(h*.46-cam.y)/.78;
+}
+try{
+if(tryForest(painted)){
  radar();c.save();c.translate(w*.46-sx,h*.46-sy*.78);c.scale(1,.78);drawOverlays();c.restore();return;
 }
-c.fillStyle=['#263f34','#403f38','#402b34','#202f44','#4a2c20','#2c213d','#15344c','#301f36','#0b1126','#15343c','#381b18','#21132f'][p.zone];c.fillRect(0,0,w,h);c.save();c.translate(w*.46-sx,h*.46-sy*.78);c.scale(1,.78)
-if(p.libraryActive)libraryArena();else if(p.dungeonActive)dungeonArena();else {landscape();worldRoads();}radar();
+if(!painted){c.fillStyle=['#263f34','#403f38','#402b34','#202f44','#4a2c20','#2c213d','#15344c','#301f36','#0b1126','#15343c','#381b18','#21132f'][p.zone];c.fillRect(0,0,w,h);}c.save();c.translate(w*.46-sx,h*.46-sy*.78);c.scale(1,.78)
+if(p.libraryActive)libraryArena();else if(p.dungeonActive)dungeonArena();else if(!painted){landscape();worldRoads();}radar();
 c.save();for(let d of dust){c.globalAlpha=d.l*1.5;circle(d.x,d.y,1+(.34-d.l)*8,'#e7cb91')}c.restore()
 
 for(let a of [...mobs,...(p.dungeonActive?[]:[bosses[p.zone],...db.bots]),p]){
@@ -3002,11 +3043,13 @@ else{
  text(a.name+' · '+a.l,x,y-71,a===p?'#ffe0a1':'#a6dfff',13)
  const clan=a===p?myClan():clanList().find(k=>k.members.some(m=>m.id===a.id));if(clan)text(clan.name,x,y-89,'#e8c16b',11);const t=a===p?activeTitle(p):null;if(t)text(t.name,x,y-(clan?106:89),titleColors[t.rank],11)
  }}
-drawOverlays();c.restore()}
+drawOverlays();c.restore()
+}finally{sx=oldX;sy=oldY}
+}
 function drawOverlays(){
 drawPet();drawNewFX();if(p.zone>=6)weather(p.zone>=9?8:p.zone);drawArrows();paintFire();paintWaves();for(let f of fx){c.globalAlpha=Math.min(1,f.l*5);c.strokeStyle=f.c;c.lineWidth=3;if(f.to){c.beginPath();c.moveTo(f.x,f.y-20);c.lineTo(f.to.x,f.to.y-12);c.stroke()}else if(f.arc!==undefined){c.shadowBlur=15;c.shadowColor=f.c;c.beginPath();c.arc(f.x,f.y,Math.max(1,200*(1-f.l/.48)),f.arc-.96,f.arc+.96);c.stroke();c.shadowBlur=0}else if(f.trail)circle(f.x,f.y-18,10,f.c+'55');else text(f.t,f.x,f.y-38-36*(1-f.l),f.c,16)}
 }
-$('game').addEventListener('click',e=>{if(e.target!==$('game')||page||!p)return;worldCancel();if(p.town){let v=cityView();walkTo={x:Math.max(-185,Math.min(185,(e.clientX-v.x)/v.scale)),y:Math.max(-130,Math.min(174,(e.clientY-v.y)/v.scale))};return}if(!$('options').hidden){$('options').hidden=true;return}dash=null;let q={x:e.clientX-w*.46+sx,y:(e.clientY-h*.46)/.78+sy};let b=p.dungeonActive?{dead:true}:bosses[p.zone];if(!b.dead&&Math.abs(q.x-b.x)<50&&q.y>b.y-153&&q.y<b.y+12){focusBoss(b);return}target=mobs.find(m=>!m.dead&&m.zone===p.zone&&dist(m,{x:q.x,y:q.y+14})<25);goal=target?null:{x:Math.max(-1050,Math.min(1050,q.x)),y:Math.max(-760,Math.min(760,q.y))};p.auto=false;save();hud()})
+$('game').addEventListener('click',e=>{if(e.target!==$('game')||page||!p)return;worldCancel();if(p.town){let v=cityView();walkTo={x:Math.max(-185,Math.min(185,(e.clientX-v.x)/v.scale)),y:Math.max(-130,Math.min(174,(e.clientY-v.y)/v.scale))};return}if(!$('options').hidden){$('options').hidden=true;return}dash=null;const cam=paintedForest()?forestCamera():{x:w*.46-sx,y:h*.46-sy*.78};let q={x:e.clientX-cam.x,y:(e.clientY-cam.y)/.78};let b=p.dungeonActive?{dead:true}:bosses[p.zone];if(!b.dead&&Math.abs(q.x-b.x)<50&&q.y>b.y-153&&q.y<b.y+12){focusBoss(b);return}target=mobs.find(m=>!m.dead&&m.zone===p.zone&&dist(m,{x:q.x,y:q.y+14})<25);goal=target?null:{x:Math.max(-1050,Math.min(1050,q.x)),y:Math.max(-760,Math.min(760,q.y))};p.auto=false;save();hud()})
 const moveKeys=new Set(),moveCodes=new Set(['KeyW','KeyA','KeyS','KeyD']);
 function keyboardBlocked(){return !p||$('game').hidden||p.deadPending||page||!$('nav').hidden||!$('options').hidden||!!document.querySelector('#collectionConfirm')||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true]');}
 addEventListener('keydown',e=>{if(!moveCodes.has(e.code)||keyboardBlocked()||e.ctrlKey||e.altKey||e.metaKey)return;e.preventDefault();moveKeys.add(e.code);});
