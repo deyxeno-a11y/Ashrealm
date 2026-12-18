@@ -494,10 +494,10 @@ function playAwakening(done){
  scene.innerHTML='<img class="ruin" alt=""><div class="flare"></div><div class="soot"></div><div class="veil"></div><h2><small>ПРОЛОГ</small>Пробуждение</h2><p aria-live="polite"></p><button type="button">Пропустить</button><div class="lineTime"></div>';
  const image=scene.querySelector('img'),caption=scene.querySelector('p'),skip=scene.querySelector('button');
  const lines=[
-  [600,'Триста семнадцать лет назад\\nпало королевство Астерион.'],
-  [5700,'В ту ночь Вечное пламя вырвалось из храма.\\nК рассвету снег на улицах стал пеплом.'],
-  [11900,'У ворот остался один рыцарь.\\nДаже смерть не смогла разорвать его клятву.'],
-  [18100,'Пробудись, рыцарь.\\nТебя всё ещё ждут.']
+  [600,'Триста семнадцать лет назад\nпало королевство Астерион.'],
+  [5700,'В ту ночь Вечное пламя вырвалось из храма.\nК рассвету улицы покрыл пепел.'],
+  [11900,'У ворот остался один рыцарь.\nДаже смерть не смогла освободить его от клятвы.'],
+  [18100,'Пробудись, рыцарь.\nТебя всё ещё ждут.']
  ];
  for(let n=0;n<(mobileField?26:58);n++){
   const flake=document.createElement('i');
