@@ -31,8 +31,8 @@ function grantForm(parent,nick,character){
 
 function inventoryView(parent,nick,character){
  const button=document.createElement('button');button.textContent='Просмотреть инвентарь';
- const box=document.createElement('div');parent.append(button,box);
- button.onclick=async()=>{button.disabled=true;box.textContent='Загрузка…';try{
+ const box=document.createElement('div');box.hidden=true;button.setAttribute('aria-expanded','false');parent.append(button,box);
+ button.onclick=async()=>{if(!box.hidden){box.hidden=true;button.textContent='Просмотреть инвентарь';button.setAttribute('aria-expanded','false');return;}box.hidden=false;button.textContent='Свернуть инвентарь';button.setAttribute('aria-expanded','true');button.disabled=true;box.textContent='Загрузка…';try{
  const {data,error}=await client.rpc('ash_admin_inventory',{p_nick:nick,p_character:character});if(error)throw error;
  const d=typeof data==='string'?JSON.parse(data):data;box.replaceChildren();
  const title=document.createElement('p');title.textContent='Куб: '+d.bag.length+' / '+d.capacity;box.append(title);
