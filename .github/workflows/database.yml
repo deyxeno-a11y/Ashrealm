@@ -30,13 +30,17 @@ jobs:
           def run(sql):
               return subprocess.run(['psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-d', os.environ['DATABASE_URL']], input=sql, text=True, capture_output=True, check=True).stdout.strip()
           try:
+              print("Checking database connection", flush=True)
               run("select 1;")
+              print("Connection successful", flush=True)
               run("create schema if not exists ash_deploy_private; revoke all on schema ash_deploy_private from public, anon, authenticated; create table if not exists ash_deploy_private.migrations (name text primary key, checksum text not null, applied_at timestamptz default now());")
+              print("Migration ledger ready", flush=True)
               for p in sorted(pathlib.Path('supabase/migrations').glob('*.sql')):
                   if not re.fullmatch(r'[0-9]{14}_[a-zA-Z0-9_]+\.sql', p.name):
                       continue
                   if p.name < '20261218190000_admin_grant_items.sql':
                       continue
+                  print("Checking "+p.name, flush=True)
                   raw = p.read_text()
                   checksum = hashlib.sha256(raw.encode()).hexdigest()
                   old = run("select checksum from ash_deploy_private.migrations where name='"+p.name+"';")
@@ -50,6 +54,9 @@ jobs:
                   run("begin; select pg_advisory_xact_lock(761202618);\n"+body+"\ninsert into ash_deploy_private.migrations(name,checksum) values ('"+p.name+"','"+checksum+"');\ncommit;")
                   print("Applied "+p.name, flush=True)
               print("Database migrations complete")
-          except subprocess.CalledProcessError:
-              raise SystemExit("Database command failed; connection or SQL error. Details suppressed to protect credentials.")
+          except subprocess.CalledProcessError as e:
+              err = (e.stderr or "").lower()
+              categories = ["password authentication failed", "tenant or user not found", "could not translate host name", "connection refused", "timeout expired", "invalid uri", "invalid percent", "permission denied", "syntax error", "does not exist", "ambiguous", "ssl"]
+              print("Database error category: "+next((x for x in categories if x in err), "other database error"), flush=True)
+              raise SystemExit("Database command failed.")
           PY
