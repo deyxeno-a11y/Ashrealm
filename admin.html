@@ -3,12 +3,31 @@
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#203746,#09141e 75%);color:#e8d4a2;font:16px Georgia,serif}main{width:min(92vw,480px);padding:32px;border:1px solid #8d7447;border-radius:12px;background:#101d29;box-shadow:0 20px 80px #0008;text-align:center}h1{letter-spacing:.16em;margin:0 0 10px}h2{font-size:20px}p{line-height:1.5;color:#d1d9df;overflow-wrap:anywhere}button{width:100%;padding:13px;margin:6px 0;border:1px solid #ad8c4c;border-radius:6px;background:linear-gradient(#a7813e,#64451d);color:#fff;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:#e8d4a2}small{color:#a8b8c5} [hidden]{display:none!important}
 main.expanded{width:min(96vw,1000px)}#panel{text-align:left}input{width:100%;padding:12px;background:#09141e;color:#eee;border:1px solid #8d7447;border-radius:6px;font:inherit}.account{border:1px solid #66583e;border-radius:8px;padding:16px;margin:12px 0;background:#152635}.character{padding:10px;margin-top:8px;background:#0b1822;border-radius:5px;color:#d1d9df}.toolbar{display:flex;gap:10px;align-items:center}.toolbar button{width:auto;white-space:nowrap}#count{color:#a8b8c5}pre{white-space:pre-wrap;overflow-wrap:anywhere}
-</style></head><body><main><h1>ASHREALM</h1><h2>Администрация</h2><p id="status" role="status" aria-live="polite">Проверка сессии…</p><button id="login" hidden>Войти через Google</button><section id="panel" hidden><p>Права администратора подтверждены сервером.</p><h2>Аккаунты и персонажи</h2><div class="toolbar"><input id="search" placeholder="Поиск по нику" aria-label="Поиск по нику"><button id="reload">Обновить</button></div><p id="count" role="status"></p><div id="accounts"></div><small>Режим просмотра. Начисление валюты пока не подключено.</small></section><button id="logout" hidden>Выйти</button><p><a href="/">Вернуться в игру</a></p></main>
+@media(max-width:600px){.toolbar{flex-wrap:wrap}.toolbar button{width:100%}main{padding:16px}}
+</style></head><body><main><h1>ASHREALM</h1><h2>Администрация</h2><p id="status" role="status" aria-live="polite">Проверка сессии…</p><button id="login" hidden>Войти через Google</button><section id="panel" hidden><p>Права администратора подтверждены сервером.</p><h2>Аккаунты и персонажи</h2><div class="toolbar"><input id="search" placeholder="Поиск по нику" aria-label="Поиск по нику"><button id="reload">Обновить</button></div><p id="count" role="status"></p><div id="accounts"></div><p id="operation" role="status" aria-live="polite"></p><small>Перед начислением игрок должен выйти из игры.</small></section><button id="logout" hidden>Выйти</button><p><a href="/">Вернуться в игру</a></p></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
 const client=createClient('https://nizbpetjrupbiguovhnn.supabase.co','sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI',{auth:{storageKey:'ashrealm-admin-auth',flowType:'pkce'}});
 const el=id=>document.getElementById(id);
-let revision=0, accounts=[];
+let revision=0, accounts=[], busy=false;
+const classNames=["Воин","Лучник","Ассасин","Маг"];
+function grantForm(parent,nick,character){
+ const gold=character!==undefined, label=gold?'золото':'алмазы';
+ const form=document.createElement('form');form.className='toolbar';
+ const input=document.createElement('input');input.type='number';input.min='1';input.max=gold?'100000000':'1000000';input.step='1';input.required=true;input.placeholder='Количество';input.setAttribute('aria-label','Количество: '+label);
+ const button=document.createElement('button');button.type='submit';button.textContent='Начислить '+label;
+ form.append(input,button);parent.append(form);
+ form.onsubmit=async e=>{e.preventDefault();if(busy)return;const amount=Number(input.value);if(!Number.isSafeInteger(amount)||amount<1||amount>Number(input.max))return;
+ if(!confirm('Начислить '+amount+' ('+label+') для '+(character??nick)+'? Игрок должен выйти из игры.'))return;
+ busy=true;button.disabled=true;const current=revision;
+ try{const args={p_nick:nick,p_amount:amount};if(gold)args.p_character=character;
+ const {error}=await client.rpc(gold?'ash_admin_add_gold':'ash_admin_add_gems',args);if(error)throw error;
+ if(current===revision){el('operation').textContent='Начисление выполнено: '+amount+' ('+label+')';await loadAccounts(current);}
+ }catch(e){if(current===revision)el('operation').textContent='Ошибка начисления: '+(e.message??'Неизвестная ошибка');}
+ finally{busy=false;button.disabled=false;}
+ };
+}
+
 const field=(o,...keys)=>keys.map(k=>o?.[k]).find(v=>v!==undefined&&v!==null);
 function renderAccounts(){
  const q=el('search').value.trim().toLowerCase();
@@ -22,9 +41,9 @@ function renderAccounts(){
   count++;
   const card=document.createElement('article');card.className='account';
   const add=(tag,value,parent=card)=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;};
-  add('h2',String(nick));add('p','Алмазы: '+(field(a,'gems','diamonds')??field(p,'gems','diamonds')??'—'));
+  add('h2',String(nick));add('p','Алмазы: '+(field(a,'gems','diamonds')??field(p,'gems','diamonds')??'—'));if(nick!=='Без ника')grantForm(card,String(nick));
   if(!list.length)add('small','Нет данных о персонажах');
-  for(const c of list){const row=add('div','');row.className='character';add('strong',String(field(c,'name','character_name','nick')??'Без имени'),row);add('p','Класс: '+(field(c,'cls','class','class_name')??'—')+' · Уровень: '+(field(c,'l','level','lvl')??'—')+' · Золото: '+(field(c,'gold')??'—'),row);}
+  for(const c of list){const row=add('div','');row.className='character';add('strong',String(field(c,'name','character_name','nick')??'Без имени'),row);add('p','Класс: '+(classNames[field(c,'cls','class','class_name')]??field(c,'cls','class','class_name')??'—')+' · Уровень: '+(field(c,'l','level','lvl')??'—')+' · Золото: '+(field(c,'gold')??'—'),row);const name=field(c,'name','character_name','nick');if(name&&list.filter(x=>field(x,'name','character_name','nick')===name).length===1)grantForm(row,String(nick),String(name));}
   root.append(card);
  }
  el('count').textContent=`Аккаунтов: ${count} из ${accounts.length}`;
