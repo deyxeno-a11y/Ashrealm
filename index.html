@@ -686,12 +686,12 @@ function playAwakening(done){
  }
  function launch(on){
   if(ended||started)return;
-  scene.querySelector('.soundStart').remove();scene.querySelector('.audioBar').hidden=false;
+  scene.querySelector('.soundStart')?.remove();scene.querySelector('.audioBar').hidden=false;
   audio.start(on);begin();
  }
  scene.querySelector('.listen').onclick=()=>launch(true);
  scene.querySelector('.quiet').onclick=()=>launch(false);
- skip.onclick=finish;scene.querySelector(".listen").focus({preventScroll:true});
+ skip.onclick=finish;launch(false);
  document.addEventListener('keydown',key);document.addEventListener('visibilitychange',visibility);
  image.onerror=()=>{image.hidden=true};image.src='./asterion-fall.png';
 }
