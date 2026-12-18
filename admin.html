@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AshRealm — Администрация</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#203746,#09141e 75%);color:#e8d4a2;font:16px Georgia,serif}main{width:min(92vw,480px);padding:32px;border:1px solid #8d7447;border-radius:12px;background:#101d29;box-shadow:0 20px 80px #0008;text-align:center}h1{letter-spacing:.16em;margin:0 0 10px}h2{font-size:20px}p{line-height:1.5;color:#d1d9df;overflow-wrap:anywhere}button{width:100%;padding:13px;margin:6px 0;border:1px solid #ad8c4c;border-radius:6px;background:linear-gradient(#a7813e,#64451d);color:#fff;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:#e8d4a2}small{color:#a8b8c5} [hidden]{display:none!important}
+</style></head><body><main><h1>ASHREALM</h1><h2>Администрация</h2><p id="status" role="status" aria-live="polite">Проверка сессии…</p><button id="login" hidden>Войти через Google</button><section id="panel" hidden><p>Права администратора подтверждены сервером.</p><small>Управление персонажами будет добавлено следующим этапом.</small></section><button id="logout" hidden>Выйти</button><p><a href="/">Вернуться в игру</a></p></main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+const client=createClient('https://nizbpetjrupbiguovhnn.supabase.co','sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI',{auth:{storageKey:'ashrealm-admin-auth',flowType:'pkce'}});
+const el=id=>document.getElementById(id);
+let revision=0;
+async function refresh(){
+ const current=++revision;
+ el('panel').hidden=true;el('login').hidden=true;el('logout').hidden=true;
+ try{
+ const {data:{session},error}=await client.auth.getSession();
+ if(current!==revision)return;
+ if(error)throw error;
+ if(!session){el('status').textContent='Войдите через Google.';el('login').hidden=false;return;}
+ el('logout').hidden=false;
+ const {data,error:checkError}=await client.rpc('ash_admin_check');
+ if(current!==revision)return;
+ if(checkError)throw checkError;
+ if(data!==true){el('status').textContent='Вход выполнен. Доступ запрещён: права администратора не назначены.';return;}
+ el('status').textContent='Авторизация успешна.';el('panel').hidden=false;
+ }catch(e){if(current!==revision)return;el('status').textContent='Не удалось проверить доступ. Проверьте настройку Supabase и SQL-миграцию.';el('login').hidden=false;}
+}
+el('login').onclick=async()=>{el('login').disabled=true;try{const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html'}});if(error)throw error;}catch(e){el('status').textContent='Ошибка входа через Google.';el('login').disabled=false;}};
+el('logout').onclick=async()=>{el('panel').hidden=true;const {error}=await client.auth.signOut({scope:'local'});if(error){el('status').textContent='Не удалось выйти.';return;}await refresh();};
+client.auth.onAuthStateChange(()=>{setTimeout(refresh,0);});
+refresh();
+</script></body></html>
