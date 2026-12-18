@@ -2,15 +2,45 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AshRealm — Администрация</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#203746,#09141e 75%);color:#e8d4a2;font:16px Georgia,serif}main{width:min(92vw,480px);padding:32px;border:1px solid #8d7447;border-radius:12px;background:#101d29;box-shadow:0 20px 80px #0008;text-align:center}h1{letter-spacing:.16em;margin:0 0 10px}h2{font-size:20px}p{line-height:1.5;color:#d1d9df;overflow-wrap:anywhere}button{width:100%;padding:13px;margin:6px 0;border:1px solid #ad8c4c;border-radius:6px;background:linear-gradient(#a7813e,#64451d);color:#fff;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:#e8d4a2}small{color:#a8b8c5} [hidden]{display:none!important}
-</style></head><body><main><h1>ASHREALM</h1><h2>Администрация</h2><p id="status" role="status" aria-live="polite">Проверка сессии…</p><button id="login" hidden>Войти через Google</button><section id="panel" hidden><p>Права администратора подтверждены сервером.</p><small>Управление персонажами будет добавлено следующим этапом.</small></section><button id="logout" hidden>Выйти</button><p><a href="/">Вернуться в игру</a></p></main>
+main.expanded{width:min(96vw,1000px)}#panel{text-align:left}input{width:100%;padding:12px;background:#09141e;color:#eee;border:1px solid #8d7447;border-radius:6px;font:inherit}.account{border:1px solid #66583e;border-radius:8px;padding:16px;margin:12px 0;background:#152635}.character{padding:10px;margin-top:8px;background:#0b1822;border-radius:5px;color:#d1d9df}.toolbar{display:flex;gap:10px;align-items:center}.toolbar button{width:auto;white-space:nowrap}#count{color:#a8b8c5}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main><h1>ASHREALM</h1><h2>Администрация</h2><p id="status" role="status" aria-live="polite">Проверка сессии…</p><button id="login" hidden>Войти через Google</button><section id="panel" hidden><p>Права администратора подтверждены сервером.</p><h2>Аккаунты и персонажи</h2><div class="toolbar"><input id="search" placeholder="Поиск по нику" aria-label="Поиск по нику"><button id="reload">Обновить</button></div><p id="count" role="status"></p><div id="accounts"></div><small>Режим просмотра. Начисление валюты пока не подключено.</small></section><button id="logout" hidden>Выйти</button><p><a href="/">Вернуться в игру</a></p></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
 const client=createClient('https://nizbpetjrupbiguovhnn.supabase.co','sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI',{auth:{storageKey:'ashrealm-admin-auth',flowType:'pkce'}});
 const el=id=>document.getElementById(id);
-let revision=0;
+let revision=0, accounts=[];
+const field=(o,...keys)=>keys.map(k=>o?.[k]).find(v=>v!==undefined&&v!==null);
+function renderAccounts(){
+ const q=el('search').value.trim().toLowerCase();
+ const root=el('accounts');root.replaceChildren();
+ let count=0;
+ for(const a of accounts){
+  const p=a.progress??a;const nick=field(a,'nick','name','account_name')??field(p,'nick','name')??'Без ника';
+  const chars=field(a,'characters','chars')??field(p,'characters','chars')??[];
+  const list=Array.isArray(chars)?chars:[];
+  if(q&&!String(nick).toLowerCase().includes(q)&&!list.some(c=>String(c.name??c.character_name??'').toLowerCase().includes(q)))continue;
+  count++;
+  const card=document.createElement('article');card.className='account';
+  const add=(tag,value,parent=card)=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;};
+  add('h2',String(nick));add('p','Алмазы: '+(field(a,'gems','diamonds')??field(p,'gems','diamonds')??'—'));
+  if(!list.length)add('small','Нет данных о персонажах');
+  for(const c of list){const row=add('div','');row.className='character';add('strong',String(field(c,'name','character_name','nick')??'Без имени'),row);add('p','Класс: '+(field(c,'cls','class','class_name')??'—')+' · Уровень: '+(field(c,'l','level','lvl')??'—')+' · Золото: '+(field(c,'gold')??'—'),row);}
+  root.append(card);
+ }
+ el('count').textContent=`Аккаунтов: ${count} из ${accounts.length}`;
+}
+async function loadAccounts(current=revision){
+ el('reload').disabled=true;el('count').textContent='Загрузка…';el('accounts').replaceChildren();accounts=[];
+ try{const {data,error}=await client.rpc('ash_admin_accounts');if(current!==revision)return;if(error)throw error;
+ const rows=typeof data==='string'?JSON.parse(data):data;
+ if(!Array.isArray(rows))throw new Error('Неожиданный формат ответа');accounts=rows;renderAccounts();
+ }catch(e){if(current===revision)el('count').textContent='Ошибка загрузки: '+(e.message??'Неизвестная ошибка');}
+ finally{if(current===revision)el('reload').disabled=false;}
+}
+el('search').oninput=renderAccounts;el('reload').onclick=()=>loadAccounts();
 async function refresh(){
  const current=++revision;
- el('panel').hidden=true;el('login').hidden=true;el('logout').hidden=true;
+ el('panel').hidden=true;el('login').hidden=true;el('logout').hidden=true;accounts=[];el('accounts').replaceChildren();document.querySelector('main').classList.remove('expanded');
  try{
  const {data:{session},error}=await client.auth.getSession();
  if(current!==revision)return;
@@ -21,7 +51,7 @@ async function refresh(){
  if(current!==revision)return;
  if(checkError)throw checkError;
  if(data!==true){el('status').textContent='Вход выполнен. Доступ запрещён: права администратора не назначены.';return;}
- el('status').textContent='Авторизация успешна.';el('panel').hidden=false;
+ el('status').textContent='Авторизация успешна.';el('panel').hidden=false;document.querySelector('main').classList.add('expanded');await loadAccounts(current);
  }catch(e){if(current!==revision)return;el('status').textContent='Не удалось проверить доступ. Проверьте настройку Supabase и SQL-миграцию.';el('login').hidden=false;}
 }
 el('login').onclick=async()=>{el('login').disabled=true;try{const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html'}});if(error)throw error;}catch(e){el('status').textContent='Ошибка входа через Google.';el('login').disabled=false;}};
