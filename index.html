@@ -668,6 +668,55 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
 @keyframes gorgeHit{0%{transform:translateX(0);filter:brightness(1)}35%{transform:translateX(-8px);filter:brightness(2.5)}70%{transform:translateX(7px)}100%{transform:translateX(0);filter:brightness(1)}}
 @media(max-width:650px){#valley .ash-gorge-mob:nth-child(4){left:69%;top:30%}#valley #ashGorgeGuide{left:88%;top:67%}#valley .ash-gorge-mob{width:clamp(72px,17vw,110px);font-size:9px}#valley .ash-gorge-mob:nth-child(1){left:12%}#valley .ash-gorge-mob:nth-child(2){left:33%}#valley .ash-gorge-mob:nth-child(3){left:53%}}
 @media(prefers-reduced-motion:reduce){#valley #ashGorgeGuide,#valley .ash-gorge-mob,#valley .ash-gorge-mob .gorge-creature-art{animation:none!important}}
+
+/* Gorge art direction correction: use existing detailed painted game assets,
+   not geometric gradients or flat vector avatars. */
+#valley.ash-ember-gorge{
+ background:linear-gradient(180deg,#130d1a44 0%,#2c162633 42%,#1a0d15bb 100%),url('./ash-yard.png') center 58%/cover no-repeat!important;
+}
+#valley.ash-ember-gorge:before,#valley.ash-ember-gorge:after{display:none!important}
+#valley #ashGorgeGuide{
+ left:83%!important;top:62%!important;
+ width:var(--body)!important;height:var(--body)!important;
+ max-height:260px;max-width:210px;min-height:135px;
+ background:url('./ash-knight.png') 0 0/300% 300% no-repeat!important;
+ clip-path:none!important;filter:drop-shadow(0 9px 7px #09070b)!important;
+ animation:gorgeScoutIdle 3.4s ease-in-out infinite!important;
+}
+#valley #ashGorgeGuide .gorge-scout-art{display:none!important}
+#valley #ashGorgeGuide b{
+ bottom:-8px!important;left:50%!important;transform:translateX(-50%);
+ width:max-content!important;max-width:190px;padding:4px 8px;
+ border:1px solid #cda36b88;border-radius:6px;background:#151725e8;
+ color:#ffdfb1;font:700 clamp(11px,2.3vw,15px) Georgia,serif!important;
+}
+#valley #ashGorgeGuide em{top:0!important;left:50%!important}
+#valley .ash-gorge-mob{
+ background:transparent!important;
+ border:0!important;filter:drop-shadow(0 9px 8px #05050a)!important;
+ width:clamp(90px,17vw,190px)!important;height:clamp(105px,24vh,180px)!important;
+}
+#valley .ash-gorge-mob .gorge-creature-art{display:none!important}
+#valley .ash-gorge-mob:before{
+ content:"";display:block;width:100%;height:calc(100% - 27px);
+ background:url('./wild25.png') center/cover no-repeat;
+ border-radius:40% 40% 12% 12%;
+ -webkit-mask-image:radial-gradient(ellipse at center,#000 34%,transparent 73%);
+ mask-image:radial-gradient(ellipse at center,#000 34%,transparent 73%);
+}
+#valley .ash-gorge-mob.gorge-crawler:before{background-image:url('./fang25.png');background-position:60% 45%}
+#valley .ash-gorge-mob.gorge-sentinel:before{background-image:url('./heroes25.png');background-position:48% 52%}
+#valley .ash-gorge-mob:nth-child(1){left:10%!important;top:51%!important}
+#valley .ash-gorge-mob:nth-child(2){left:32%!important;top:42%!important}
+#valley .ash-gorge-mob:nth-child(3){left:55%!important;top:51%!important}
+#valley .ash-gorge-mob:nth-child(4){left:69%!important;top:28%!important;width:clamp(120px,20vw,225px)!important;height:clamp(155px,33vh,245px)!important}
+@media(max-width:650px){
+ #valley #ashGorgeGuide{left:85%!important;top:70%!important}
+ #valley .ash-gorge-mob:nth-child(1){left:8%!important}
+ #valley .ash-gorge-mob:nth-child(2){left:30%!important}
+ #valley .ash-gorge-mob:nth-child(3){left:52%!important}
+ #valley .ash-gorge-mob:nth-child(4){left:66%!important}
+}
 </style>
 <canvas id="world"></canvas><div id="auth"><div id="gateFire" aria-hidden="true"></div><main><h1>ASHREALM</h1><div id="gate" class="box"></div></main></div>
 <div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><div id="cameraTools"><div>Лес <button id="scaleDown" aria-label="Отдалить">−</button><button id="scaleValue" title="Сбросить масштаб">100%</button><button id="scaleUp" aria-label="Приблизить">+</button></div><button id="nameMode"></button></div><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
