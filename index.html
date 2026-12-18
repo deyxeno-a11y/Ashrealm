@@ -842,7 +842,7 @@ function startValley(){
  }
  function scheduleAutoSpeech(){
   clearTimeout(autoTimer);
-  if(!autoQuest||box.hidden||saving||hero.awoke&&questTwo!==0&&questTwo!==2&&!(questTwo===3&&(questThree===0||questThree===2))return;
+  if(!autoQuest||box.hidden||saving||hero.awoke&&questTwo!==0&&questTwo!==2&&!(questTwo===3&&(questThree===0||questThree===2)))return;
   autoTimer=setTimeout(()=>{
    if(!autoQuest||box.hidden||saving)return;
    reveal();
