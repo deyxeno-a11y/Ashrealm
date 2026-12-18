@@ -378,6 +378,15 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
 }
 
 #awakening{position:fixed;inset:0;z-index:2000;overflow:hidden;background:#06060a;color:#ffebc8;text-align:center;isolation:isolate;animation:ashOpen .65s ease-out}
+#awakening:not(.lit) .ruin{opacity:.52}
+#awakening .audioBar,#awakening .soundStart{position:absolute;display:flex;gap:6px}
+#awakening .audioBar[hidden]{display:none}
+#awakening .audioBar{left:3%;bottom:max(5vh,env(safe-area-inset-bottom))}
+#awakening .soundStart{inset:30% 0 20%;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#awakening div button{position:static;padding:8px 12px}
+#awakening .listen{background:linear-gradient(#ffd991,#bf8643);color:#211509;font-weight:bold;padding:12px 25px}
+@media(max-width:540px){#awakening button[type=button],#awakening .audioBar button{font-size:13px;padding:6px 8px;right:3%}#awakening .audioBar{max-width:62%;gap:3px}}
+@media(max-height:480px){#awakening .audioBar{bottom:8px}}
 #awakening .ruin,#awakening .veil,#awakening .flare,#awakening .soot{pointer-events:none;position:absolute;inset:0}
 #awakening .ruin{width:100%;height:100%;object-fit:cover;object-position:51% 46%;opacity:0}
 #awakening.lit .ruin{animation:ashVista 23s ease-out both}
@@ -487,11 +496,73 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   if(e.pointerType==='mouse')$('gate').style.setProperty('--tilt',(e.clientX/innerWidth-.5)*5+'deg');
  });
 }
+function awakeningAudio(scene){
+ const speech=window.speechSynthesis,voice=scene.querySelector('.narrate'),music=scene.querySelector('.score');
+ let ctx,bus,current,active=true,enabled=!!speech&&!!window.SpeechSynthesisUtterance,sounding=false;
+ function labels(){
+  voice.textContent=!speech||!window.SpeechSynthesisUtterance?'Нет голоса':enabled?'Голос ✓':'Голос выкл.';
+  voice.disabled=!speech||!window.SpeechSynthesisUtterance;
+  music.textContent=sounding?'Фон ✓':'Фон выкл.';
+  voice.setAttribute('aria-pressed',String(enabled));music.setAttribute('aria-pressed',String(sounding));
+ }
+ function silence(){if(current){current.onerror=null;current.onend=null;current=null;speech.cancel()}}
+ function read(text){
+  silence();if(!active||!enabled||!text||document.hidden)return;
+  try{
+   const u=new SpeechSynthesisUtterance(text.replace(/\n/g,' '));
+   const voices=speech.getVoices().filter(v=>/^ru(?:-|_|$)/i.test(v.lang));
+   u.lang='ru-RU';u.rate=1;u.pitch=.84;
+   if(voices.length)u.voice=voices.find(v=>v.localService)||voices[0];
+   u.onerror=()=>{if(current===u){current=null;enabled=false;labels();voice.textContent='Голос недоступен'}};
+   u.onend=()=>{if(current===u)current=null};current=u;speech.speak(u);
+  }catch{enabled=false;labels()}
+ }
+ function score(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  bus=ctx.createGain();bus.gain.value=.32;bus.connect(ctx.destination);
+  const t=ctx.currentTime;
+  function tone(freq,offset,len,volume,type='sine'){
+   const osc=ctx.createOscillator(),amp=ctx.createGain(),at=t+offset;
+   osc.type=type;osc.frequency.value=freq;osc.connect(amp);amp.connect(bus);
+   amp.gain.setValueAtTime(.0001,at);amp.gain.linearRampToValueAtTime(volume,at+Math.min(.72,len*.12));
+   amp.gain.exponentialRampToValueAtTime(.0001,at+len);osc.start(at);osc.stop(at+len+.02);
+  }
+  [[73.42,110,174.61],[58.27,87.31,146.83],[65.41,98,164.81],[55,82.41,138.59],[73.42,110,146.83]].forEach((ch,i)=>{
+   ch.forEach((f,j)=>tone(f,i*4.5+j*.12,6,.14/(1+j*.45),'triangle'));
+   tone(ch[2]*2,i*4.5+.3,3.8,.055);tone(ch[1]*4,i*4.5+2.4,3,.03);
+  });
+  const buf=ctx.createBuffer(1,ctx.sampleRate*5,ctx.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  const wind=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),amp=ctx.createGain();
+  wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=320;
+  for(let i=1;i<=8;i++)filter.frequency.linearRampToValueAtTime(i%2?740:260,t+i*3);
+  amp.gain.value=.31;wind.connect(filter);filter.connect(amp);amp.connect(bus);wind.start();
+  for(let n=0;n<76;n++){
+   const src=ctx.createBufferSource(),g=ctx.createGain(),at=t+Math.random()*23;
+   src.buffer=buf;src.connect(g);g.connect(bus);g.gain.setValueAtTime(.01+Math.random()*.045,at);
+   g.gain.exponentialRampToValueAtTime(.0001,at+.042);src.start(at,Math.random()*4,.05);
+  }
+ }
+ function sync(){
+  if(!ctx)return;
+  if(!sounding||document.hidden){ctx.suspend().catch(()=>{});return}
+  ctx.resume().catch(()=>{sounding=false;labels()});
+ }
+ function toggle(){
+  try{if(!ctx)score();sounding=!sounding;sync();labels()}catch{music.disabled=true;music.textContent='Фон недоступен'}
+ }
+ music.onclick=toggle;
+ voice.onclick=()=>{enabled=!enabled;labels();read(scene.querySelector('p').textContent)};
+ labels();
+ return {read,start(on){enabled=enabled&&on;if(on)toggle();labels()},
+ visibility(){if(document.hidden)silence();else read(scene.querySelector('p').textContent);sync()},
+ stop(){active=false;silence();if(ctx)ctx.close().catch(()=>{})}};
+}
 function playAwakening(done){
  if($('awakening'))return;
  const scene=document.createElement('section');
  scene.id='awakening';scene.setAttribute('aria-label','Пролог. Пробуждение');
- scene.innerHTML='<img class="ruin" alt=""><div class="flare"></div><div class="soot"></div><div class="veil"></div><h2><small>ПРОЛОГ</small>Пробуждение</h2><p aria-live="polite"></p><button type="button">Пропустить</button><div class="lineTime"></div>';
+ scene.innerHTML='<img class="ruin" alt=""><div class="flare"></div><div class="soot"></div><div class="veil"></div><h2><small>ПРОЛОГ</small>Пробуждение</h2><p aria-live="polite"></p><button type="button">Пропустить</button><div class="lineTime"></div><div class="audioBar" hidden><button class="narrate"></button><button class="score"></button></div><div class="soundStart"><button class="listen">Начать со звуком</button><button class="quiet">Без звука</button></div>';
  const image=scene.querySelector('img'),caption=scene.querySelector('p'),skip=scene.querySelector('button');
  const lines=[
   [600,'Триста семнадцать лет назад\nпало королевство Астерион.'],
@@ -505,16 +576,17 @@ function playAwakening(done){
   scene.insertBefore(flake,caption);
  }
  document.body.append(scene);$('auth').hidden=true;
+ const audio=awakeningAudio(scene);
  let ended=false,started=false,elapsed=0,prior=0,index=0,frameId=0;
  function finish(){
   if(ended)return;
-  ended=true;clearTimeout(timeout);cancelAnimationFrame(frameId);
+  ended=true;audio.stop();cancelAnimationFrame(frameId);
   document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visibility);
   image.onload=image.onerror=null;scene.remove();done();
  }
  function key(e){if(e.key==='Escape')finish()}
  function visibility(){
-  prior=0;scene.classList.toggle('paused',document.hidden);
+  prior=0;scene.classList.toggle('paused',document.hidden);if(started)audio.visibility();
   cancelAnimationFrame(frameId);
   if(started&&!ended&&!document.hidden)frameId=requestAnimationFrame(tick);
  }
@@ -525,18 +597,24 @@ function playAwakening(done){
   while(index<lines.length&&elapsed>=lines[index][0]){
    const line=document.createElement('span');
    line.style.setProperty('--duration',((lines[index+1]?.[0]??23000)-elapsed)+'ms');
-   line.textContent=lines[index++][1];caption.replaceChildren(line);
+   line.textContent=lines[index++][1];caption.replaceChildren(line);audio.read(line.textContent);
   }
   frameId=requestAnimationFrame(tick);
  }
  function begin(){
   if(ended||started)return;
-  started=true;clearTimeout(timeout);scene.classList.add('lit');visibility();
+  started=true;scene.classList.add('lit');visibility();
  }
- const timeout=setTimeout(begin,3000);
- skip.onclick=finish;skip.focus({preventScroll:true});
+ function launch(on){
+  if(ended||started)return;
+  scene.querySelector('.soundStart').remove();scene.querySelector('.audioBar').hidden=false;
+  audio.start(on);begin();
+ }
+ scene.querySelector('.listen').onclick=()=>launch(true);
+ scene.querySelector('.quiet').onclick=()=>launch(false);
+ skip.onclick=finish;scene.querySelector(".listen").focus({preventScroll:true});
  document.addEventListener('keydown',key);document.addEventListener('visibilitychange',visibility);
- image.onload=begin;image.onerror=()=>{image.hidden=true;begin()};image.src='./asterion-fall.png';
+ image.onerror=()=>{image.hidden=true};image.src='./asterion-fall.png';
 }
 function accountLobby(){
  const hero=acc.ashKnightV1;
@@ -549,7 +627,9 @@ function accountLobby(){
  preview.addEventListener('animationend',e=>{if(e.animationName==='greatStrike')preview.classList.remove('previewStrike')});
  $('accountHeading').textContent='Аккаунт · '+acc.name;
  action('export',backup);action('out',login);
- if(hero){$('knightName').textContent=hero.name;action('go',startDuel);return}
+ if(hero){$('knightName').textContent=hero.name;action('go',startDuel);
+ $('go').insertAdjacentHTML('afterend','<button type="button" id="replayAsh" class="big">Повторить пролог</button>');
+ action('replayAsh',()=>playAwakening(accountLobby));return}
  $('nick').value=acc.name;
  bindName(async name=>{
   if(acc.ashKnightV1||cloudBusy||cloudBlocked)return;
