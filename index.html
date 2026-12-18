@@ -519,6 +519,9 @@ footer{width:100%;padding:0 6px;bottom:max(5px,env(safe-area-inset-bottom));disp
 
 /* Ash Cleave: visible fissures across the target ground, shockwave, molten sparks */
 #valley #ashCleaveField{position:absolute;z-index:3;width:clamp(150px,38vw,300px);height:clamp(125px,23vh,230px);transform:translate(-50%,-70%);pointer-events:none;opacity:0;overflow:visible;isolation:isolate}#valley #ashCleaveField.active{opacity:1}#valley #ashCleaveField span{position:absolute;display:block;pointer-events:none}#valley #ashCleaveField .cleave-rift{left:47%;top:20%;width:23%;height:78%;clip-path:polygon(44% 0,61% 18%,45% 33%,73% 49%,52% 61%,78% 80%,48% 100%,32% 81%,51% 62%,24% 49%,45% 32%,30% 16%);background:linear-gradient(90deg,#5d1b0e,#ff7130 30%,#fff0a1 53%,#ff6927 75%,#3e100e);filter:drop-shadow(0 0 13px #ff5a17);transform-origin:50% 5%;opacity:0}#valley #ashCleaveField .cleave-rift.second{left:20%;top:33%;height:63%;transform:rotate(-42deg)}#valley #ashCleaveField .cleave-rift.third{left:65%;top:35%;height:58%;transform:rotate(37deg)}#valley #ashCleaveField.active .cleave-rift{animation:ashRiftOpen 1s ease-out both}#valley #ashCleaveField.active .cleave-rift.second{animation-delay:.08s}#valley #ashCleaveField.active .cleave-rift.third{animation-delay:.12s}@keyframes ashRiftOpen{0%,20%{opacity:0;clip-path:inset(0 0 100% 0);filter:brightness(3)}35%{opacity:1;clip-path:inset(0 0 0 0);filter:brightness(2) drop-shadow(0 0 18px #ff7a21)}75%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 100% 0)}}#valley #ashCleaveField .cleave-shockwave{left:50%;top:72%;width:40%;height:16%;border:5px solid #ffd18a;border-radius:50%;box-shadow:0 0 22px #ff671c,inset 0 0 12px #ffb456;transform:translate(-50%,-50%) scale(.2);opacity:0}#valley #ashCleaveField.active .cleave-shockwave{animation:ashShock .65s .22s ease-out both}@keyframes ashShock{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(4)}}#valley #ashCleaveField .cleave-sparks{inset:8%;background:radial-gradient(circle at 25% 42%,#fff1ae 0 2px,transparent 4px),radial-gradient(circle at 75% 32%,#ff8b3e 0 3px,transparent 5px),radial-gradient(circle at 40% 15%,#ffcd6c 0 2px,transparent 5px),radial-gradient(circle at 62% 64%,#fff1ae 0 3px,transparent 5px),radial-gradient(circle at 15% 75%,#ff7131 0 3px,transparent 5px);opacity:0}#valley #ashCleaveField.active .cleave-sparks{animation:ashSparkBurst .8s .25s ease-out both}@keyframes ashSparkBurst{0%{opacity:0;transform:scale(.2) translateY(20px)}25%{opacity:1}100%{opacity:0;transform:scale(1.8) translateY(-35px)}}@media(prefers-reduced-motion:reduce){#valley #ashCleaveField.active .cleave-rift,#valley #ashCleaveField.active .cleave-shockwave,#valley #ashCleaveField.active .cleave-sparks{animation-duration:.1s}}
+
+/* Frame-synchronized movement; keep original illustrated sprite proportions */
+#valley #wanderKnight.ash-swing,#valley #wanderKnight.ash-cleave{animation:none!important;translate:none!important;rotate:none!important}#valley #wanderKnight.ash-swing .ash-weapon-trail{animation:ashTrail .58s ease-out both}#valley #wanderKnight.ash-cleave .ash-weapon-trail{animation:ashTrail .84s ease-out both}#valley #wanderKnight.ash-cleave .ash-ground-impact{animation:ashGroundBurst .84s ease-out both}#valley #wanderKnight{image-rendering:auto;backface-visibility:hidden}
 </style>
 <canvas id="world"></canvas><div id="auth"><div id="gateFire" aria-hidden="true"></div><main><h1>ASHREALM</h1><div id="gate" class="box"></div></main></div>
 <div id="game" hidden><div id="town"></div><div id="bossHP" hidden><div class="line"><b id="bossLabel"></b><span id="bossValue"></span><button id="stopBoss">Снять цель</button></div><div class="bar"><i id="bossFill"></i></div></div><button id="bossNews" aria-live="polite" hidden></button><section id="profile" class="box"></section><div id="shade" hidden></div><div id="launcher"><button id="heroShortcut" aria-label="Персонаж"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>Персонаж</button><button id="menuToggle" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Меню<svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav aria-label="Разделы игры" id="nav" hidden></nav></div><div id="log"></div><canvas id="radar" width="192" height="192"></canvas><div id="radarZone"></div><div id="fpsMeter">FPS: —</div><footer><div id="options" hidden><b>Радиус автоохоты</b><p style="margin:5px 0"><small>Центр — место включения автобоя.</small></p><div id="radii"></div><div id="cameraTools"><div>Лес <button id="scaleDown" aria-label="Отдалить">−</button><button id="scaleValue" title="Сбросить масштаб">100%</button><button id="scaleUp" aria-label="Приблизить">+</button></div><button id="nameMode"></button></div><button data-act="anchor">Центр здесь</button><button data-act="hide">Закрыть</button></div><button id="hunt" data-act="hunt"></button><div id="hot"><button id="one"></button><button id="two"></button><button id="three"></button><button id="teleportSlot" data-act="teleport" aria-label="Бесплатно в город"></button></div><div id="dock"></div></footer><section id="panel" class="box" hidden><div class="line" id="head"><b id="title"></b><button id="close">✕</button></div><div id="body"></div></section></div><div id="msg" hidden></div><input type=file id="file" accept=".json,application/json" hidden>
@@ -773,7 +776,7 @@ function startValley(){
  syncLevel();
 
  const actor=$('wanderKnight'),npc=$('keeper'),box=$('eliraTalk'),task=$('firstTask'),next=$('talkNext');
- let x=.29,y=.74,goal=null,raf=0,prev=0,step=0,saving=false,side=1,questTwo=0,huntKills=0,huntTimer=0,travelling=false,combatHp=0,combatTarget=-1,skillCooldownUntil=0,autoCombat=true,questThree=0,attackFrameTimer=0,attackLocked=false;
+ let x=.29,y=.74,goal=null,raf=0,prev=0,step=0,saving=false,side=1,questTwo=0,huntKills=0,huntTimer=0,travelling=false,combatHp=0,combatTarget=-1,skillCooldownUntil=0,autoCombat=true,questThree=0,attackFrameTimer=0,attackLocked=false,attackSerial=0;
  const questKey='ashrealm-quest2-'+String(hero.name).toLowerCase();
  try{questTwo=Math.max(0,Math.min(3,Number(localStorage.getItem(questKey)||0)))}catch{}
  const questThreeKey='ashrealm-quest3-'+String(hero.name).toLowerCase();try{questThree=Math.max(0,Math.min(3,Number(localStorage.getItem(questThreeKey)||0)))}catch{}function saveThird(){try{localStorage.setItem(questThreeKey,String(questThree))}catch{}}
@@ -781,7 +784,55 @@ function startValley(){
  function saveQuest(){try{localStorage.setItem(questKey,String(questTwo))}catch{}}
  function updateHunt(){hunt.hidden=questTwo!==1||!root.classList.contains('ash-wastes');for(const mob of mobs)mob.hidden=Number(mob.dataset.mob)<huntKills;}
  function startHunt(){if(questTwo!==1)return;travel(true)}
- function attackMob(special=false){if(questTwo!==1||travelling||!root.classList.contains('ash-wastes')||!box.hidden||huntTimer)return;if(huntKills>=3){finishHunt();return}const now=Date.now();if(special&&now<skillCooldownUntil)return;const mob=mobs[huntKills];if(combatTarget!==huntKills){combatTarget=huntKills;combatHp=huntKills===2?90:60}if(special)skillCooldownUntil=now+3000;const dmg=special?48:25;if(special){const fx=$('ashCleaveField');const bounds=root.getBoundingClientRect(),mb=mob.getBoundingClientRect();fx.style.left=((mb.left+mb.width/2-bounds.left)/bounds.width*100)+'%';fx.style.top=((mb.top+mb.height*.82-bounds.top)/bounds.height*100)+'%';fx.classList.remove('active');void fx.offsetWidth;fx.classList.add('active');setTimeout(()=>fx.classList.remove('active'),1050)}goal=null;cancelAnimationFrame(raf);raf=prev=0;clearInterval(attackFrameTimer);attackLocked=true;actor.classList.remove('ash-swing','ash-cleave');void actor.offsetWidth;actor.classList.add(special?'ash-cleave':'ash-swing');const frames=special?[6,6,7,7,8,8,0]:[6,7,8,0];let fi=0;position(frames[0]);attackFrameTimer=setInterval(()=>{fi++;if(fi>=frames.length){clearInterval(attackFrameTimer);attackFrameTimer=0;return}position(frames[fi])},special?115:145);mob.classList.add('ash-hurt');mob.style.setProperty('--hp',Math.max(0,(combatHp-dmg)/(huntKills===2?90:60))*100+'%');$('ashCombatNote').textContent=special?'🔥 Пепельный раскол −'+dmg:'⚔ Удар −'+dmg;huntTimer=setTimeout(()=>{huntTimer=0;clearInterval(attackFrameTimer);attackFrameTimer=0;attackLocked=false;actor.classList.remove('ash-swing','ash-cleave');position(0);mob.classList.remove('ash-hurt');combatHp=Math.max(0,combatHp-dmg);if(combatHp<=0){mob.classList.add('ash-defeated');huntKills++;combatTarget=-1;setTimeout(()=>{mob.hidden=true},330);$('ashCombatNote').textContent='⚔ Победа! '+huntKills+'/3';refresh();if(huntKills>=3){finishHunt();return}if(autoCombat&&autoQuest)fightNext()}else if(autoCombat&&autoQuest)fightNext()},special?850:650)}
+ function playKnightAttack(special,onImpact,onEnd){
+  const serial=++attackSerial;
+  clearInterval(attackFrameTimer);attackFrameTimer=0;attackLocked=true;
+  goal=null;cancelAnimationFrame(raf);raf=prev=0;
+  const frames=special?[{f:6,ms:0},{f:6,ms:145},{f:7,ms:290},{f:8,ms:470},{f:8,ms:620},{f:0,ms:840}]:[{f:6,ms:0},{f:7,ms:170},{f:8,ms:330},{f:0,ms:580}];
+  const impactAt=special?470:330,total=special?840:580;
+  actor.classList.remove('ash-swing','ash-cleave');void actor.offsetWidth;
+  actor.classList.add(special?'ash-cleave':'ash-swing');
+  let idx=0,hit=false;const began=performance.now();
+  function tick(now){
+   if(serial!==attackSerial||!root.isConnected)return;
+   const elapsed=now-began;
+   while(idx<frames.length&&elapsed>=frames[idx].ms){position(frames[idx].f);idx++}
+   if(!hit&&elapsed>=impactAt){hit=true;onImpact()}
+   if(elapsed>=total){attackLocked=false;actor.classList.remove('ash-swing','ash-cleave');position(0);attackFrameTimer=0;onEnd();return}
+   attackFrameTimer=requestAnimationFrame(tick)
+  }
+  attackFrameTimer=requestAnimationFrame(tick)
+ }
+ function attackMob(special=false){
+  if(questTwo!==1||travelling||!root.classList.contains('ash-wastes')||!box.hidden||huntTimer||attackLocked)return;
+  if(huntKills>=3){finishHunt();return}
+  const now=Date.now();if(special&&now<skillCooldownUntil)return;
+  const mob=mobs[huntKills];if(combatTarget!==huntKills){combatTarget=huntKills;combatHp=huntKills===2?90:60}
+  if(special)skillCooldownUntil=now+3000;
+  const dmg=special?48:25,maxHp=huntKills===2?90:60;
+  huntTimer=1;
+  playKnightAttack(special,()=>{
+   if(special){
+    const fx=$('ashCleaveField'),bounds=root.getBoundingClientRect(),mb=mob.getBoundingClientRect();
+    fx.style.left=((mb.left+mb.width/2-bounds.left)/bounds.width*100)+'%';
+    fx.style.top=((mb.top+mb.height*.82-bounds.top)/bounds.height*100)+'%';
+    fx.classList.remove('active');void fx.offsetWidth;fx.classList.add('active');
+    setTimeout(()=>fx.classList.remove('active'),1050)
+   }
+   mob.classList.add('ash-hurt');mob.style.setProperty('--hp',Math.max(0,(combatHp-dmg)/maxHp)*100+'%');
+   $('ashCombatNote').textContent=special?'🔥 Пепельный раскол −'+dmg:'⚔ Удар −'+dmg;
+   setTimeout(()=>mob.classList.remove('ash-hurt'),220)
+  },()=>{
+   huntTimer=0;combatHp=Math.max(0,combatHp-dmg);
+   if(combatHp<=0){
+    mob.classList.add('ash-defeated');huntKills++;combatTarget=-1;
+    setTimeout(()=>{mob.hidden=true},330);
+    $('ashCombatNote').textContent='⚔ Победа! '+huntKills+'/3';refresh();
+    if(huntKills>=3){finishHunt();return}
+   }
+   if(autoCombat&&autoQuest)fightNext()
+  })
+ }
  function fightNext(){if(!autoQuest||!autoCombat||questTwo!==1||!root.classList.contains('ash-wastes')||!box.hidden||huntTimer||travelling)return;if(huntKills>=3){finishHunt();return}const points=[[.23,.61],[.38,.56],[.52,.59]],p=points[huntKills];go(p[0],p[1],false);huntTimer=setTimeout(()=>{huntTimer=0;attackMob(Date.now()>=skillCooldownUntil)},850)}
  $('ashSkillBasic').onclick=()=>attackMob(false);
  $('ashSkillCleave').onclick=()=>attackMob(true);
@@ -789,7 +840,7 @@ function startValley(){
  $('ashSkillAuto').classList.add('active');
  const skillClock=setInterval(()=>{if(!root.isConnected){clearInterval(skillClock);return}const left=Math.max(0,Math.ceil((skillCooldownUntil-Date.now())/1000));$('ashSkillCD').textContent=left||'';$('ashSkillCleave').classList.toggle('cooling',left>0)},250);
  function finishHunt(){questTwo=2;saveQuest();refresh();travel(false)}
- function travel(toWastes){if(travelling||!box.hidden)return;travelling=true;goal=null;cancelAnimationFrame(raf);raf=prev=0;clearTimeout(huntTimer);huntTimer=0;root.classList.add('ash-travel');setTimeout(()=>{if(!root.isConnected)return;root.classList.toggle('ash-wastes',toWastes);$('ashAltar').hidden=!toWastes||questTwo!==3||questThree!==1;x=toWastes?.15:.29;y=toWastes?.73:.74;position();updateHunt();root.classList.remove('ash-travel');travelling=false;refresh();if(toWastes){if(autoQuest&&questTwo===1)fightNext();else if(autoQuest&&questTwo===3&&questThree===1)setTimeout(activateAltar,1600)}else if(autoQuest&&(questTwo===2||questTwo===3&&questThree===2))goToQuest()},850)}
+ function travel(toWastes){if(travelling||!box.hidden)return;travelling=true;goal=null;cancelAnimationFrame(raf);raf=prev=0;cancelAnimationFrame(attackFrameTimer);attackSerial++;attackLocked=false;actor.classList.remove('ash-swing','ash-cleave');clearTimeout(huntTimer);huntTimer=0;root.classList.add('ash-travel');setTimeout(()=>{if(!root.isConnected)return;root.classList.toggle('ash-wastes',toWastes);$('ashAltar').hidden=!toWastes||questTwo!==3||questThree!==1;x=toWastes?.15:.29;y=toWastes?.73:.74;position();updateHunt();root.classList.remove('ash-travel');travelling=false;refresh();if(toWastes){if(autoQuest&&questTwo===1)fightNext();else if(autoQuest&&questTwo===3&&questThree===1)setTimeout(activateAltar,1600)}else if(autoQuest&&(questTwo===2||questTwo===3&&questThree===2))goToQuest()},850)}
  $('ashPassage').onclick=()=>travel(!root.classList.contains('ash-wastes'));
  mobs.forEach(mob=>mob.onclick=()=>{if(questTwo!==1||huntTimer||Number(mob.dataset.mob)!==huntKills)return;attackMob(false)});
  function refresh(){
@@ -802,7 +853,7 @@ function startValley(){
   actor.style.left=x*100+'%';actor.style.top=y*100+'%';
   $('valleyMapPlayer').style.left=(x*100)+'%';$('valleyMapPlayer').style.top=(y*100)+'%';
   actor.style.transform='translate(-50%,-94%) scaleX('+side+')';
-  if(!attackLocked||frame>=6)actor.style.backgroundPosition=frame%3*50+'% '+Math.floor(frame/3)*50+'%';
+  if(!attackLocked||frame>=6)actor.style.backgroundPosition=(frame%3*50)+'% '+(Math.floor(frame/3)*50)+'%';
   actor.style.zIndex=y*root.clientHeight>=npc.offsetTop?'2':'0';npc.style.zIndex='1';
  }
  const story=[
@@ -865,7 +916,7 @@ function startValley(){
    if(meet)side=1;position();if(meet)talk();return;
   }
   if(Math.abs(dx)>2)side=dx<0?-1:1;
-  x+=dx/dist*pace/w;y+=dy/dist*pace/h;position([3,4,5,4][Math.floor(now/110)%4]);
+  x+=dx/dist*pace/w;y+=dy/dist*pace/h;position([3,4,5,4,3,4,5,4][Math.floor(now/95)%8]);
   raf=requestAnimationFrame(walk);
  }
  function go(a,b,meet=false){
@@ -894,7 +945,7 @@ function startValley(){
    $('talkNote').textContent=cloudBlocked?'Сохранение изменилось. Выйди из аккаунта и войди снова.':'Не удалось подтвердить награду. Попробуй ещё раз.';
   }finally{saving=false;next.disabled=false}
  };
- function leave(fn){if(saving)return;clearInterval(attackFrameTimer);clearInterval(skillClock);clearTimeout(huntTimer);clearTimeout(autoTimer);clearInterval(typing);cancelAnimationFrame(raf);root.remove();fn()}
+ function leave(fn){if(saving)return;cancelAnimationFrame(attackFrameTimer);attackSerial++;clearInterval(skillClock);clearTimeout(huntTimer);clearTimeout(autoTimer);clearInterval(typing);cancelAnimationFrame(raf);root.remove();fn()}
  $('valleyExit').onclick=()=>leave(accountLobby);
  refresh();updateHunt();position();setTimeout(()=>{if(!root.isConnected||!autoQuest||!box.hidden)return;if(!hero.awoke||questTwo===0||questTwo===2)goToQuest();else if(questTwo===1)travel(true);else if(questTwo===3&&(questThree===0||questThree===2||questThree===1))goToQuest()},650);
 }
