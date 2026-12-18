@@ -706,7 +706,7 @@ function startValley(){
  const hero=acc.ashKnightV1,root=document.createElement('section');
  root.id='valley';
  root.innerHTML=`<header><div class="badge"><b id="valleyName"></b><small id="valleyGold"></small></div><div class="badge">Пепельная долина<small>Старая часовня</small></div><button id="valleyExit">Назад</button></header>
- <div class="valley-guard guard-left" aria-label="Страж у часовни"><span>Страж</span></div><div class="valley-guard guard-right" aria-label="Страж у часовни"><span>Страж</span></div><div class="valley-citizen citizen-one" aria-hidden="true"></div><div class="valley-citizen citizen-two" aria-hidden="true"></div><button id="keeper"><em id="questSign">!</em><b>Хранительница Элира</b></button><div id="wanderKnight"></div>
+ <button id="keeper"><em id="questSign">!</em><b>Хранительница Элира</b></button><div id="wanderKnight"></div>
  <footer><button id="firstTask"></button></footer>
  <aside hidden role="dialog" aria-label="Разговор с Элирой" id="eliraTalk"><span id="talkFace" aria-hidden="true"></span><b id="talkWho"></b><p id="talkLine"></p><small id="talkNote"></small><div><button id="talkBack">Закрыть</button><button id="talkNext"></button></div></aside>`;
  $('auth').hidden=true;document.body.append(root);
