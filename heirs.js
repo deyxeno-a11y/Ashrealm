@@ -137,13 +137,15 @@ let battleAuto=false;
 let ashStoryPending=false;
 let miniBossActive=false;
 function miniBossTrial(){miniBossActive=true;trial()}
+let wolfHuntActive=false;
+function wolfTrial(){if(town.quest!==13)return;wolfHuntActive=true;trial()}
 function trial(){
  battleAuto=false;
  if(town.quest!==2)miniBossActive=false;
  mp=stats().mp
  sceneTo('hunt');turn=burn=charge=ward=0;used=[]
- life=maxHP=stats().hp;enemy=maxBoss=miniBossActive?175:240;foe.textContent=miniBossActive?'Страж пепельного алтаря':'Тень Пожирателя'
- world.classList.toggle('ash-shrine',miniBossActive);world.classList.toggle('shadow-road',!miniBossActive)
+ life=maxHP=stats().hp;enemy=maxBoss=wolfHuntActive?95:miniBossActive?175:240;foe.textContent=wolfHuntActive?'Молодой волк':miniBossActive?'Страж пепельного алтаря':'Тень Пожирателя'
+ world.classList.toggle('ash-shrine',miniBossActive);world.classList.toggle('shadow-road',!miniBossActive&&!wolfHuntActive);world.classList.toggle('wolf-glade',wolfHuntActive)
  moves()
 }
 function showAshEcho(){
@@ -159,15 +161,17 @@ function moves(){
  // Keep the health bar label compact; mana is reflected by skill availability.
  if(!life||!enemy){
  battleAuto=false;
- if(life){town.gold+=10;keepTown()}
+ if(life&&!wolfHuntActive){town.gold+=10;keepTown()}
+ if(life&&wolfHuntActive&&town.quest===13){town.questMaterials=town.questMaterials||{};town.questMaterials.leather=Math.min(3,(town.questMaterials.leather||0)+1);town.xp+=12;keepTown()}
  if(life&&miniBossActive&&town.quest===2){town.quest=3;town.gold+=20;town.xp+=30;town.ashEchoSeen=false;ashStoryPending=true;keepTown()}
  if(life&&town.quest===5){town.quest=6;keepTown()}
- say(miniBossActive?(life?'Страж алтаря повержен':'Страж алтаря победил'):(life?'Тень рассеялась':'Тень победила'),miniBossActive?(life?'Пепельная печать погасла. Портал возвращения открыт. Награда: 20 золота и 30 опыта.':'Сила алтаря отбрасывает тебя назад. Попробуй ещё раз.'):'Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота':''))
- if(!life)button('Повторить бой',miniBossActive?miniBossTrial:trial);
- button('В Вальдхейм',()=>{miniBossActive=false;home();if(ashStoryPending){ashStoryPending=false;showAshEcho()}});return
+ say(wolfHuntActive?(life?'Молодой волк повержен · +1 обрезок кожи':'Волк одолел тебя') :miniBossActive?(life?'Страж алтаря повержен':'Страж алтаря победил'):(life?'Тень рассеялась':'Тень победила'),wolfHuntActive?(life?'Кожа добыта: '+((town.questMaterials||{}).leather||0)+' / 3 · +12 опыта.':'Вернись на опушку и попробуй снова.') :miniBossActive?(life?'Пепельная печать погасла. Портал возвращения открыт. Награда: 20 золота и 30 опыта.':'Сила алтаря отбрасывает тебя назад. Попробуй ещё раз.'):'Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота':''))
+ if(!life)button('Повторить бой',wolfHuntActive?wolfTrial:miniBossActive?miniBossTrial:trial);
+ if(life&&wolfHuntActive&&town.quest===13&&(town.questMaterials.leather||0)<3)button('Следующий волк',wolfTrial);
+ button('В Вальдхейм',()=>{miniBossActive=false;wolfHuntActive=false;home();if(ashStoryPending){ashStoryPending=false;showAshEcho()}});return
  }
  let danger=Math.round(turn%3===2?74*100/(100+st.def):26*100/(100+st.res))
- say((miniBossActive?'Страж алтаря':'Тень Пожирателя')+' готовит ' +(danger===74?'тяжёлый удар':'удар')+' · '+danger,mage?(burn?'Цель горит. Метеорит нанесёт двойной урон.':'Подожги цель копьём и взорви метку метеоритом.'):'Ярость · '+charge+' / 2. Парирование блокирует удар и даёт ярость.')
+ say((wolfHuntActive?'Молодой волк':miniBossActive?'Страж алтаря':'Тень Пожирателя')+' готовит ' +(danger===74?'тяжёлый удар':'удар')+' · '+danger,mage?(burn?'Цель горит. Метеорит нанесёт двойной урон.':'Подожги цель копьём и взорви метку метеоритом.'):'Ярость · '+charge+' / 2. Парирование блокирует удар и даёт ярость.')
  const autoBtn=button(battleAuto?'⚔ Автобой: ВКЛ':'⚔ Автобой: ВЫКЛ',()=>{battleAuto=!battleAuto;moves()},battleAuto?'Нажми, чтобы управлять вручную':'Нажми для автоматического применения умений');
  autoBtn.classList.add('battle-auto-toggle');
  autoBtn.dataset.active=battleAuto?'true':'false';
