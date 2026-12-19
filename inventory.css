@@ -66,3 +66,47 @@
  #inventory .badge{width:44px;height:44px}
  #inventory .packFoot{margin-top:5px}
 }
+
+/* Inventory v3: compact game-like mobile panel */
+#inventory{border-radius:12px;box-shadow:0 20px 70px #000b}
+#inventory .packHead{padding-bottom:10px;border-bottom:1px solid #b8965b45}
+#inventory .packHead h2{letter-spacing:.03em}
+#inventory #cells button{isolation:isolate;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--edge) 24%,#18202a),#0a1018 80%);border:1px solid color-mix(in srgb,var(--edge) 65%,#303642);border-radius:8px}
+#inventory #cells button::before{content:'';position:absolute;inset:4px;border:1px solid #ffffff13;border-radius:5px;pointer-events:none}
+#inventory #cells .item-art{display:block!important;font-family:"Noto Color Emoji","Segoe UI Emoji",sans-serif!important;font-size:clamp(24px,3.5vw,37px)!important;line-height:1!important;opacity:1!important;visibility:visible!important;filter:drop-shadow(0 3px 4px #000);z-index:1}
+#inventory #cells b{z-index:2;border-radius:3px 0 6px 0}
+#inventory #inspect{border-radius:9px;text-align:left}
+#inventory #inspect .item-art{font-family:"Noto Color Emoji","Segoe UI Emoji",sans-serif!important}
+#inventory #inspect .badge{float:left;margin:0 12px 5px 0;width:58px;height:58px}
+#inventory #inspect h2{margin:3px 0 6px;font-size:18px}
+#inventory #inspect p{clear:both}
+@media(max-width:760px){
+ #inventory{width:calc(100vw - 12px);height:calc(100dvh - 14px);max-height:calc(100dvh - 14px);padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:0;margin:auto;border-radius:10px}
+ #inventory:not([open]){display:none}
+ #inventory .packHead{flex:none;flex-wrap:nowrap}
+ #inventory .packHead>div:first-child small{font-size:10px}
+ #inventory .packHead h2{font-size:21px}
+ #inventory #capacity{display:inline;font-size:12px;margin-left:5px}
+ #inventory #wallet{font:12px/1.4 Arial,sans-serif}
+ #inventory .packHead button{flex:none;width:38px;height:38px;padding:0}
+ #inventory .tools{flex:none;margin:7px 0;gap:5px;padding:6px 0}
+ #inventory .tools button{padding:7px!important}
+ #inventory .packView{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+ #inventory #cells{flex:1;min-height:120px;max-height:none;overflow-y:auto;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:3px;align-content:start}
+ #inventory #cells>*{aspect-ratio:1}
+ #inventory #cells .item-art{font-size:clamp(23px,7vw,38px)!important}
+ #inventory #inspect{flex:none;max-height:34dvh;overflow-y:auto;padding:10px;font-size:13px}
+ #inventory #inspect h2{font-size:17px}
+ #inventory #inspect p{padding:5px 0;margin:6px 0}
+ #inventory #inspect .diff{font-size:12px}
+ #inventory #inspect .primary{margin:7px 0;padding:9px}
+ #inventory #inspect .disposal button{padding:7px}
+ #inventory .packFoot{flex:none;margin-top:6px;font-size:11px}
+}
+@media(max-width:760px) and (orientation:landscape){
+ #inventory{padding:8px}
+ #inventory .tools{display:flex;margin:3px 0;padding:3px 0}
+ #inventory .packView{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ #inventory #cells{grid-template-columns:repeat(7,minmax(0,1fr));max-height:none;height:100%}
+ #inventory #inspect{max-height:none;height:100%}
+}
