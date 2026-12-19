@@ -219,6 +219,7 @@ function demon(m){
  const color=false?'#98fcff':m.flash>time?'#ffffff':boss?'#ff9249':palette[m.type]||'#ff3466';
  const age=Math.min(1,(time-(m.spawnTime||0))/.35);c.globalAlpha=age;
  // Each hero level introduces its own visible enemy variant: silhouette, crest and aura.
+ const enemyNames={hunter:'Теневой волк',guardian:'Каменный голем',cultist:'Культист Бездны',frost:'Ледяной элементаль',necromancer:'Некромант',phantom:'Призрачный рыцарь'};
  const variant=m.variant||1;
  const hue=(variant*47)%360;
  if(variant>1){
@@ -341,6 +342,13 @@ function demon(m){
   for(let j=0;j<4;j++){const a=j*pi/2+time*.9;dot(Math.cos(a)*23,Math.sin(a)*17,1.5,'#c8b4ff')}
   line([-9,6,0,13,9,6],'#a78cda',1.4);
  }
+ c.restore();
+ // Enemy identity: each creature is named for the silhouette actually drawn.
+ c.save();c.rotate(-Math.atan2(-m.y,-m.x)+pi/2);
+ c.textAlign='center';c.textBaseline='middle';
+ c.font='bold 10px sans-serif';c.lineWidth=3;c.strokeStyle='#090d19';
+ const label=boss?'Владыка големов':enemyNames[m.type]||'Существо';
+ c.strokeText(label,0,-43-tier*4);c.fillStyle=boss?'#ffd58e':'#e7e4d9';c.fillText(label,0,-43-tier*4);
  c.restore();
  // Level-specific armor/crest, clearly visible even at arena zoom.
  if(variant>1){
