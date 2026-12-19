@@ -410,7 +410,7 @@ function render(){
  }else if(scene!=='dark'){
  if(mage)pyro(scene==='hunt'?L:W*.5);else mortal()
  if(scene==='hunt'){
- if(wolfHuntActive)drawYoungWolf(R,S*.93);else demon(R,S*(miniBossActive?1.04:.85),2)
+ if(wolfHuntActive){if(!window.renderWolf3D)drawYoungWolf(R,S*.93)}else demon(R,S*(miniBossActive?1.04:.85),2)
  if(mage&&burn&&enemy)emberRing(R,Y-S*.42,S*.21)
  if(!mage&&shield>t)emberRing(L,Y-S*.45,S*.44)
  }
@@ -456,7 +456,7 @@ function loop(now){
  if(!document.hidden&&!info.open){
  let until=t+dt
  while(events.some(e=>e.at<=until)){events.sort((a,b)=>a.at-b.at);let event=events.shift();t=event.at;event.call()}
- t=until;clock=t;render()
+ t=until;clock=t;render();if(window.renderWolf3D)window.renderWolf3D(scene==='hunt'&&wolfHuntActive,R,Y,S*.93,t,t-foeHit<.3,enemy>0)
  }
  requestAnimationFrame(loop)
 }
