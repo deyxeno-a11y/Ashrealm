@@ -1,4 +1,4 @@
-import {gear,gearStats} from './equipment.js?v=13';
+import {gear,gearStats} from './equipment.js?v=14';
 import {goldAmount} from './currency.js?v=1';
 import {attributes,combatPower} from './attributes.js?v=power2';
 const BW=1672,BH=941;
