@@ -30,7 +30,7 @@ function wear(id){
 function profileLine(i){
  let line=field('#gearLine'),on=equipped(i),owned=town.pack.includes(i),id=town.worn[i]??i
  let {name,cost,bonus}=itemData(id)
- line.innerHTML='<div><small>'+slotNames[i]+' · '+(on?'Надето':owned?'В сумке':'В продаже')+'</small><h2>'+name+'</h2><span>'+bonus+'</span></div><div><small>◈ '+town.gold+' золота</small><button>Инвентарь</button> <button>'+(on?'Снять':owned?'Надеть':'Купить · '+cost)+'</button></div>'
+ line.innerHTML='<div><small>'+slotNames[i]+' · '+(on?'Надето':owned?'В сумке':'В продаже')+'</small><h2>'+name+'</h2><span>'+bonus+'</span></div><div><small>'+goldCoinIcon+town.gold+' золота</small><button>Инвентарь</button> <button>'+(on?'Снять':owned?'Надеть':'Купить · '+cost)+'</button></div>'
  let [open,action]=line.querySelectorAll('button')
  open.onclick=()=>{sheet.close();bag(id)}
  action.disabled=!on&&!owned&&(town.gold<cost||town.pack.length>=60)
@@ -85,7 +85,7 @@ function drawBag(message=''){
  if(compare)list.sort(compare)
  if(!list.some(x=>x.id===chosen))chosen=list[0]?.id
  boxSel('#capacity').textContent=town.pack.length+' / 60'
- boxSel('#wallet').innerHTML='◈ '+town.gold+' золота<br><small>Материалы · '+town.scrap+'</small>'
+ boxSel('#wallet').innerHTML=''+goldCoinIcon+town.gold+' золота<br><small>Материалы · '+town.scrap+'</small>'
  boxSel('.packFoot span').textContent=message||'Боевая мощь · '+stats().power
  let grid=boxSel('#cells'),side=boxSel('#inspect');grid.replaceChildren()
  for(let n=0;n<60;n++){
