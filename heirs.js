@@ -85,7 +85,7 @@ function fall(){
  later(1.1,()=>play(95,.55,.23));later(1.4,()=>play(78,.5,.18));later(8,wake)
 }
 let mage=false,spells=[],burn=0,ward=0,charge=0,oldName='',draft=''
-const classes=['Воин (недоступен)','Маг пепельного огня']
+const classes=['Воин (недоступен)','Пробуждённый']
 const fireSpells=['Огненное копьё','Метеоритный дождь','Пламя феникса']
 const steelSpells=['Рассечение','Суд небес','Крылья зари']
 const fireIcons=['M16 30C-2 25 8 12 11 10Q10 17 15 16Q20 11 15 2C23 6 33 26 16 30ZM16 30Q9 24 17 18Q23 25 16 30Z','M28 3L5 17Q-1 26 10 29Q17 30 20 21L28 3ZM24 5L12 20M27 16L23 23M8 9L14 5','M16 29Q4 24 3 7L14 17L16 6L18 17L29 7Q27 24 16 29ZM6 19L16 23L26 19']
@@ -107,14 +107,14 @@ function classButtons(prologue){
  }
 }
 function opening(){
- sceneTo('opening');heroName='';hero.textContent='Маг пепельного огня';foe.textContent=''
+ sceneTo('opening');heroName='';hero.textContent='Пробуждённый';foe.textContent=''
  life=maxHP=enemy=maxBoss=48000;target.hidden=false;chapter.textContent='Пролог';hud()
  say('Последняя ночь столицы','Пламя древней столицы ещё живёт в тебе. Пройди сквозь её последнюю битву и узнай, почему колокол снова зазвучал.')
  classButtons(true);skip.hidden=false
 }
 function wake(){
  sceneTo('select');heroName='';chapter.textContent='Через 300 лет'
- hero.textContent='Маг пепельного огня';foe.textContent='';life=maxHP=120;enemy=0;maxBoss=1
+ hero.textContent='Пробуждённый';foe.textContent='';life=maxHP=120;enemy=0;maxBoss=1
  target.hidden=true;hud()
  say('Пробуждение пепла','Триста лет спустя огонь вновь отзывается на твой зов. Прими наследие пепельного мага и открой новую главу истории Вальдхейма.')
  classButtons(false)
