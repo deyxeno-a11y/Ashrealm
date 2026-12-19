@@ -135,8 +135,7 @@ function openBotMarket(){
  let tab='buy',query='',rarity='all',sort='asc',notice='';
  function settle(){
   for(const l of m.lots.filter(l=>l.until<=Date.now())){
-   town.diamonds+=Math.floor(l.price*.95);
-   m.sold.push(l);
+   m.sold.push({...l,claimed:false});
   }
   m.lots=m.lots.filter(l=>l.until>Date.now());
   keepTown();
@@ -151,7 +150,7 @@ function openBotMarket(){
   function btn(txt,fn,parent=root){const b=el('button',txt,parent);b.type='button';b.style.cssText='float:none;padding:7px;margin:2px';b.onclick=fn;return b}
   el('strong','💎 '+town.diamonds+' алмазов  ·  🪙 '+town.gold+' золота');
   el('small','Тестовый рынок ботов · продажа 5% · выставление 2% золотом (округление вверх)');
-  const tabs=el('div','');for(const [key,label] of [['buy','Купить'],['sell','Продать'],['mine','Мои лоты']]){const b=btn(label,()=>{tab=key;notice='';settle();render()},tabs);b.disabled=tab===key}
+  const tabs=el('div','');for(const [key,label] of [['buy','Купить'],['sell','Продать'],['mine','Мои лоты / выручка']]){const b=btn(label,()=>{tab=key;notice='';settle();render()},tabs);b.disabled=tab===key}
   if(notice)el('p',notice);
   const list=el('div','');list.style.cssText='max-height:36vh;overflow:auto;display:grid;gap:6px';
   function row(id,detail){const x=itemData(id),box=el('div','',list);box.style.cssText='display:flex;align-items:center;gap:8px;border:1px solid #a88a5966;padding:6px;border-radius:7px';const art=el('span','',box);art.style.cssText='width:38px;height:38px;flex:0 0 38px';art.innerHTML=symbolFor(x.slot,id);const desc=el('div','',box);desc.style.flex='1';el('strong',x.name,desc);el('div',detail,desc);return box}
@@ -174,12 +173,18 @@ function openBotMarket(){
   }else if(tab==='sell'){
    for(const id of town.pack.filter(id=>town.worn[itemData(id).slot]!==id)){
     const b=row(id,'Цена в алмазах');const p=el('input','',b);p.type='number';p.min='10';p.max='100000';p.value=String(Math.max(10,Math.ceil(itemData(id).cost/2)));p.style.width='65px';
-    btn('Выставить',()=>{const price=Number(p.value),fee=Math.ceil(price*.02);if(!Number.isSafeInteger(price)||price<10||price>100000||town.gold<fee||!town.pack.includes(id)||town.worn[itemData(id).slot]===id)return refresh('Проверь цену, золото и экипировку.');confirmTrade('Подтверждение выставления',[itemData(id).name,'Цена: 💎 '+price,'Комиссия продажи: 💎 '+(price-Math.floor(price*.95)),'Вы получите: 💎 '+Math.floor(price*.95),'Сбор за выставление: 🪙 '+fee,'Остаток золота: 🪙 '+(town.gold-fee)],()=>{if(town.gold<fee||!town.pack.includes(id)||town.worn[itemData(id).slot]===id)return refresh('Выставление недоступно.');town.gold-=fee;town.pack=town.pack.filter(x=>x!==id);m.lots.push({id,price,until:Date.now()+60000});refresh('Лот выставлен. Сбор: '+fee+' золота.');});},b);
+    btn('Продать',()=>{const price=Number(p.value),fee=Math.ceil(price*.02);if(!Number.isSafeInteger(price)||price<10||price>100000||town.gold<fee||!town.pack.includes(id)||town.worn[itemData(id).slot]===id)return refresh('Проверь цену, золото и экипировку.');confirmTrade('Подтверждение выставления',[itemData(id).name,'Цена: 💎 '+price,'Комиссия продажи: 💎 '+(price-Math.floor(price*.95)),'Вы получите: 💎 '+Math.floor(price*.95),'Сбор за выставление: 🪙 '+fee,'Остаток золота: 🪙 '+(town.gold-fee)],()=>{if(town.gold<fee||!town.pack.includes(id)||town.worn[itemData(id).slot]===id)return refresh('Выставление недоступно.');town.gold-=fee;town.pack=town.pack.filter(x=>x!==id);m.lots.push({id,price,until:Date.now()+60000});refresh('Лот выставлен. Сбор: '+fee+' золота.');});},b);
    }
    if(!list.children.length)el('p','Нет свободных предметов.',list);
   }else{
    for(const l of m.lots){const b=row(l.id,'💎 '+l.price+' · ожидает покупателя');btn('Снять',()=>{if(town.pack.length>=60||town.pack.includes(l.id))return refresh('Освободи место в инвентаре.');m.lots=m.lots.filter(x=>x!==l);town.pack.push(l.id);refresh('Лот снят.');},b)}
-   for(const l of m.sold.slice(-10).reverse())row(l.id,'Продано · получено 💎 '+Math.floor(l.price*.95));
+   const pending=m.sold.filter(l=>l.claimed===false);
+   const total=pending.reduce((sum,l)=>sum+Math.floor(l.price*.95),0);
+   if(total)btn('Забрать всю выручку · 💎 '+total,()=>{const unpaid=m.sold.filter(l=>l.claimed===false);for(const l of unpaid){l.claimed=true;town.diamonds+=Math.floor(l.price*.95)}refresh('Выручка получена.');});
+   for(const l of m.sold.filter(l=>l.claimed===false).concat(m.sold.filter(l=>l.claimed!==false).slice(-10).reverse())){
+    const amount=Math.floor(l.price*.95),b=row(l.id,l.claimed===false?'Продано · к получению 💎 '+amount:'Продано · получено 💎 '+amount);
+    if(l.claimed===false)btn('Забрать',()=>{if(l.claimed!==false)return;l.claimed=true;town.diamonds+=amount;refresh('Получено 💎 '+amount);},b);
+   }
    if(!list.children.length)el('p','Лотов пока нет.',list);
    btn('Обновить',()=>{settle();render()});
   }
