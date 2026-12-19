@@ -467,7 +467,16 @@ function draw(){
  for(const d of drops){at(d.x,d.y);const col=rarity[d.tier];glow(0,0,17,col+'99');
  if(d.tier){const g=c.createLinearGradient(0,0,0,-78);g.addColorStop(0,col);g.addColorStop(1,col+'00');poly([-3,0,-6,-78,6,-78,3,0],g)}
  poly([0,-9,6,-1,0,6,-6,-1],col);line([-4,-2,0,-7,3,-2],'#fff',1.5);end()}
- warnings(c,mobs,time);mobs.forEach(demon);if(!revive)ranger();
+ warnings(c,mobs,time);
+ for(const mob of mobs){
+  c.save();
+  try{demon(mob)}
+  catch(error){
+   if(!window.__ashMobError){window.__ashMobError=true;console.error('AshRealm enemy renderer:',error)}
+   c.restore();c.save();
+   c.fillStyle='#e65b79';c.beginPath();c.arc(mob.x,mob.y,16,0,Math.PI*2);c.fill();
+  }finally{c.restore()}
+ }if(!revive)ranger();
  c.globalCompositeOperation='lighter';
  for(const b of bolts){
   if(b.kind===2){
