@@ -1,3 +1,4 @@
+import {gear,gearStats} from './equipment.js?v=6';
 import {goldAmount} from './currency.js?v=1';
 import {attributes,combatPower} from './attributes.js?v=power1';
 const BW=1672,BH=941;
@@ -17,7 +18,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const keys=new Set();
  el('cityHeroName').textContent=nickname;
  el('cityHeroClass').textContent=label+' · Ур. '+(state.level||1);
- goldAmount(el('cityGold'),state.gold);el('cityPower').textContent='⚔ БМ '+combatPower(attributes(id,state.level||1,state.bonus||0)).toLocaleString('ru-RU');
+ goldAmount(el('cityGold'),state.gold);el('cityPower').textContent='⚔ БМ '+combatPower(gearStats(attributes(id,state.level||1,state.bonus||0),gear(nickname,id))).toLocaleString('ru-RU');
  el('cityDialog').hidden=true;
  el('cityObjective').textContent='Поговори с хранительницей Элирой';
  el('cityDetails').onclick=onDetails;
