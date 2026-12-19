@@ -246,9 +246,22 @@ function showAshAscension(replay=false){
  modal.addEventListener('close',()=>{if(stop)stop();timers.forEach(clearTimeout);modal.remove();fireSanctum()},{once:true});
 }
 
+function flameLesson(){
+ if(town.flameLesson){panel('Аэлира · Живое пламя','«Ты уже умеешь направлять искру. Помни: копьё оставляет огненную метку, а метеорит раскрывает её силу».','Вспомнить церемонию',()=>showAshAscension(true));return}
+ panel('Аэлира · Живое пламя','«Ты уже призывал огонь инстинктивно. Теперь научись управлять им. Собери искру в ладони, направь её в цель и отпусти».','Начать обучение',flamePractice);
+}
+function flamePractice(){
+ const d=document.createElement('dialog');d.id='flamePractice';d.style.cssText='width:min(92vw,440px);max-height:90dvh;padding:20px;text-align:center;overflow:auto;border-radius:16px;background:radial-gradient(ellipse at 50% 40%,#542317,#11141c 65%);color:#ffe4b3';
+ d.innerHTML='<style>@keyframes lessonBolt{from{transform:translateX(-110px) scale(.4);opacity:1}to{transform:translateX(0) scale(1.6);opacity:0}}@keyframes lessonBurn{50%{box-shadow:0 0 42px #ff751d,inset 0 0 25px #ff9b32}}#flamePractice .lessonTarget{position:relative;margin:22px auto;width:110px;height:110px;border:2px solid #d89c52;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#603019,#17131a);font-size:42px}#flamePractice .lessonTarget.burn{animation:lessonBurn .65s infinite}#flamePractice .lessonBolt{position:absolute;inset:25px;border-radius:50%;background:radial-gradient(#fff7bf,#ff922d 35%,transparent 70%);animation:lessonBolt .45s both}#flamePractice button{width:100%;float:none;margin-top:12px;padding:12px;background:linear-gradient(#85401e,#452019)}</style><small>ИСПЫТАНИЕ · ПЕРВЫЙ УРОК</small><h2>Управление искрой</h2><p id="lessonHint">Примени огненное копьё к тренировочной печати.</p><div class="lessonTarget">✧</div><p id="lessonProgress">0 / 2</p><button id="lessonCast">Огненное копьё</button><button id="lessonExit">Выйти</button>';
+ document.body.append(d);let stage=0,busy=false,timer;const target=d.querySelector('.lessonTarget'),cast=d.querySelector('#lessonCast'),hint=d.querySelector('#lessonHint'),progress=d.querySelector('#lessonProgress');
+ d.addEventListener('close',()=>{clearTimeout(timer);d.remove()},{once:true});d.querySelector('#lessonExit').onclick=()=>d.close();
+ cast.onclick=()=>{if(busy)return;if(stage===2){d.close();if(!town.flameLesson){town.flameLesson=true;keepTown()}panel('Аэлира · Урок завершён','«Прекрасно. Ты научился не только призывать пламя, но и раскрывать его силу. Теперь ты готов к испытанию стихии».','Продолжить',fireSanctum);return}busy=true;cast.disabled=true;const bolt=document.createElement('span');bolt.className='lessonBolt';target.append(bolt);if(typeof play==='function')play(stage===0?440:180,.45);timer=setTimeout(()=>{bolt.remove();stage++;progress.textContent=stage+' / 2';target.classList.toggle('burn',stage===1);hint.textContent=stage===1?'Цель горит. Примени метеорит, чтобы взорвать огненную метку.':'Испытание пройдено. Ты освоил сочетание двух заклинаний.';cast.textContent=stage===1?'Метеорит':'Завершить обучение';cast.disabled=false;busy=false},450)};
+ d.showModal();
+}
 function fireOathTalk(){
  const intro='«Я Аэлира, хранительница Первого Пламени. Ты носишь искру, но ещё не умеешь слышать её голос. Здесь, за пределами Вальдхейма, огонь не подчиняется приказам. Он отвечает лишь тем, кто способен дать слово и сдержать его».';
  const oath='«Назови свою клятву, Пробуждённый. Не ради силы, не ради славы — ради тех, чей свет погаснет, если ты отвернёшься».<br><br><strong>Клятва пепла:</strong> «Я сохраню огонь, когда мир погрузится во тьму. Я не обращу его против невинных. Я пройду через пепел и не отступлю».';
+ if(town.quest>=22&&!town.flameLesson){flameLesson();return}
  if(town.quest>=22){panel('Аэлира · Пепельная клятва','«Клятва услышана. Первый круг признал тебя. Отныне ты — Ученик пепла. Впереди испытание владения пламенем».','Вспомнить церемонию',()=>showAshAscension(true));return}
  panel('Аэлира · Хранительница Пламени',intro,'Слушать',()=>{
   panel('Аэлира · Первый круг',oath,'Принести клятву',()=>{
