@@ -14,6 +14,7 @@ const rememberedKey='ash.arena.remembered.v1';
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 function write(k,v){try{if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch{}}
 const localKey=()=>key+'.'+user.name.toLowerCase()+'.'+active;
+const hasHero=id=>Boolean(user?.heroes&&Object.prototype.hasOwnProperty.call(user.heroes,id));
 const portraits=cards.map(b=>classes[b.dataset.key](b.querySelector('canvas')));
 setCharacterPortraitFactory((id,canvas)=>classes[id](canvas));
 function animate(t){
@@ -35,12 +36,12 @@ function session(op,state=null){
 function choose(k){
  selected=k;
  for(const b of cards){
-  const id=b.dataset.key,h=user?.heroes[id];
+  const id=b.dataset.key,h=user?.heroes?.[id];
   b.setAttribute('aria-pressed',String(id===k));
   b.querySelector('small').textContent=user?h?'Ур. '+(h.level||1)+' · ◆ '+(h.gold||0):'Новый герой':''
  }
  $('spec').textContent=specs[k];
- $('play').textContent=user?.heroes[k]?'Продолжить бой':'Создать героя';
+ $('play').textContent=hasHero(k)?'Играть за '+labels[k]:'Создать '+labels[k].toLowerCase()+'а';
  $('submit').textContent=creating?'Создать героя':'Войти';
  if(user)rememberAccount()
 }
@@ -56,7 +57,11 @@ function rememberAccount(){
 }
 function profile(){
  $('profile').hidden=!user;$('login').hidden=!!user;
- $('who').textContent=user?.name||'';choose(selected)
+ $('who').textContent=user?.name||'';
+ $('who').setAttribute('aria-label',user?'Аккаунт '+user.name+'. Нажми, чтобы выбрать героя':'');
+ $('accountHeroes').hidden=!user;
+ $('accountHeroes').textContent=user?'Выбрать персонажа':'';
+ choose(selected)
 }
 function lock(value){
  busy=value;
@@ -64,7 +69,7 @@ function lock(value){
 }
 function problem(e){return messages[e.message]||'Сервер недоступен. Попробуй ещё раз.'}
 function openFight(){
- active=selected;const state=user.heroes[active]||{};
+ active=selected;const state=user.heroes?.[active]||{};
  $('hall').hidden=true;$('arena').hidden=false;
  battle=classes[active](null,state,user.name);
  document.title='AshRealm · '+labels[active];
@@ -100,18 +105,22 @@ async function play(){
  active=selected;lock(true);$('message').textContent='';
  try{
   Object.assign(user,await session('read'));
+  rememberAccount();
   const cached=read(localKey());
   if(cached?.rev===user.rev)Object.assign(user,await session('save',cached.state));
   write(localKey(),null);
-  openFight()
+  rememberAccount();openFight()
  }catch(e){
   $('message').textContent=problem(e);
-  if(e.message==='auth'){user=null;write(key,null);profile();mode(false)}
+  if(e.message==='auth'){user=null;write(key,null);profile();mode(false)}else $('retry').hidden=false;
  }finally{lock(false)}
 }
 cards.forEach(b=>b.onclick=()=>choose(b.dataset.key));
 $('enter').onclick=()=>mode(false);$('register').onclick=()=>mode(true);
 $('play').onclick=play;
+$('who').onclick=()=>{if(!user)return;$('message').textContent='Выбери класс выше и нажми «Играть».';document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'});};
+$('accountHeroes').onclick=()=>$('who').click();
+$('retry').onclick=async()=>{if(!user||busy)return;lock(true);$('message').textContent='Проверяем соединение…';try{Object.assign(user,await session('read'));rememberAccount();profile();$('message').textContent='Соединение восстановлено.';$('retry').hidden=true}catch(e){$('message').textContent=problem(e);$('retry').hidden=e.message==='auth'}finally{lock(false)}};
 $('credentials').onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const nick=$('nick').value.trim(),pw=$('pass').value;
@@ -153,7 +162,7 @@ if(cached?.token&&cached?.name){
  try{
   Object.assign(user,await session('read'));
   rememberAccount();
-  $('message').textContent='';
+  $('message').textContent='';$('retry').hidden=true;
   profile();
  }catch(e){
   if(e.message==='auth'){
@@ -162,7 +171,7 @@ if(cached?.token&&cached?.name){
   }else{
    // A temporary server outage must never erase a valid remembered session.
    $('message').textContent='Сервер временно недоступен. Аккаунт сохранён — попробуй продолжить позже.';
-   profile();
+   profile();$('retry').hidden=false;
   }
  }finally{lock(false)}
 }else{
