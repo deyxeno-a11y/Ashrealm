@@ -1,3 +1,4 @@
+import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power1';
 export default function create(portrait,state,nickname){
@@ -465,9 +466,10 @@ let uiAt=0;
 function ui(){
  updateVitals(statsNow(),xp,hp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
- $('stats').innerHTML='<strong>◆ '+gold+'</strong> золота<br><strong>⚔ БМ '+combatPower(attributes('archer',level,bonus)).toLocaleString('ru-RU')+'</strong><br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
+ $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(attributes('archer',level,bonus)).toLocaleString('ru-RU')+'</strong><br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
  $('wave').innerHTML=(paused?'ПАУЗА':wave%3?'ВОЛНА '+wave:'БОСС · '+wave)+'<div>'+(time-lastKill<1.6&&streak>=3?'Серия ×'+streak:'Осталось '+(left+mobs.length))+'</div>';
  $('notice').textContent=revive?'Поражение · Возрождение через '+Math.ceil(revive-time)+' с':time>banner?'':$('notice').textContent;
+ goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
  buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/skills[i])*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
