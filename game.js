@@ -1,6 +1,6 @@
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
-import {attributes,showSheet} from './attributes.js';
+import {attributes,showSheet,setCharacterPortraitFactory} from './attributes.js';
 import mage from './mage.js';
 import archer from './archer.js';
 import warrior from './warrior.js';
@@ -14,6 +14,7 @@ const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}
 function write(k,v){try{if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch{}}
 const localKey=()=>key+'.'+user.name.toLowerCase()+'.'+active;
 const portraits=cards.map(b=>classes[b.dataset.key](b.querySelector('canvas')));
+setCharacterPortraitFactory((id,canvas)=>classes[id](canvas));
 function animate(t){
  if(battle)return;
  portraits.forEach((draw,i)=>draw(t/1000,selected===cards[i].dataset.key));
