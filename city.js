@@ -271,9 +271,9 @@ function flamePractice(){
  @keyframes lessonSpin{to{transform:rotate(360deg)}}@keyframes lessonPulse{50%{filter:brightness(1.5)}}@keyframes lessonSpear{from{transform:translateX(-60vw)}80%{transform:translateX(0);opacity:1}to{opacity:0;transform:scale(2)}}@keyframes lessonMeteor{from{transform:translate(35vw,-50vh) scale(.5)}70%{transform:translate(0,0);opacity:1}to{transform:scale(3);opacity:0}}
  </style><div class="lessonLayout"><div class="lessonHeading"><small>СВЯТИЛИЩЕ · ПЕРВЫЙ УРОК</small><h2>Управление живым пламенем</h2><p id="lessonHint">Аэлира: направь огненное копьё в печать.</p></div><div class="lessonArena"><canvas class="lessonHero"></canvas><div class="lessonTarget"><span class="lessonRunes"></span>✦</div></div><p id="lessonProgress">Печать · 0 / 2</p><div class="lessonSkills"><button id="lessonSpear" class="ready"></button><button id="lessonMeteor" disabled></button></div><button id="lessonFinish" hidden>Завершить обучение</button><button id="lessonExit">Покинуть испытание</button></div>`;
  document.body.append(d);let stage=0,busy=false,timer,frame,castAt=0;const target=d.querySelector('.lessonTarget'),spear=d.querySelector('#lessonSpear'),meteor=d.querySelector('#lessonMeteor'),hint=d.querySelector('#lessonHint'),progress=d.querySelector('#lessonProgress'),finish=d.querySelector('#lessonFinish');
- spear.innerHTML='<svg viewBox="0 0 32 32"><path d="'+fireIcons[0]+'"/></svg>Огненное копьё';meteor.innerHTML='<svg viewBox="0 0 32 32"><path d="'+fireIcons[1]+'"/></svg>Метеорит';
+ spear.innerHTML='<svg viewBox="0 0 32 32"><path d="'+fireIcons[0]+'"/></svg>Огненное копьё';meteor.innerHTML='<svg viewBox="0 0 32 32"><path d="'+fireIcons[1]+'"/></svg>Метеоритный дождь';
  d.addEventListener('close',()=>{clearTimeout(timer);cancelAnimationFrame(frame);d.remove()},{once:true});d.querySelector('#lessonExit').onclick=()=>d.close();
- function cast(n){if(busy||stage!==n)return;busy=true;castAt=performance.now();spear.disabled=meteor.disabled=true;spear.classList.remove('ready');meteor.classList.remove('ready');const bolt=document.createElement('span');bolt.className=n===0?'lessonBolt':'lessonMeteor';target.append(bolt);bolt.style.display='none';if(typeof play==='function')play(n===0?440:110,.65);timer=setTimeout(()=>{bolt.remove();stage++;progress.textContent='Печать · '+stage+' / 2';target.classList.toggle('burn',stage===1);if(stage===1){hint.textContent='Аэлира: печать горит! Взорви метку метеоритом.';meteor.disabled=false;meteor.classList.add('ready')}else{target.classList.add('done');hint.textContent='Печать разрушена. Сочетание заклинаний освоено.';finish.hidden=false}busy=false},n===0?1150:1100)}
+ function cast(n){if(busy||stage!==n)return;busy=true;castAt=performance.now();spear.disabled=meteor.disabled=true;spear.classList.remove('ready');meteor.classList.remove('ready');const bolt=document.createElement('span');bolt.className=n===0?'lessonBolt':'lessonMeteor';target.append(bolt);bolt.style.display='none';if(typeof play==='function')play(n===0?440:110,.65);timer=setTimeout(()=>{bolt.remove();stage++;progress.textContent='Печать · '+stage+' / 2';target.classList.toggle('burn',stage===1);if(stage===1){hint.textContent='Аэлира: печать горит! Взорви метку метеоритом.';meteor.disabled=false;meteor.classList.add('ready')}else{target.classList.add('done');hint.textContent='Печать разрушена. Сочетание заклинаний освоено.';finish.hidden=false}busy=false},n===0?1150:1800)}
  spear.onclick=()=>cast(0);meteor.onclick=()=>cast(1);finish.onclick=()=>{if(stage!==2)return;d.close();town.flameLesson=true;keepTown();panel('Аэлира · Урок завершён','«Прекрасно. Теперь ты готов к испытанию стихии».','Продолжить',fireSanctum)};d.showModal();
  const layer=d.querySelector('.lessonHero'),lc=layer.getContext('2d');
  function drawLesson(now){
@@ -287,12 +287,12 @@ function flamePractice(){
    const sw=src*1.48,sh=src*1.18;
    lc.drawImage(canvas,(W*.5-sw*.5)*canvas.width/W,(Y-sh)*canvas.height/H,sw*canvas.width/W,sh*canvas.height/H,dx-sw*scale*.5,dy-sh*scale,sw*scale,sh*scale);
    if(busy){
-    const age=now-castAt, tx=w*.77,ty=h*.5, ox=dx+size*.36,oy=dy-size*.72;
-    const meteorCast=stage===1, flight=meteorCast?650:700, charge=meteorCast?100:180;
+    const elapsed=now-castAt, meteorCast=stage===1; for(let m=0;m<(meteorCast?3:1);m++){const age=elapsed-m*350;if(age<0||age>(meteorCast?1100:1150))continue;const tx=w*.77+(meteorCast?(m-1)*size*.08:0),ty=h*.5, ox=dx+size*.36,oy=dy-size*.72;
+    const flight=meteorCast?650:700, charge=meteorCast?100:180;
     const p=Math.max(0,Math.min(1,(age-charge)/(flight-charge)));
-    const sx=meteorCast?w*.96:ox,sy=meteorCast?-size*.3:oy;
+    const sx=meteorCast?w*(.93-m*.15):ox,sy=meteorCast?-size*.3:oy;
     const x=sx+(tx-sx)*p,y=sy+(ty-sy)*p,angle=Math.atan2(ty-sy,tx-sx);
-    const unit=Math.max(12,size*.1);
+    const unit=Math.max(12,size*.1)*(meteorCast?[.8,1,1.4][m]:1);
     function light(x,y,r,color){if(r<=0)return;const g=lc.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff4bc');g.addColorStop(.23,color);g.addColorStop(1,'#ff450000');lc.fillStyle=g;lc.fillRect(x-r,y-r,r*2,r*2)}
     lc.save();lc.globalCompositeOperation='lighter';
     if(age<charge){light(ox,oy,unit*(1+age/charge),'#ff7b24');for(let j=0;j<12;j++){let k=j*Math.PI/6+age*.02;light(ox+Math.cos(k)*unit,oy+Math.sin(k)*unit,2,'#ff9b38')}}
@@ -304,6 +304,7 @@ function flamePractice(){
      lc.restore();
     }else{const q=Math.min(1,(age-flight)/450);lc.globalAlpha=1-q;light(tx,ty,unit*(2+q*4),'#ff7720');lc.strokeStyle='#ffd18a';lc.lineWidth=3*(1-q)+.5;lc.beginPath();lc.arc(tx,ty,unit*(1+q*5),0,Math.PI*2);lc.stroke();for(let j=0;j<36;j++){let k=j*2.399,rr=unit*q*(2+j%5);light(tx+Math.cos(k)*rr,ty+Math.sin(k)*rr+q*q*unit,2.5*(1-q)+.5,'#ff9b28')}}
     lc.restore();
+    }
    }
   }
   frame=requestAnimationFrame(drawLesson)
