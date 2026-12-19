@@ -57,7 +57,7 @@ function renderCaerVeyl(){
  });
  d.querySelector('#task').onclick=caerJournal;
  const belt=d.querySelector('#belt');
- [['Герой',()=>showHero()],['Инвентарь',()=>bag()],['Вальдхейм',leaveCaerVeyl]].forEach(([name,fn])=>{const b=document.createElement('button');b.textContent=name;b.onclick=fn;belt.append(b)});
+ [['Герой',()=>showHero()],['Инвентарь',()=>bag()],['Охотничьи земли',openHuntingLands],['Вальдхейм',leaveCaerVeyl]].forEach(([name,fn])=>{const b=document.createElement('button');b.textContent=name;b.onclick=fn;belt.append(b)});
  refreshTownProgress();
 }
 // Original hand-painted-style backdrop drawn in the game, once per session. No external assets.
@@ -190,4 +190,21 @@ function openBotMarket(){
   }
  }
  render();
+}
+
+function openHuntingLands(){
+ if(townProgress().level<10){panel('Рейнар · Охотничьи земли','Доступно с 10 уровня.');return}
+ if(info.open)info.close();
+ panel('Рейнар · Охотничьи земли','<div id="huntingMap"></div>');
+ const root=content.querySelector('#huntingMap');
+ root.innerHTML='<div style="position:relative;min-height:230px;border:1px solid #88764d;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 30% 35%,#45553c,transparent 45%),radial-gradient(ellipse at 75% 70%,#374c40,transparent 45%),linear-gradient(145deg,#142b26,#28382a,#111e1d);padding:16px"><div style="color:#e7d4a2;font-size:11px;letter-spacing:3px">СЕВЕРНЫЕ ЗЕМЛИ</div><h2 style="color:#e7d4a2">Пепельный лес</h2><p>Уровни 10–15</p><p>За стенами Каэр-Вейла лежит древний лес, где пепел Первого Пламени оседает на корнях деревьев.</p><button type="button" id="enterAshForest">Войти в локацию</button></div>';
+ root.querySelector('#enterAshForest').onclick=()=>{info.close();renderAshForest()};
+}
+function renderAshForest(){
+ sceneTo('home');world.classList.add('city');world.classList.remove('caer-veyl','fire-sanctum','temple');
+ chapter.textContent='Пепельный лес';
+ const d=document.createElement('div');d.id='district';world.append(d);
+ d.style.cssText='background:radial-gradient(ellipse at 50% 65%,#7a806344,transparent 55%),repeating-linear-gradient(105deg,transparent 0 36px,#101b19aa 40px 49px,transparent 54px 80px),linear-gradient(160deg,#142622,#334b38 48%,#172723);';
+ d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота · 💎 '+(town.diamonds??100)+'</span></div><div id="title">Пепельный лес · 10–15 ур.</div><div style="position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(85%,420px);text-align:center;padding:20px;background:#101c19dd;border:1px solid #a18a5b;border-radius:12px;color:#e6d7b5"><small>ОХОТНИЧЬЯ ЛОКАЦИЯ</small><h2>Пепельный лес</h2><p>Тихая опушка среди древних деревьев. В глубине леса слышен вой.</p><p>Охотничьи участки пока закрыты.</p></div><div id="belt"></div>';
+ const belt=d.querySelector('#belt');for(const [name,fn] of [['Герой',()=>showHero()],['Инвентарь',()=>bag()],['Каэр-Вейл',()=>home()]]){const b=document.createElement('button');b.textContent=name;b.onclick=fn;belt.append(b)}
 }
