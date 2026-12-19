@@ -125,7 +125,7 @@ function placeForest(step){
    scene.add(new THREE.HemisphereLight(0xa2b6a5,0x18251e,.62));
    const key=new THREE.DirectionalLight(0xe5d8b7,1.0);key.position.set(-3,7,8);scene.add(key);
    const rim=new THREE.DirectionalLight(0x729b8b,.38);rim.position.set(4,4,-5);scene.add(rim);
-   makeForest();build();ready=true;return true;
+   build();ready=true;return true;
   }catch(e){console.warn('Wolf WebGL unavailable',e);return false}
  }
  window.renderWolf3D=function(active,x,y,size,time,hit,alive,biteAge=-1,targetX=null,forestSection=0){
@@ -134,7 +134,7 @@ function placeForest(step){
    renderer.setSize(innerWidth,innerHeight,false);
    camera.left=-innerWidth/2;camera.right=innerWidth/2;camera.top=innerHeight/2;camera.bottom=-innerHeight/2;camera.updateProjectionMatrix();
   }
-  forestRoot.visible=!!active;placeForest(forestSection);wolf.visible=!!active&&!!alive;
+  wolf.visible=!!active&&!!alive;
   if(wolf.visible){
    const sc=size*.24;wolf.scale.setScalar(sc);
    wolf.position.set(x-innerWidth/2,innerHeight/2-y,0);
