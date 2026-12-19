@@ -17,8 +17,16 @@ style.textContent=`
 #forestClearing .forestNode.selected{border-color:#ffe4a6;box-shadow:0 0 20px #e0b56377,inset 0 0 18px #e8ba5a26}
 #forestClearing .forestBottom{position:absolute;z-index:2;bottom:4%;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #ae8d5d9e;background:linear-gradient(90deg,#0b1818ed,#18251fea)}
 #forestClearing .forestBottom p{margin:0;font:clamp(11px,1.15vw,15px)/1.5 Arial,sans-serif;color:#e5d7ba;max-width:690px}
-#forestClearing .forestHero{position:absolute;z-index:1;left:50%;bottom:17%;transform:translateX(-50%);height:39%;width:24%;opacity:.9;background:url('heroes.webp') center center/contain no-repeat;filter:drop-shadow(0 12px 14px #000c);pointer-events:none}
+#forestClearing .forestHero{position:absolute;z-index:1;left:50%;bottom:17%;transform:translateX(-50%);height:39%;width:24%;opacity:.9;background:url('heroes.webp') left center/200% 100% no-repeat;filter:drop-shadow(0 12px 14px #000c);pointer-events:none}
 @media(max-width:650px){#forestClearing .forestNodes{inset:29% 3% 27%;gap:5px}#forestClearing .forestNode{width:32%;min-height:80px;padding:7px 3px;font-size:12px}#forestClearing .forestHero{height:34%;bottom:19%;width:38%}#forestClearing .forestBottom{left:3%;right:3%;bottom:2%;padding:7px;gap:7px}#forestClearing .forestBottom p{font-size:11px}#forestClearing .forestBack{padding:7px}#forestClearing .forestTop{top:2%}}
+`;
+style.textContent+=`
+#forestClearing .forestHero{left:36%;width:35%;background-size:200% 100%;background-position:left center;transition:filter .2s}
+#forestClearing .forestHero.mage{background-position:right center}
+#forestClearing .forestHero.strike{animation:heroStrike .35s ease-out}
+#forestClearing .farmEnemy{right:13%;bottom:22%;width:clamp(155px,31vw,390px);height:clamp(155px,31vw,390px)}
+@keyframes heroStrike{50%{transform:translateX(-35%) scale(1.07);filter:brightness(1.45) drop-shadow(0 0 18px #e5b36d)}}
+@media(max-width:650px){#forestClearing .forestHero{left:34%;width:48%;height:30%;bottom:20%}#forestClearing .farmEnemy{right:5%;bottom:23%;width:37%;height:23%}}
 `;
 style.textContent+=`
 #forestClearing .farmHud{position:absolute;z-index:4;top:13%;right:4%;padding:10px 13px;background:#091914dd;border:1px solid #ac915d;font:13px/1.5 Arial,sans-serif;max-width:45%;text-align:right}
@@ -38,6 +46,7 @@ window.enterForestClearing=function(){
  const root=document.createElement('div');root.id='forestClearing';
  root.innerHTML='<div class="forestHero"></div><div class="farmEnemy" id="farmEnemy" hidden>🐺</div><div class="farmHud"><div id="farmStats">Побед: 0 · Добыча: 0 золота</div><div id="farmTarget">Выбери участок</div><div class="farmControls"><button id="farmAttack" type="button" disabled>Атака</button><button id="farmAuto" type="button" disabled>Автофарм</button></div></div><div class="forestTop"><div><div class="forestSubtitle">ФАРМ-ЗОНА · ВАЛЬДХЕЙМ</div><h2>Лесная опушка</h2><div class="forestSubtitle">Лесная поляна · Уровень 10+</div></div><button class="forestBack" type="button" data-return>↩ В город</button></div><div class="forestNodes"><button class="forestNode" data-node="0"><span class="forestEmblem">🌿</span>Цветущая поляна<small>Сбор ресурсов · ур. 10+</small></button><button class="forestNode" data-node="1"><span class="forestEmblem">🐺</span>Волчьи угодья<small>Охота · ур. 10+</small></button><button class="forestNode" data-node="2"><span class="forestEmblem">🌲</span>Лесная чаща<small>Элита · ур. 12+</small></button></div><div class="forestBottom"><p id="forestDescription">Первая фарм-зона за северными воротами Вальдхейма. Выбери участок леса. Выбери участок и начни охоту. За победы начисляются опыт и золото.</p><button type="button" data-return>В город</button></div>';
  world.append(root);
+ const heroSprite=root.querySelector('.forestHero');if(typeof mage!=='undefined'&&mage)heroSprite.classList.add('mage');
  const nodes=[
  {name:'Лесные заросли',enemy:'forest-spriggan.svg',hp:45,gold:2,xp:3,level:10},
  {name:'Молодой волк',enemy:'forest-wolf.svg',hp:75,gold:5,xp:6,level:10},
@@ -55,7 +64,7 @@ window.enterForestClearing=function(){
   const n=nodes[selected];if(townProgress().level<n.level)return;
   if(Date.now()-lastAttack<650)return;lastAttack=Date.now();
   const power=typeof stats==='function'?Math.max(12,Math.round((stats().power||60)*.24)):20;
-  hp-=power;enemy.classList.remove('hit');void enemy.offsetWidth;enemy.classList.add('hit');
+  hp-=power;heroSprite.classList.remove('strike');void heroSprite.offsetWidth;heroSprite.classList.add('strike');enemy.classList.remove('hit');void enemy.offsetWidth;enemy.classList.add('hit');
   if(hp<=0){kills++;earned+=n.gold;town.gold=(Number(town.gold)||0)+n.gold;gainTownXP(n.xp);keepTown();hp=n.hp;description.textContent='Победа над «'+n.name+'»! +'+n.gold+' золота, +'+n.xp+' опыта. Всего побед: '+kills+'.';}
   refresh();
  }
