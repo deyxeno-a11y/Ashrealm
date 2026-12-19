@@ -138,6 +138,17 @@ main.fire-sanctum .fireRealmFooter{position:static;flex:none;width:min(100%,620p
 .dungeonRow svg{width:34px;height:34px}
 .dungeonRow strong{display:block;font-size:15px;font-weight:400}
 .dungeonRow small{font:12px/1.4 Arial,sans-serif;color:#c0b5a6}
+
+/* The Ash Crypt uses dedicated original environment art, with the existing game HUD. */
+main.ash-crypt:before{background:#14161a url('ash-crypt.webp') center center/100% 100% no-repeat;filter:none}
+main.ash-crypt:after{background:linear-gradient(180deg,rgba(4,6,9,.82),rgba(4,6,9,.25) 17%,transparent 35%,transparent 68%,rgba(6,7,10,.27) 81%,rgba(5,6,9,.91) 100%);z-index:0}
+main.ash-crypt #caption{color:#f7dfbd;text-shadow:0 3px 12px #000,0 0 30px #000}
+main.ash-crypt #hint{color:#e0d3c7}
+main.ash-crypt #actions button{background:linear-gradient(110deg,#211b1b,#483026,#211617);min-width:min(220px,72vw)}
+.gameMenuView button.dungeonAvailable{opacity:1;cursor:pointer;border-color:#bd9c60;background:linear-gradient(110deg,#483721,#17212a 78%);min-height:56px}
+.gameMenuView button.dungeonAvailable:disabled{opacity:.5;cursor:default}
+.gameMenuView button.dungeonAvailable:not(:disabled):hover{border-color:#f6d38a;filter:brightness(1.2)}
+@media(max-width:760px) and (orientation:portrait){main.ash-crypt:before{background-size:auto 100%;background-position:55% center}main.ash-crypt section{bottom:6%}main.ash-crypt #actions button{flex:0 1 230px}}
 </style></head>
 <body><main id="world"><div id="streets" hidden></div><canvas></canvas>
 <header><article><h2 id="hero"></h2><div class="bar heroHealthBar"><i id="goldbar"></i><small id="hp"></small></div><div id="combatPower" aria-label="Боевая мощь"><span class="combatPowerIcon">✦</span><span class="combatPowerLabel">БОЕВАЯ МОЩЬ</span><strong id="combatPowerValue">0</strong></div></article><div id="brand">ASHREALM<small id="chapter">Пролог</small></div><article id="target"><h2 id="foe"></h2><div class="bar"><i id="red"></i></div><small id="statusText"></small></article></header>
@@ -145,4 +156,4 @@ main.fire-sanctum .fireRealmFooter{position:static;flex:none;width:min(100%,620p
 <section><h1 id="caption">Последний наследник</h1><div id="hint">Загрузка арены…</div><div id="actions"></div></section>
 <div id="veil" hidden></div></main>
 <dialog id="info"><button id="closeInfo">×</button><div id="content"></div></dialog>
-<script src="rig.js"></script><script src="residents.js?v=2"></script><script src="city.js?v=64"></script><script src="caer-veyl.js?v=1"></script><script src="profile.js?v=15"></script><script src="inventory.js?v=51"></script><script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script><script src="wolf3d.js?v=6"></script><script src="heirs.js?v=53"></script></body></html>
+<script src="rig.js"></script><script src="residents.js?v=2"></script><script src="city.js?v=64"></script><script src="caer-veyl.js?v=1"></script><script src="profile.js?v=15"></script><script src="inventory.js?v=52"></script><script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script><script src="wolf3d.js?v=6"></script><script src="heirs.js?v=54"></script></body></html>

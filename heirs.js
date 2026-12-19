@@ -34,7 +34,7 @@ function hud(){
 
 }
 function sceneTo(name){
- world.classList.remove('city','caer-veyl','fire-sanctum');streets.hidden=true;document.getElementById('district')?.remove()
+ world.classList.remove('city','caer-veyl','fire-sanctum','ash-crypt');cryptBossActive=false;streets.hidden=true;document.getElementById('district')?.remove()
  scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;battleAuto=false;actions.replaceChildren()
  attack=hit=foeHit=shake=swipe=-10;vfx=[];shield=0
  let early=['horde','boss'].includes(scene)
@@ -156,6 +156,7 @@ function showAshEcho(){
  });
 }
 function moves(){
+ if(scene==='ash-crypt'&&cryptBossActive){cryptMoves();return}
  actions.replaceChildren();hud();lock=false
  let st=stats()
  // Keep the health bar label compact; mana is reflected by skill availability.
@@ -210,6 +211,7 @@ function moves(){
  }
 }
 function act(i,danger){
+ const cryptFight=scene==='ash-crypt'&&cryptBossActive, attackKind=turn%3;
  let st=stats(),windup=.62*100/st.speed
  mp=Math.min(st.mp,mp+(i===0?20:mage?-35:i===2?-20:0))
  lock=true;skill=i;next=t+windup
@@ -225,16 +227,18 @@ function act(i,danger){
  if(i!==2&&!missed)burn=i===0
  }else charge=i===2?0:Math.min(2,charge+1)
  turn++
- if(missed)say('Промах','Тень ускользнула')
+ if(missed)say('Промах',cryptFight?'Морвейн уклонился':'Тень ускользнула')
  if(critical)say('Критический удар','Урон · '+amount)
  if(amount)strikeFX(R,amount,mage?'#ff6821':amber)
  hud()
  if(!enemy){later(.95,moves);return}
- shot=wolfHuntActive?Infinity:t+.76;wolfBiteAt=wolfHuntActive?t-.76:-10
- later(.76,()=>{
+ const responseDelay=cryptFight&&cryptPhase()?.76/1.3:.76;
+ if(cryptFight){cryptAttackStarted=t;cryptAttackKind=attackKind;play(attackKind===0?96:attackKind===1?190:65,.5,.11,'triangle')}
+ shot=wolfHuntActive?Infinity:t+responseDelay;wolfBiteAt=wolfHuntActive?t-.76:-10
+ later(responseDelay,()=>{
  shot=Infinity
  if((mage||i!==1)&&Math.random()*100<st.dodge)say('Уклонение','Урон не получен')
- else if(mage||i!==1){life=Math.max(0,life-danger);hit=t;strikeFX(L,danger,'#e23a13')}
+ else if(mage||i!==1){life=Math.max(0,life-danger);hit=t;strikeFX(L,danger,'#e23a13');if(cryptFight){cryptCurse=Math.max(0,cryptCurse-1);if(attackKind===1)cryptCurse=2}}
  else{say('Удар отражён','Ярость · '+charge+' / 2');play(860)}
  hud();later(.55,moves)
  })
@@ -247,10 +251,121 @@ function gameMenu(){
  content.querySelector('#openDungeons').onclick=()=>{play(488,.2);showDungeonMenu()};
  if(!info.open)info.showModal();
 }
+function canEnterAshCrypt(){
+ return !!(town&&heroName&&townProgress().level>=10&&scene==='home'&&world.classList.contains('city'));
+}
 function showDungeonMenu(){
- const level=town&&heroName?townProgress().level:0;
- content.innerHTML='<div class="gameMenuView"><button class="dungeonBack" type="button">‹ Меню</button><div class="dungeonHeading">'+dungeonGateIcon+'<h2>Подземелья</h2></div><p class="dungeonRule">С 10 уровня · Возрождение боссов: 20 мин.</p><p class="dungeonStatus">'+(level>=10?'Достигнут 10 уровень. Вход откроется после добавления боссов.':'Подземелья открываются на 10 уровне.' )+'</p><div class="dungeonList">'+dungeonNames.map(name=>'<div class="dungeonRow">'+dungeonGateIcon+'<div><strong>'+name+'</strong><small>Ур. 10 · В разработке</small></div></div>').join('')+'</div></div>';
+ const level=town&&heroName?townProgress().level:0, available=canEnterAshCrypt();
+ const status=level<10?'Подземелья открываются на 10 уровне.':scene==='ash-crypt'?'Ты уже в Склепе Пепла.':available?'Склеп Пепла открыт.':'Для входа вернись в город.';
+ content.innerHTML='<div class="gameMenuView"><button class="dungeonBack" type="button">‹ Меню</button><div class="dungeonHeading">'+dungeonGateIcon+'<h2>Подземелья</h2></div><p class="dungeonRule">С 10 уровня · Возрождение боссов: 20 мин.</p><p class="dungeonStatus">'+status+'</p><div class="dungeonList">'+dungeonNames.map((name,i)=>i===0?'<button class="dungeonRow dungeonAvailable" id="enterAshCrypt" type="button" '+(available?'':'disabled')+'>'+dungeonGateIcon+'<div><strong>'+name+'</strong><small>Ур. 10 · '+(available?'Войти':scene==='ash-crypt'?'Ты здесь':'Вход закрыт')+'</small></div></button>':'<div class="dungeonRow">'+dungeonGateIcon+'<div><strong>'+name+'</strong><small>Ур. 10 · В разработке</small></div></div>').join('')+'</div></div>';
  content.querySelector('.dungeonBack').onclick=gameMenu;
+ content.querySelector('#enterAshCrypt').onclick=enterAshCrypt;
+}
+let cryptBossActive=false,cryptCurse=0,cryptAttackStarted=-10,cryptAttackKind=0;
+const cryptBossArt=new Image();cryptBossArt.src='morvein.webp?v=1';
+const cryptBossHP=460,cryptBossCooldown=20*60*1000;
+function cryptSeconds(){return Math.max(0,Math.ceil((Number(town.ashCryptBossRespawnAt||0)-Date.now())/1000))}
+function cryptTime(){const s=cryptSeconds();return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function cryptPhase(){return enemy>0&&enemy<=maxBoss*.25}
+function cryptDamage(st,kind=turn%3){
+ const base=[25,20,34][kind],def=kind===0?st.def:st.res;
+ return Math.max(1,Math.round(base*(cryptPhase()?1.3:1)*100/(100+def)))+(cryptCurse>0?5:0);
+}
+function enterAshCrypt(){
+ if(!canEnterAshCrypt())return;
+ info.close();keepTown();
+ sceneTo('ash-crypt');world.classList.remove('temple');world.classList.add('ash-crypt');
+ miniBossActive=false;wolfHuntActive=false;wolfTrailTransition=false;
+ chapter.textContent='Склеп Пепла';hero.textContent=heroName+' · Ур. '+townProgress().level;
+ play(82,.9,.10,'sine');cryptLobby();
+}
+function cryptLobby(message=''){
+ if(scene!=='ash-crypt')return;
+ cryptBossActive=false;events=[];lock=false;battleAuto=false;next=shot=Infinity;turn=burn=ward=charge=cryptCurse=0;used=[];cryptAttackStarted=-10;
+ life=maxHP=stats().hp;mp=stats().mp;enemy=0;maxBoss=1;foe.textContent='';target.hidden=true;hud();
+ actions.replaceChildren();
+ say('Склеп Пепла',message||'Зал Морвейна. Воздух пахнет пеплом и древним железом.');
+ const fight=button('Вызвать Морвейна',startCryptBattle,'Хранитель склепа · Ур. 10');
+ const label=fight.querySelector('small');
+ function refresh(){
+  if(scene!=='ash-crypt'||cryptBossActive||!fight.isConnected)return;
+  const left=cryptSeconds();fight.disabled=left>0;label.textContent=left?'Возрождение через '+cryptTime():'Хранитель склепа · Ур. 10';
+  if(left)later(1,refresh);
+ }
+ refresh();
+ button('Вернуться в город',()=>{home()},'Покинуть подземелье');
+}
+function startCryptBattle(){
+ if(scene!=='ash-crypt'||cryptBossActive||cryptSeconds()>0||townProgress().level<10)return;
+ events=[];actions.replaceChildren();lock=false;next=shot=Infinity;cryptBossActive=true;cryptAttackStarted=-10;
+ life=maxHP=stats().hp;mp=stats().mp;enemy=maxBoss=cryptBossHP;turn=burn=charge=ward=cryptCurse=0;used=[];battleAuto=false;
+ foe.textContent='Морвейн · Ур. 10';target.hidden=false;hud();
+ say('Морвейн — Хранитель пепельного склепа','«Триста лет я охранял покой мёртвых… Зачем ты принёс сюда пламя живых?»');
+ lock=true;later(2.7,cryptMoves);
+}
+function cryptMoves(){
+ if(scene!=='ash-crypt'||!cryptBossActive)return;
+ actions.replaceChildren();lock=false;hud();
+ if(!life||!enemy){
+  battleAuto=false;cryptBossActive=false;
+  if(life){
+   town.ashCryptBossRespawnAt=Date.now()+cryptBossCooldown;town.gold+=100;gainTownXP(120);
+   let extra='',roll=Math.random(),id=roll<.05?25:roll<.35?24:null;
+   if(id!==null&&!town.pack.includes(id)&&town.pack.length<60){town.pack.push(id);extra=' · '+itemData(id).name}
+   keepTown();cryptLobby('Морвейн повержен! +100 золота · +120 опыта'+extra);
+  }else{
+   say('Морвейн одержал победу','Попробуй снова или вернись в город.');
+   button('Повторить бой',()=>cryptLobby());button('Вернуться в город',()=>home());
+  }
+  return;
+ }
+ const st=stats(),phase=cryptPhase(),kind=turn%3,danger=cryptDamage(st,kind),attacks=['Пепельный раскол','Проклятие склепа','Погребальное пламя'];
+ say((phase?'Последняя клятва · ':'')+attacks[kind]+' · '+danger+' урона',(phase?'Морвейн в ярости: +30% урона и скорости. ':'')+(cryptCurse?'Проклятие: +5 урона, ещё '+cryptCurse+' хода. ':'')+'Используй умения, чтобы одолеть хранителя.');
+ const autoBtn=button(battleAuto?'⚔ Автобой: ВКЛ':'⚔ Автобой: ВЫКЛ',()=>{battleAuto=!battleAuto;events=[];cryptMoves()});
+ autoBtn.classList.add('battle-auto-toggle');autoBtn.dataset.active=battleAuto?'true':'false';
+ const names=['Огненное копьё','Метеорит','Пламя феникса'],subs=[(38+st.boost)+' · Поджог · +20 МП',(burn?110+st.boost:55+st.boost)+' · 35 МП',(24+st.boost)+' · Лечение +48 · 35 МП'];
+ names.forEach((name,i)=>{const cd=i===2&&ward>turn,el=button(name,()=>{battleAuto=false;act(i,danger)},cd?'Осталось ходов · '+(ward-turn):subs[i],3+i);el.dataset.fire='';el.disabled=cd||(i!==0&&mp<35)});
+ if(battleAuto)later(.65,()=>{if(!cryptBossActive||!battleAuto||lock||info.open)return;let choice=life<maxHP*.48&&mp>=35&&ward<=turn?2:burn&&mp>=35?1:0;act(choice,danger)});
+}
+function drawMorvein(x,s){
+ if((!cryptBossActive&&cryptSeconds()>0)||!cryptBossArt.complete||!cryptBossArt.naturalWidth)return;
+ const ratio=cryptBossArt.naturalWidth/cryptBossArt.naturalHeight,h=s*1.40,w=h*ratio;
+ const strike=t-cryptAttackStarted,attacking=strike>=0&&strike<1.05;
+ const lunge=attacking?Math.sin(Math.PI*Math.min(1,strike/1.05)):0;
+ const hurt=Math.max(0,1-(t-foeHit)/.31),rage=cryptPhase();
+ const dx=-Math.min(R-L,s*.85)*lunge*(cryptAttackKind===0?1:.23)+s*.047* hurt;
+ shadow(x+dx,s*.42);
+ c.save();c.translate(x+dx,Y+Math.sin(t*2.1)*s*.013);c.rotate(-.13*lunge+.09*hurt);
+ c.scale(1,1+.012*Math.sin(t*2.1));c.filter=hurt>.5?'brightness(1.32)':'none';
+ c.drawImage(cryptBossArt,-w/2,-h,w,h);c.filter='none';
+ if(rage){c.globalCompositeOperation='lighter';for(let i=0;i<12;i++){const k=(t*.85+i*.618)%1;c.globalAlpha=(1-k)*.48;glow(Math.sin(i*4.3+t)*s*.29,-h*(.2+k*.68),s*.035,'#fa5720')}}
+ c.restore();
+ if(attacking){
+  c.save();c.globalCompositeOperation='lighter';const p=strike/1.05;
+  if(cryptAttackKind===0){c.translate(x+dx-s*.20,Y-s*.56);c.strokeStyle='rgba(255,172,84,'+(1-p)*.85+')';c.lineWidth=s*.017;c.shadowColor='#ff5420';c.shadowBlur=15;c.beginPath();c.arc(0,0,s*.54,-2.4+p*2.1,-.9+p*2.1);c.stroke()}
+  else{const col=cryptAttackKind===1?'#b059ff':'#ff5621';glow(x+dx-s*.22,Y-s*.59,s*(.10+.15*lunge),col)}
+  c.restore();
+ }
+}
+function ashCryptAtmosphere(){
+ // Low drifting smoke plus warm braziers' ambient light. Render before the heroine.
+ c.save();
+ for(let i=0;i<5;i++){
+  const x=W*(.12+i*.20)+Math.sin(t*.21+i*1.53)*W*.10,y=H*(.70+(i%2)*.065),rx=W*.24,ry=H*.075;
+  c.save();c.translate(x,y);c.scale(1,ry/rx);
+  const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,'rgba(158,171,179,.12)');g.addColorStop(1,'rgba(154,170,176,0)');
+  c.fillStyle=g;c.fillRect(-rx,-rx,2*rx,2*rx);c.restore();
+ }
+ c.restore();
+}
+function ashCryptEmbers(){
+ c.save();c.globalCompositeOperation='lighter';
+ for(let i=0;i<34;i++){
+  const phase=(i*.618+t*(.035+i%4*.007))%1, x=W*((i*.382)%1)+Math.sin(t*.7+i)*W*.012,y=H*(.85-phase*.56);
+  c.globalAlpha=(.12+.34*Math.sin(phase*Math.PI))*(.8+.2*Math.sin(i+t*3));c.fillStyle=i%3?'#ecab67':'#b5c4c9';
+  c.beginPath();c.arc(x,y,Math.max(.65,Math.min(2.1,W*.0012))*(.7+i%3*.18),0,Math.PI*2);c.fill();
+ }
+ c.restore();
 }
 menu.onclick=gameMenu;
 closeInfo.onclick=()=>info.close()
@@ -428,6 +543,11 @@ function render(){
  c.globalCompositeOperation='lighter'
  glow(blade.x,blade.y,S*.09,amber)}
  c.restore()
+ }else if(scene==='ash-crypt'){
+ ashCryptAtmosphere();
+ if(mage)pyro(L,1,false);else mortal();
+ drawMorvein(R,Math.min(S,W*.39));if(cryptBossActive&&burn&&enemy)emberRing(R,Y-S*.42,S*.19);
+ ashCryptEmbers();
  }else if(scene!=='dark'){
  if(mage)pyro(scene==='hunt'?L:W*.5);else mortal()
  if(scene==='hunt'){
@@ -437,16 +557,16 @@ function render(){
  }
  }
  c.globalCompositeOperation='lighter'
- for(let i=0;i<60;i++){
+ for(let i=0;i<(scene==='ash-crypt'?0:60);i++){
  let k=(i*.618+t*(i%3+1)*.033)%1;c.globalAlpha=.19+.18*Math.cos(i*23+t*3)
  glow((i*.3187%1)*W+Math.sin(t+i)*16,H*(.8-.67*k),2+i%5,epic?'#ff6616':'#8cffe7')
  }
  c.globalAlpha=1
  let u=shot-t
- if(u>0&&u<3&&!wolfHuntActive){
+ if(u>0&&u<3&&!wolfHuntActive&&(!cryptBossActive||cryptAttackKind!==0)){
  let f=ease(1-u/.45),x=R-S*.21+(L-R+S*.21)*f,y=Y-S*.62
  let r=S*(scene==='hunt'?.105:used.length===3?.32:.18)*(1+.12*Math.sin(t*17))
- glow(x,y,r,scene==='hunt'?'#b059ff':'#ff3911')
+ glow(x,y,r,scene==='hunt'||(cryptBossActive&&cryptAttackKind===1)?'#b059ff':'#ff3911')
  for(let j=0;j<6;j++){c.strokeStyle='#ff9849';c.lineWidth=2;c.beginPath();c.arc(x,y,r*.7,t*5+j,t*5+j+.63);c.stroke()}
  }
  vfx=vfx.filter(v=>t-v.born<1.1)
