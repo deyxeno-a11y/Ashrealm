@@ -11,6 +11,24 @@ const cards=[...document.querySelectorAll('.card')];
 let selected='mage',creating=true,user=null,battle=null,busy=false,pending=null,last='',active='',timer,serverReady=false;
 const key='ash.arena.session.v1';
 const rememberedKey='ash.arena.remembered.v1';
+const monitor=document.createElement('div');
+monitor.id='ash-performance';
+monitor.setAttribute('aria-label','Производительность игры');
+monitor.style.cssText='position:fixed;top:12px;right:12px;z-index:9999;display:none;pointer-events:none;background:rgba(9,16,28,.82);border:1px solid rgba(232,190,112,.4);border-radius:9px;padding:7px 11px;color:#e8d9b8;font:600 12px/1.5 system-ui,sans-serif;box-shadow:0 4px 18px #0006;backdrop-filter:blur(5px);font-variant-numeric:tabular-nums';
+monitor.innerHTML='<span id="ash-fps">FPS: —</span> &nbsp; <span id="ash-ping">Пинг: —</span>';
+document.body.append(monitor);
+let pingMs=null,frames=0,frameStart=performance.now();
+function performanceTick(now){
+ frames++;
+ if(now-frameStart>=1000){
+  const fps=Math.round(frames*1000/(now-frameStart));
+  monitor.querySelector('#ash-fps').textContent='FPS: '+fps;
+  monitor.querySelector('#ash-ping').textContent='Пинг: '+(pingMs===null?'—':pingMs+' мс');
+  frames=0;frameStart=now;
+ }
+ requestAnimationFrame(performanceTick);
+}
+requestAnimationFrame(performanceTick);
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 function write(k,v){try{if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch{}}
 const localKey=()=>key+'.'+user.name.toLowerCase()+'.'+active;
@@ -24,6 +42,7 @@ function animate(t){
 }
 const messages={backend:'Сервер не предоставляет доступ к функциям арены. Требуется обновить схему API Supabase (SQL-исправление).',network:'Не удалось подключиться к серверу. Прогресс на устройстве сохранён.',exists:'Аккаунт уже существует. Переключись на вкладку «Вход».',invalid:'Неверный ник или пароль. Если персонаж создан в старой версии AshRealm, его сохранение не удалено — новая арена использует отдельный вход.',format:'Проверь ник и длину пароля.',auth:'Сессия закончилась. Войди снова.',wait:'Слишком много попыток. Подожди две минуты.',conflict:'Прогресс изменился в другой вкладке. Обнови страницу.'};
 async function rpc(fn,body,keepalive=false){
+ const requestStart=performance.now();
  const response=await fetch(ACCOUNT_RPC+fn,{method:'POST',headers:{apikey:ACCOUNT_KEY,'Content-Type':'application/json','Content-Profile':'public','Accept-Profile':'public'},body:JSON.stringify(body),keepalive,signal:AbortSignal.timeout(14000)});
  if(!response.ok){
   const details=await response.json().catch(()=>null);
@@ -32,6 +51,7 @@ async function rpc(fn,body,keepalive=false){
   if(details?.message)console.warn('AshRealm account RPC:',fn,response.status,details.message);
   throw Error('network');
  }
+ pingMs=Math.round(performance.now()-requestStart);
  const result=await response.json();
  if(result?.error)throw Error(result.error);
  return result
@@ -80,7 +100,7 @@ function lock(value){
 function problem(e){return messages[e.message]||'Сервер недоступен. Попробуй ещё раз.'}
 function openFight(){
  active=selected;const state=user.heroes?.[active]||{};
- $('hall').hidden=true;$('arena').hidden=false;
+ $('hall').hidden=true;$('arena').hidden=false;monitor.style.display='block';
  battle=classes[active](null,state,user.name);
  document.title='AshRealm · '+labels[active];
  $('back').onclick=leave;
@@ -107,7 +127,7 @@ async function leave(){
  $('back').disabled=true;clearInterval(timer);battle.stop();
  await pending;await save();
  if(last!==JSON.stringify(battle.snapshot())&&!$('message').textContent)$('message').textContent='Нет связи. Прогресс сохранён на устройстве.';
- battle=null;$('arena').replaceChildren();$('arena').hidden=true;$('hall').hidden=false;
+ monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;$('hall').hidden=false;
  document.title='AshRealm · Выбор героя';profile();requestAnimationFrame(animate)
 }
 async function play(){
