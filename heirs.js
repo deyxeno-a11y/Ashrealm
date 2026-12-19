@@ -37,7 +37,7 @@ function sceneTo(name){
  scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;actions.replaceChildren()
  attack=hit=foeHit=shake=swipe=-10;vfx=[];shield=0
  let early=['horde','boss'].includes(scene)
- world.classList.toggle('temple',!early);skip.hidden=!early;heart.hidden=true;target.hidden=!early&&name!=='hunt'
+ world.classList.toggle('temple',!early);world.classList.remove('ash-shrine');skip.hidden=!early;heart.hidden=true;target.hidden=!early&&name!=='hunt'
  veil.hidden=true;veil.classList.remove('show');veil.replaceChildren()
 }
 function begin(){
@@ -132,10 +132,14 @@ function entry(){
  }
 }
 let mp=0
+let miniBossActive=false;
+function miniBossTrial(){miniBossActive=true;trial()}
 function trial(){
+ if(town.quest!==2)miniBossActive=false;
  mp=stats().mp
  sceneTo('hunt');turn=burn=charge=ward=0;used=[]
- life=maxHP=stats().hp;enemy=maxBoss=240;foe.textContent='Тень Пожирателя'
+ life=maxHP=stats().hp;enemy=maxBoss=miniBossActive?175:240;foe.textContent=miniBossActive?'Страж пепельного алтаря':'Тень Пожирателя'
+ world.classList.toggle('ash-shrine',miniBossActive)
  moves()
 }
 function moves(){
@@ -144,9 +148,11 @@ function moves(){
  hp.textContent+='  ·  Мана '+mp+' / '+st.mp
  if(!life||!enemy){
  if(life){town.gold+=10;keepTown()}
+ if(life&&miniBossActive&&town.quest===2){town.quest=3;town.gold+=20;town.xp+=30;keepTown()}
  if(life&&town.quest===5){town.quest=6;keepTown()}
- say(life?'Тень рассеялась':'Тень победила','Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота':''))
- button('Ещё бой',trial);button('В Вальдхейм',home);return
+ say(miniBossActive?(life?'Страж алтаря повержен':'Страж алтаря победил'):(life?'Тень рассеялась':'Тень победила'),miniBossActive?(life?'Пепельная печать погасла. Портал возвращения открыт. Награда: 20 золота и 30 опыта.':'Сила алтаря отбрасывает тебя назад. Попробуй ещё раз.'):'Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота':''))
+ if(!life)button('Повторить бой',miniBossActive?miniBossTrial:trial);
+ button('В Вальдхейм',()=>{miniBossActive=false;home()});return
  }
  let danger=Math.round(turn%3===2?74*100/(100+st.def):26*100/(100+st.res))
  say('Тень готовит '+(danger===74?'тяжёлый удар':'удар')+' · '+danger,mage?(burn?'Цель горит. Метеорит нанесёт двойной урон.':'Подожги цель копьём и взорви метку метеоритом.'):'Ярость · '+charge+' / 2. Парирование блокирует удар и даёт ярость.')
@@ -352,7 +358,7 @@ function render(){
  }else if(scene!=='dark'){
  if(mage)pyro(scene==='hunt'?L:W*.5);else mortal()
  if(scene==='hunt'){
- demon(R,S*.75,2)
+ demon(R,S*(miniBossActive?1.04:.75),2)
  if(mage&&burn&&enemy)emberRing(R,Y-S*.42,S*.21)
  if(!mage&&shield>t)emberRing(L,Y-S*.45,S*.44)
  }
