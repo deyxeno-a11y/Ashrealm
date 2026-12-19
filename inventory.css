@@ -186,3 +186,7 @@
 /* Fill item squares: the rendered WebP includes transparent margins. */
 .gambeson-art{position:relative;overflow:hidden!important}
 .gambeson-art img{width:145%!important;height:145%!important;max-width:none!important;max-height:none!important;flex:none;object-fit:contain;transform:scale(1.08);filter:drop-shadow(0 3px 4px #0009)}
+
+/* Keep the armor centered after enlargement; never crop the shoulders or hem. */
+.gambeson-art{display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;overflow:hidden!important}
+.gambeson-art img{display:block!important;position:relative!important;inset:auto!important;margin:auto!important;width:120%!important;height:120%!important;max-width:none!important;max-height:none!important;flex:0 0 auto!important;object-fit:contain!important;object-position:50% 50%!important;transform:none!important}
