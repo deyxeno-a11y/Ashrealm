@@ -7,6 +7,14 @@ function panel(title,body,label,fn){
  if(label){let el=document.createElement('button');el.id='cityAction';el.textContent=label;el.onclick=()=>{info.close();fn?.()};content.querySelector('.questControls').append(el)}
  info.showModal()
 }
+function questRewardArt(step){
+ const item=step.item===undefined?'':symbolFor(itemData(step.item).slot,step.item);
+ const gold=step.gold?'<span class="questRewardCoin" aria-label="Золото">◈</span>':'';
+ return '<span class="questRewardIcons">'+item+gold+'</span>';
+}
+function questRewardBox(step,claimed=false){
+ return '<div class="questReward"><div class="questRewardVisual">'+questRewardArt(step)+'</div><div class="questRewardInfo"><span>'+(claimed?'ПОЛУЧЕНО':'НАГРАДА ЗА ЗАДАНИЕ')+'</span><strong>'+step.reward+'</strong></div></div>';
+}
 // Introductory quests are claimed once, in order, and saved per character.
 const introQuests=[
  {title:'Пробуждение в Вальдхейме',npc:'Таверна',who:'Мира',text:'«Тише, путник… Ты слышал колокол? Триста лет он молчал, а сегодня его звон разбудил даже старые камни.<br><br>Я Мира, хозяйка „Трёх свечей“. В Вальдхейме не спрашивают, кем ты был прежде. Здесь важно, кем ты станешь. Возьми немного золота — за стенами города милосердие встречается редко».',reward:'50 золота',gold:50},
@@ -18,7 +26,7 @@ const introQuests=[
 function introTalk(npc){
  const q=town.quest,step=introQuests[q];
  if(!step||step.npc!==npc)return false;
- panel(step.who+' · '+step.title,step.text+'<div class="questReward"><span>НАГРАДА ЗА ЗАДАНИЕ</span><strong>✧ '+step.reward+'</strong></div>','Получить награду',()=>{
+ panel(step.who+' · '+step.title,step.text+questRewardBox(step),'Получить награду',()=>{
   if(town.quest!==q)return;
   if(step.item!==undefined){
    if(!town.pack.includes(step.item)&&town.pack.length>=60){panel('Инвентарь заполнен','Освободи одну ячейку, чтобы забрать награду.',null);return}
