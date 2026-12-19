@@ -69,8 +69,12 @@ const dist=(a,b={x:0,y:0})=>Math.hypot(a.x-b.x,a.y-b.y);
 function say(s){$('notice').textContent=s;banner=time+1.65}
 function spawn(boss=false,initial=false){
  const a=R(tau),r=initial?135+R(150):Math.min(385,Math.min(W/S*.46/Math.max(.01,Math.abs(Math.cos(a))),H/S*.39/Math.max(.01,Math.abs(Math.sin(a))))+R(50));
- const hp=(boss?1050:65+R(50))*(1+wave*.105);
- mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,phase:R(tau),v:boss?58:66+R(35),flash:0})
+ const types=['hunter','guardian','cultist','frost','necromancer','phantom'];
+ const unlocked=Math.min(types.length,1+Math.floor(Math.max(0,wave-1)/10));
+ const type=boss?'guardian':types[Math.floor(R(unlocked))];
+ const healthFactor={hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
+ const hp=(boss?1050:65+R(50))*(1+wave*.105)*healthFactor;
+ mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,phase:R(tau),v:boss?58:({hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
 let hp=0,revive=0;
 const hero={x:0,y:0};
@@ -141,7 +145,10 @@ function step(dt){
  if(left&&time>=spawnAt){spawn();left--;spawnAt=time+.29}
  if(!left&&!mobs.length){if(!nextWave)nextWave=time+1.1;if(time>=nextWave)start(true)}
  for(const m of mobs){
- if(m.frozen>time||m.swing)continue;const d=dist(m),v=(d>(m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
+ if(m.frozen>time||m.swing)continue;
+ if(m.type==='phantom'&&time>m.teleportAt){m.teleportAt=time+4+R(2);effect('blast',m.x,m.y,.32,'#b78bff',{r:30});const a=R(tau);m.x+=Math.cos(a)*105;m.y+=Math.sin(a)*85;effect('blast',m.x,m.y,.4,'#b78bff',{r:35})}
+ if(m.type==='necromancer'&&time>m.summonAt&&mobs.length<90){m.summonAt=time+9;for(let j=0;j<2;j++){const a=R(tau);mobs.push({x:m.x+Math.cos(a)*35,y:m.y+Math.sin(a)*35,hp:55*(1+wave*.08),max:55*(1+wave*.08),boss:false,type:'hunter',phase:R(tau),v:115,flash:0,spawnTime:time})}effect('blast',m.x,m.y,.55,'#b788ff',{r:65})}
+ const d=dist(m),v=(d>(m.type==='cultist'||m.type==='frost'?190:m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
  m.x-=v*Math.cos(a)+dt*side*Math.sin(a);m.y-=v*Math.sin(a)-dt*side*Math.cos(a)
  }
  if(auto)for(let i=0;i<3;i++)cast(i);
@@ -175,7 +182,13 @@ function step(dt){
 function demon(m){
  const boss=m.boss;at(m.x,m.y);attackingPose(c,m,time);if(boss)c.scale(2.35,2.35);
  glow(0,6,25,'#03030bed');c.translate(0,Math.sin(time*4+m.phase)*3-5);
- if(m.frozen>time){glow(0,0,29,'#56dbff');ring(0,0,18,'#caffff',1.4)}const color=m.frozen>time?'#98fcff':m.flash>time?'#ffffff':boss?'#ff9249':'#ff3466';
+ if(m.frozen>time){glow(0,0,29,'#56dbff');ring(0,0,18,'#caffff',1.4)}const palette={hunter:'#ff3466',guardian:'#d5a66c',cultist:'#b16bff',frost:'#6feaff',necromancer:'#88e29b',phantom:'#c391ff'};
+ const color=m.frozen>time?'#98fcff':m.flash>time?'#ffffff':boss?'#ff9249':palette[m.type]||'#ff3466';
+ const age=Math.min(1,(time-(m.spawnTime||0))/.35);c.globalAlpha=age;
+ if(m.type==='guardian'){c.scale(1.35,1.35);ring(0,0,22,'#b9956688',3)}
+ if(m.type==='phantom'){c.globalAlpha=age*(.65+.25*Math.sin(time*13+m.phase));glow(0,0,40,'#9b67ff77')}
+ if(m.type==='frost'){for(let j=0;j<4;j++){const a=time*.9+j*pi/2;dot(Math.cos(a)*21,Math.sin(a)*21,3,'#a8f6ff')}}
+ if(m.type==='necromancer'){ring(0,0,26,'#80e6aa88',1.5,0,time%tau)}
  glow(0,0,26,color+'42');
  at(0,0,Math.atan2(-m.y,-m.x)-pi/2);
  for(const side of [-1,1]){at(0,0);c.scale(side,1);
@@ -188,7 +201,7 @@ function demon(m){
  line([1,5,5,3],color,2);end()}
  poly([0,-12,4,-2,0,3,-4,-2],color);end();
  if(boss||m.hp<m.max){line([-13,-23,13,-23],'#140614',3);line([-13,-23,-13+26*m.hp/m.max,-23],color,2)}
- end()
+ c.globalAlpha=1;end()
 }
 let aim=.1,action=null,lastRelease=-2,lastColor='#ffce7c';
 const queue=[],pivot={x:0,y:-18};
