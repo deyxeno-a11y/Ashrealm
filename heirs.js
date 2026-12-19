@@ -169,8 +169,8 @@ function moves(){
     wolfTrailTransition=true;
     say('Волк повержен · кожа '+collected+' / 3','Героиня бежит дальше по лесной тропе…');
     const travel=document.createElement('div');travel.className='forest-travel';
-    travel.innerHTML='<div class="forest-travel-hero"></div><div class="forest-travel-label">Лесная тропа · участок '+(collected+1)+' / 3</div>';
-    world.appendChild(travel);
+    travel.innerHTML='<div class="forest-travel-hero"></div><div class="forest-travel-label">'+(['Лесная тропа','Густой лес','Солнечная опушка'][collected]||'Лесная тропа')+' · '+(collected+1)+' / 3</div>';
+    travel.style.setProperty('--travel-bg','url(\"'+['https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=83','https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=83','https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=83'][Math.min(2,collected)]+'\")');world.appendChild(travel);
     setTimeout(()=>{if(travel.isConnected)travel.remove();if(wolfTrailTransition&&wolfHuntActive&&town.quest===13){wolfTrailStep=collected;trial()}},2200);
     return;
    }
