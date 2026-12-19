@@ -1,13 +1,13 @@
 import {goldAmount} from './currency.js?v=1';
-import {equipment,icon} from './equipment.js?v=5';
+import {equipment,icon,gear,gearStats,equip,delta} from './equipment.js?v=6';
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,combatPower} from './attributes.js?v=power1';
-import {startCity} from './city.js?v=20261220-gold1';
+import {startCity} from './city.js?v=20261220-gear1';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
-import mage from './mage.js?v=20261220-gold1';
-import archer from './archer.js?v=20261220-gold1';
-import warrior from './warrior.js?v=20261220-gold1';
+import mage from './mage.js?v=20261220-gear1';
+import archer from './archer.js?v=20261220-gear1';
+import warrior from './warrior.js?v=20261220-gear1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
@@ -68,7 +68,7 @@ function choose(k){
  for(const b of cards){
   const id=b.dataset.key,h=user?.heroes?.[id];
   b.setAttribute('aria-pressed',String(id===k));
-  const info=b.querySelector('small');if(user&&h){goldAmount(info,h.gold,'Ур. '+(h.level||1)+' · ',' · ⚔ БМ '+combatPower(attributes(b.dataset.class||Object.keys(classes).find(k=>labels[k]===b.querySelector('strong').textContent)||selected,h.level||1,h.bonus||0)).toLocaleString('ru-RU'))}else info.textContent=user?'Новый герой':''
+  const info=b.querySelector('small');if(user&&h){goldAmount(info,h.gold,'Ур. '+(h.level||1)+' · ',' · ⚔ БМ '+combatPower(gearStats(attributes(id,h.level||1,h.bonus||0),gear(user.name,id))).toLocaleString('ru-RU'))}else info.textContent=user?'Новый герой':''
  }
  $('spec').textContent=specs[k];
  $('play').textContent='Играть';
@@ -131,7 +131,7 @@ function openCity(stateOverride=null){
   onFight:()=>{closeCity();openFight()},
   onExit:()=>{closeCity();cityState=null;$('hall').hidden=false;document.title='AshRealm · Выбор героя';profile();requestAnimationFrame(animate)},
   onReplay:()=>startIntro(true),
-  onDetails:()=>showSheet(attributes(active,state.level||1,state.bonus||0),state.xp||0,state.hp)
+  onDetails:()=>showSheet(gearStats(attributes(active,state.level||1,state.bonus||0),gear(user.name,active)),state.xp||0,state.hp)
  });
 }
 function openFight(){
@@ -214,7 +214,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',()=>save());
 $('inspect').onclick=()=>{
  const h=user?.heroes[selected]||{};
- showSheet(attributes(selected,h.level||1,h.bonus||0),h.xp||0,h.hp)
+ showSheet(gearStats(attributes(selected,h.level||1,h.bonus||0),gear(user?.name,selected)),h.xp||0,h.hp)
 };
 $('dismiss').onclick=()=>$('sheet').close();
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
@@ -250,5 +250,11 @@ if(cached?.token&&cached?.name){
 }
 
 // Inventory uses the same module-bound click handlers as the character sheet.
-$('cityBag').onclick=()=>{const o=$('bagOverlay'),g=$('bagGrid'),id=active||selected,items=equipment(id);g.replaceChildren();const meta=o.querySelector('.bagMeta span:last-child');meta.textContent=items.length+' / 120';const detail=o.querySelector('footer');detail.textContent='Выбери предмет для просмотра.';for(let i=0;i<120;i++){const item=items[i],e=document.createElement(item?'button':'div');e.className='bagSlot';e.style.cssText='padding:2px;min-height:0;overflow:hidden;';if(item){e.type='button';e.title=item.name;e.style.borderColor='#c8d0d8';const art=icon(item,id);art.style.cssText='display:block!important;width:100%!important;height:auto!important;aspect-ratio:1;max-width:100%;max-height:100%;min-width:0;pointer-events:none';art.setAttribute('aria-label',item.name);e.replaceChildren(art);e.onclick=()=>{detail.textContent=item.name+' · Обычный (белый) · '+item.slot+' · Ур. 1';for(const n of g.children)n.style.outline='';e.style.outline='2px solid #e9c783'}}else e.title='Пустая ячейка '+(i+1);g.append(e)}o.hidden=false;o.style.display='flex';};
+let bagSort='power';
+$('cityBag').onclick=()=>{const o=$('bagOverlay'),g=$('bagGrid'),id=active||selected,loadout=gear(user.name,id),stats=attributes(id,cityState?.level||1,cityState?.bonus||0),meta=o.querySelector('.bagMeta'),detail=o.querySelector('footer');
+let sort=meta.querySelector('select');if(!sort){sort=document.createElement('select');sort.style.cssText='background:#182638;color:#e9d4ad;border:1px solid #776647;border-radius:4px;padding:5px;max-width:45%';for(const [v,t] of [['power','По БМ'],['slot','По типу'],['name','По названию']])sort.add(new Option(t,v));meta.insertBefore(sort,meta.lastElementChild)}
+sort.value=bagSort;sort.onchange=()=>{bagSort=sort.value;$('cityBag').onclick()};
+const items=[...loadout.items].sort((a,b)=>bagSort==='power'?delta(stats,loadout,b,combatPower)-delta(stats,loadout,a,combatPower):bagSort==='slot'?a.slot.localeCompare(b.slot,'ru'):a.name.localeCompare(b.name,'ru'));
+g.replaceChildren();meta.querySelector('span:last-child').textContent=items.length+' / 120';detail.textContent='Выбери предмет для просмотра.';
+for(let i=0;i<120;i++){const item=items[i],e=document.createElement(item?'button':'div');e.className='bagSlot';e.style.cssText='padding:2px;min-height:0;overflow:hidden;';if(item){e.type='button';e.title=item.name;e.style.borderColor=loadout.worn[item.slot]?.uid===item.uid?'#7adba1':'#c8d0d8';e.append(icon(item,id));e.onclick=()=>{const gain=delta(stats,loadout,item,combatPower);detail.textContent=item.name+' · Белый · '+item.slot+' · БМ '+(gain>=0?'+':'')+gain+' ';const btn=document.createElement('button');btn.textContent=loadout.worn[item.slot]?.uid===item.uid?'Надето':'Надеть';btn.disabled=loadout.worn[item.slot]?.uid===item.uid;btn.style.cssText='padding:5px 9px;font:12px system-ui;background:#394b39;color:#eee1c5;border:1px solid #80976a;border-radius:4px';btn.onclick=()=>{equip(user.name,id,loadout,item);$('cityPower').textContent='⚔ БМ '+combatPower(gearStats(stats,loadout));$('cityBag').onclick()};detail.append(btn);for(const n of g.children)n.style.outline='';e.style.outline='2px solid #e9c783'}}g.append(e)}o.hidden=false;o.style.display='flex';};
 $('bagClose').onclick=()=>{const o=$('bagOverlay');o.hidden=true;o.style.display='none';};
