@@ -1,12 +1,13 @@
+import {goldAmount} from './currency.js?v=1';
 import {equipment,icon} from './equipment.js?v=5';
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,combatPower} from './attributes.js?v=power1';
-import {startCity} from './city.js?v=20261220-power1';
+import {startCity} from './city.js?v=20261220-gold1';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
-import mage from './mage.js?v=20261220-power1';
-import archer from './archer.js?v=20261220-power1';
-import warrior from './warrior.js?v=20261220-power1';
+import mage from './mage.js?v=20261220-gold1';
+import archer from './archer.js?v=20261220-gold1';
+import warrior from './warrior.js?v=20261220-gold1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
@@ -67,7 +68,7 @@ function choose(k){
  for(const b of cards){
   const id=b.dataset.key,h=user?.heroes?.[id];
   b.setAttribute('aria-pressed',String(id===k));
-  b.querySelector('small').textContent=user?h?'Ур. '+(h.level||1)+' · ◆ '+(h.gold||0)+' · ⚔ БМ '+combatPower(attributes(b.dataset.class||Object.keys(classes).find(k=>labels[k]===b.querySelector('strong').textContent)||selected,h.level||1,h.bonus||0)).toLocaleString('ru-RU'):'Новый герой':''
+  const info=b.querySelector('small');if(user&&h){goldAmount(info,h.gold,'Ур. '+(h.level||1)+' · ',' · ⚔ БМ '+combatPower(attributes(b.dataset.class||Object.keys(classes).find(k=>labels[k]===b.querySelector('strong').textContent)||selected,h.level||1,h.bonus||0)).toLocaleString('ru-RU'))}else info.textContent=user?'Новый герой':''
  }
  $('spec').textContent=specs[k];
  $('play').textContent='Играть';
