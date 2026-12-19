@@ -192,9 +192,8 @@ function act(i,danger){
  })
 }
 menu.onclick=()=>{
- content.innerHTML='<h2>Последний наследник</h2><p>Имя и класс сохраняются в этом браузере. Класс можно менять свободно.</p><a href="#" id="chooseClass">Выбрать класс</a><a href="#" id="replay">Пройти пролог</a><a href="classic.html">Дуэль с магом</a><a href="elements.html">Битва стихий</a>'+(oldName?'<a href="archive.html">Архив · Прежнее прохождение</a>':'')
- info.showModal()
- for(let [id,fn] of [['chooseClass',wake],['replay',opening]])document.getElementById(id).onclick=e=>{e.preventDefault();info.close();fn()}
+ content.innerHTML='<h2>Меню</h2>';
+ info.showModal();
 }
 closeInfo.onclick=()=>info.close()
 skip.onclick=wake
