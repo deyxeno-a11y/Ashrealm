@@ -46,7 +46,7 @@ function showHero(index=5){
  let b=document.createElement('button'),active=equipped(i)
  b.className='gear'+(active?' worn':'')+(index===i?' selected':'')
  let path=i===5&&mage?'M5 29L21 13M14 7L23 2L30 8L25 17L18 14ZM22 5L26 9L22 13L18 9Z':marks[i]
- b.innerHTML='<svg viewBox="0 0 32 32"><path d="'+path+'"/></svg><span>'+name+'</span>'
+ b.innerHTML=(active?'<span class="gearItemIcon">'+symbolFor(i,town.worn[i])+'</span>':'<svg viewBox="0 0 32 32"><path d="'+path+'"/></svg>')+'<span>'+name+'</span>'
  b.title=active?itemData(town.worn[i]).name:name;b.onclick=()=>showHero(i);slots.append(b)
  })
  profileLine(index)
