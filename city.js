@@ -58,6 +58,8 @@ const starterQuests=[
  {npc:'Таверна',who:'Мира',title:'Старые ремни',material:'straps',amount:2,text:'«Для пояса нужны два прочных ремешка. Нашла их в кладовой. Отнеси Брану».',reward:'2 кожаных ремешка'},
  {npc:'Кузница',who:'Бран',title:'Пояс ремесленника',craft:23,material:'straps',amount:2,text:'«Пропусти ремни через пряжку, затяни заклёпки. Теперь это настоящий дорожный пояс».',reward:'Пояс ремесленника'}
 ];
+function starterMaterialArt(key){return key==='leather'?"<svg viewBox=\"0 0 120 120\" xmlns=\"http://www.w3.org/2000/svg\" aria-label=\"Обрезки кожи\" role=\"img\"><defs><linearGradient id=\"leather\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#bc8b56\"/><stop offset=\".45\" stop-color=\"#85502f\"/><stop offset=\"1\" stop-color=\"#40291f\"/></linearGradient></defs><path d=\"M14 34L39 13 69 24 94 13 107 41 88 67 102 96 68 109 43 92 15 98 22 68Z\" fill=\"#38231b\" stroke=\"#d1a16b\" stroke-width=\"3\"/><path d=\"M15 31L42 16 64 34 91 22 101 46 80 64 94 91 65 99 45 83 23 91 29 61Z\" fill=\"url(#leather)\" stroke=\"#583725\" stroke-width=\"3\"/><path d=\"M39 22Q45 50 32 75M66 36Q76 57 65 92M34 76Q57 63 82 70\" stroke=\"#d3a26e\" opacity=\".55\" fill=\"none\" stroke-width=\"3\"/><path d=\"M25 47L46 37 56 49 44 61 24 59Z\" fill=\"#4c3025\" stroke=\"#b78b61\" stroke-width=\"2\"/><g fill=\"#dfb780\"><circle cx=\"36\" cy=\"29\" r=\"2\"/><circle cx=\"87\" cy=\"40\" r=\"2\"/><circle cx=\"72\" cy=\"85\" r=\"2\"/></g></svg>":'<span style="font-size:35px">🧵</span>'}
+function starterMaterialBox(step){return '<div class="questReward"><div class="questRewardVisual"><span class="craftMaterialArt">'+starterMaterialArt(step.material)+'</span></div><div class="questRewardInfo"><span>МАТЕРИАЛЫ ДЛЯ КУЗНИЦЫ</span><strong>'+step.reward+'</strong></div></div>'}
 function starterMaterialName(key){return key==='leather'?'Обрезки кожи':'Кожаные ремешки'}
 function starterQuestTalk(npc){
  if(town.quest<7||town.quest>=17)return false;
@@ -65,10 +67,10 @@ function starterQuestTalk(npc){
  const resource=town.questMaterials||{};
  const has=resource[step.material]||0;
  const isCraft=step.craft!==undefined;
- const reward=step.item!==undefined?questRewardBox(step):'<div class="questReward"><div class="questRewardInfo"><span>НАГРАДА ЗА ЗАДАНИЕ</span><strong>'+step.reward+'</strong></div></div>';
+ const reward=step.item!==undefined?questRewardBox(step):isCraft?questRewardBox({item:step.craft,reward:step.reward}):step.material?starterMaterialBox(step):'<div class="questReward"><div class="questRewardInfo"><strong>'+step.reward+'</strong></div></div>';
  const grantedId=isCraft?step.craft:step.item;
  const canClaim=grantedId===undefined||town.pack.includes(grantedId)||town.pack.length<60;
- const body=step.text+'<br><br>'+reward+(isCraft?'<p>На складе: '+has+' / '+step.amount+' · '+starterMaterialName(step.material)+'</p>':'');
+ const body=step.text+'<br><br>'+reward+(isCraft?'<p>На складе: '+has+' / '+step.amount+' · '+starterMaterialName(step.material)+'</p><div class="forgeWorkbench"><span>⚒</span> Кузнечный верстак · '+step.amount+' материала</div>':'');
  panel(step.who+' · '+step.title,body,isCraft?'Изготовить':step.material?'Получить материалы':'Получить награду',()=>{
   if(town.quest!==q)return;
   if(isCraft&&has<step.amount){panel('Кузница','Не хватает материалов: '+starterMaterialName(step.material)+'.');return}
@@ -80,6 +82,7 @@ function starterQuestTalk(npc){
   const id=isCraft?step.craft:step.item;
   if(id!==undefined&&!town.pack.includes(id))town.pack.push(id);
   town.quest=q+1;keepTown();home();
+  if(isCraft){panel('Бран · Кузнечный верстак','<div class="forgeAnimation"><span>⚒</span><span>✦</span><span>✧</span></div><p>Бран раскаляет заклёпки, сшивает кожу и укрепляет швы. Перчатки готовы!</p>'+questRewardBox({item:id,reward:step.reward},true),'Забрать изделие',()=>{});return}
   panel(step.who+' · Задание выполнено','Получено: '+step.reward+'.<br><br>Открой инвентарь, чтобы надеть снаряжение.','Продолжить',()=>{});
  });
  return true;
