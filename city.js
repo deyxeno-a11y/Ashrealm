@@ -16,6 +16,14 @@ function questRewardArt(step){
 function questRewardBox(step,claimed=false){
  return '<div class="questReward"><div class="questRewardVisual">'+questRewardArt(step)+'</div><div class="questRewardInfo"><span>'+(claimed?'ПОЛУЧЕНО':'НАГРАДА ЗА ЗАДАНИЕ')+'</span><strong>'+step.reward+'</strong></div></div>';
 }
+function questCompletion(step){
+ const id=step.item===undefined?step.craft:step.item;
+ if(id===undefined)return '<p>Получено: '+step.reward+'.</p>';
+ const item=itemData(id),equippedPower=stats().power,withItem=stats({...town.worn,[item.slot]:id}).power;
+ const gain=Math.max(0,withItem-equippedPower);
+ return questRewardBox({item:id,reward:item.name},true)+'<p class="questPowerGain">✦ Боевая мощь при экипировке: <strong>+'+gain+'</strong></p>'+
+ '<p class="questEquipHint">'+(town.worn[item.slot]===id?'Предмет уже надет.':'Открой инвентарь, чтобы надеть предмет.')+'</p>';
+}
 // Introductory quests are claimed once, in order, and saved per character.
 const introQuests=[
  {title:'Пробуждение в Вальдхейме',npc:'Таверна',who:'Мира',text:'«Тише, путник… Ты слышал колокол? Триста лет он молчал, а сегодня его звон разбудил даже старые камни.<br><br>Я Мира, хозяйка „Трёх свечей“. В Вальдхейме не спрашивают, кем ты был прежде. Здесь важно, кем ты станешь. Возьми немного золота — за стенами города милосердие встречается редко».',reward:'50 золота',gold:50},
@@ -36,7 +44,7 @@ function introTalk(npc){
   }
   town.gold+=(step.gold||0);town.quest=q+1;keepTown();home();
   if(step.item===12){panel('Бран · Искра в пепле','«Посох пробудился. Осколок в навершии тянет тебя к забытому святилищу. Там бродит Страж пепельного алтаря — первое испытание твоей магии».<br><br>Я открою древний переход. Победи стража и возвращайся в Вальдхейм.','Войти в портал',()=>miniBossTrial()) ;return}
-  panel(step.who+' · Задание выполнено','Печать задания снята. Твой путь продолжается.'+questRewardBox(step,true),'Продолжить',()=>{});
+  panel(step.who+' · Задание выполнено','Печать задания снята. Твой путь продолжается.'+questCompletion(step),'Продолжить',()=>{});
  });
  if(step.item===12){
   panel('Бран · Первое снаряжение','«Подойди ближе, наследник. Слышишь, как поёт металл? Этот посох я вырезал из ясеня, росшего у стен старой столицы.<br><br>В его навершии — осколок голубого кристалла. Он не сделает тебя великим магом за одну ночь, но научит направлять силу, не позволяя ей пожрать тебя».<br><br>«Запомни: оружие становится твоим лишь тогда, когда ты берёшь за него ответственность».','Осмотреть посох',openReward);
@@ -84,8 +92,8 @@ function starterQuestTalk(npc){
   const id=isCraft?step.craft:step.item;
   if(id!==undefined&&!town.pack.includes(id))town.pack.push(id);
   town.quest=q+1;keepTown();home();
-  if(isCraft){panel('Бран · Кузнечный верстак','<div class="forgeAnimation"><span>⚒</span><span>✦</span><span>✧</span></div><p>Бран раскаляет заклёпки, сшивает кожу и укрепляет швы. Перчатки готовы!</p>'+questRewardBox({item:id,reward:step.reward},true),'Забрать изделие',()=>{});return}
-  panel(step.who+' · Задание выполнено','Получено: '+step.reward+'.<br><br>Открой инвентарь, чтобы надеть снаряжение.','Продолжить',()=>{});
+  if(isCraft){panel('Бран · Кузнечный верстак','<div class="forgeAnimation"><span>⚒</span><span>✦</span><span>✧</span></div><p>Бран завершил работу на верстаке.</p>'+questCompletion({item:id,reward:step.reward}),'Забрать изделие',()=>{});return}
+  panel(step.who+' · Задание выполнено',id!==undefined?questCompletion({item:id,reward:step.reward}):'<p>Получено: '+step.reward+'.</p>','Продолжить',()=>{});
  });
  return true;
 }
