@@ -47,8 +47,7 @@ function choose(k){
   b.querySelector('small').textContent=user?h?'Ур. '+(h.level||1)+' · ◆ '+(h.gold||0):'Новый герой':''
  }
  $('spec').textContent=specs[k];
- $('play').textContent=hasHero(k)?'Продолжить игру':'Создать героя';
- $('play').title=serverReady?'':'Для игры требуется подключение к серверу';
+ $('play').textContent='Играть';
  $('play').disabled=busy;
  $('play').title=serverReady?'':'Нажми, чтобы повторить подключение к серверу';
  $('submit').textContent=creating?'Создать героя':'Войти';
@@ -129,7 +128,7 @@ async function play(){
 cards.forEach(b=>b.onclick=()=>choose(b.dataset.key));
 $('enter').onclick=()=>mode(false);$('register').onclick=()=>mode(true);
 $('play').onclick=play;
-$('who').onclick=()=>{if(!user)return;$('message').textContent='Выбери класс выше и нажми «Играть».';document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'});};
+$('who').onclick=()=>{if(!user)return;$('message').textContent='Выбери класс выше и нажми золотую кнопку «Играть».';document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'});};
 $('accountHeroes').onclick=()=>$('who').click();
 $('retry').onclick=async()=>{if(!user||busy)return;lock(true);$('message').textContent='Проверяем соединение…';try{Object.assign(user,await session('read'));serverReady=true;rememberAccount();profile();$('message').textContent='Соединение восстановлено.';$('retry').hidden=true}catch(e){serverReady=false;$('message').textContent=problem(e);$('retry').hidden=e.message==='auth';profile()}finally{lock(false)}};
 $('credentials').onsubmit=async e=>{
