@@ -106,7 +106,7 @@ const noviceQuests=[
 ];
 function noviceRewardBox(step){
  const xpIcon='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="xpCrystal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5faff"/><stop offset=".45" stop-color="#74d6f4"/><stop offset="1" stop-color="#3864b9"/></linearGradient></defs><path d="M32 3L53 16 59 39 32 61 5 39 11 16Z" fill="#153d5b" stroke="#c5edff" stroke-width="2"/><path d="M32 7L49 19 53 37 32 54 11 37 15 19Z" fill="url(#xpCrystal)"/><path d="M32 7V54M15 19H49M11 37L32 7 53 37M11 37L32 54 53 37" fill="none" stroke="#e9fcff" stroke-width="1.8" opacity=".8"/><text x="32" y="40" font-size="15" font-weight="900" font-family="Arial,sans-serif" text-anchor="middle" fill="#123d6d" stroke="#e4faff" stroke-width=".6">XP</text></svg>';
- return '<div class="questReward noviceReward"><div class="questRewardInfo"><span>НАГРАДА ЗА ЗАДАНИЕ</span><div class="noviceRewardItems"><div class="noviceRewardItem"><span class="noviceRewardIcon noviceXpIcon">'+xpIcon+'</span><strong>'+step.xp+' опыта</strong></div><div class="noviceRewardItem"><span class="noviceRewardIcon">'+goldCoinIcon+'</span><strong>'+step.gold+' золота</strong></div></div></div></div>';
+ return '<div class="questReward noviceReward"><div class="questRewardInfo"><span>НАГРАДА ЗА ЗАДАНИЕ</span><div class="noviceRewardItems"><div class="noviceRewardItem"><span class="noviceRewardIcon noviceXpIcon">'+xpIcon+'</span><strong>'+step.xp+'</strong></div><div class="noviceRewardItem"><span class="noviceRewardIcon">'+goldCoinIcon+'</span><strong>'+step.gold+'</strong></div></div></div></div>';
 }
 function noviceQuestTalk(npc){
  if(town.quest<17||town.quest>=21)return false;
