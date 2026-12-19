@@ -203,7 +203,7 @@ function cast(i){
  queue.push(i);ready[i]=time+skills[i]
 }
 function shoot(){
- if(!action&&time>=lastRelease+.115/statsNow().speed&&(queue.length||auto)){
+ if(!action&&time>=lastRelease+statsNow().recovery&&(queue.length||auto)){
    const target=closest(pivot);
    if(!target){queue.length=0;return}
    const i=queue.length?queue.shift():-1;
@@ -221,7 +221,7 @@ function shoot(){
      if(score>best){best=score;pick=m}
     }
    }
-   action={i,target:pick,start:time,duration:(i<0?.29:i===2?.58:.37)/statsNow().speed}
+   action={i,target:pick,start:time,duration:i<0?statsNow().windup:(i===2?.58:.37)/statsNow().speed}
  }
  if(!action)return;
  const a=action;

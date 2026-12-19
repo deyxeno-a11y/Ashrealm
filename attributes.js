@@ -1,17 +1,20 @@
-// Base hit and full basic attack cycle in seconds, including recovery.
+// Unit power is the existing basic strike coefficient in each combat module.
 const profiles={
- mage:{name:'Маг',hit:69,cycle:.445},
- archer:{name:'Лучник',hit:64,cycle:.405},
- warrior:{name:'Воин',hit:98,cycle:.46}
+ mage:{name:'Маг',unit:69,health:700,attack:120,defense:10,chance:.15,multiplier:1.7,rate:1.5},
+ archer:{name:'Лучник',unit:64,health:900,attack:85,defense:20,chance:.30,multiplier:2,rate:2.5},
+ warrior:{name:'Воин',unit:98,health:1500,attack:100,defense:45,chance:.10,multiplier:1.5,rate:1.8}
 };
 export function attributes(id,level=1,bonus=0,rage=false){
  const base=profiles[id],steps=level-1;
  const speed=(1+Math.min(.25,steps*.005))/(rage?.68:1);
+ const rate=base.rate*speed;
+ // Ranged attacks include a short recovery between releases.
+ const recovery=id==='warrior'?0:.115/speed;
  return {
-  name:base.name,level,base:base.hit,rage,
-  health:1000+steps*75,mana:Infinity,defense:20+steps*2,
-  attack:base.hit*(1+steps*.15+bonus)*(rage?1.5:1),
-  speed,rate:speed/base.cycle,chance:.18,multiplier:1.7
+  name:base.name,level,base:base.unit,rage,
+  health:base.health+steps*75,mana:Infinity,defense:base.defense+steps*2,
+  attack:base.attack*(1+steps*.15+bonus)*(rage?1.5:1),
+  speed,rate,recovery,windup:1/rate-recovery,chance:base.chance,multiplier:base.multiplier
  }
 }
 export function hit(stats,power,roll){

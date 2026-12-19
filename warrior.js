@@ -179,7 +179,7 @@ function fight(dt){
  }
  if(i>=0)ready[i]=time+skills[i];
  combo*=-1;
- action={i,t:time,d:(i===0?1.02:i===1?.73:.46)/statsNow().speed,hits:0}
+ action={i,t:time,d:i<0?statsNow().windup:(i===0?1.02:.73)/statsNow().speed,hits:0}
 }
 function boundHero(){
  const mx=W/S*.5-66,my=H/S*.5-Math.min(135,H/S*.22);

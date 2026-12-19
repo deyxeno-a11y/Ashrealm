@@ -174,11 +174,11 @@ function cast(i){
  queue.push(i);ready[i]=time+skills[i]
 }
 function channel(){
- if(!action&&time>=lastRelease+.115/statsNow().speed&&(queue.length||auto)){
+ if(!action&&time>=lastRelease+statsNow().recovery&&(queue.length||auto)){
    const target=closest(pivot);
    if(!target){queue.length=0;return}
    const i=queue.length?queue.shift():-1;
-   action={i,target,start:time,duration:(i<0?.33:i===1?.63:.49)/statsNow().speed}
+   action={i,target,start:time,duration:i<0?statsNow().windup:(i===1?.63:.49)/statsNow().speed}
  }
  if(!action)return;
  const a=action;
