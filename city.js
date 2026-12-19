@@ -123,6 +123,15 @@ function home(){
  hp.textContent+='  ·  '+classes[+mage]
  let d=document.createElement('div');d.id='district';world.append(d)
  d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота</span></div><div id="title">Вальдхейм</div><div id="belt"></div><div id="xp"><span style="width:'+town.xp/1.2+'%"></span></div>'
+ const upgrades=betterGear();
+ if(upgrades.length){
+  const best=upgrades[0],gain=stats({...town.worn,[best.slot]:best.id}).power-stats().power;
+  const alert=document.createElement('div');alert.id='gearUpgradeAlert';
+  alert.innerHTML='<div class="gearUpgradeText"><strong>↑ Снаряжение лучше!</strong><span>'+best.name+' · мощь +'+gain+'</span></div><button type="button">Надеть</button><button type="button" aria-label="Открыть инвентарь">Сумка</button>';
+  d.append(alert);
+  alert.querySelectorAll('button')[0].onclick=()=>equipBetter(best.id);
+  alert.querySelectorAll('button')[1].onclick=()=>bag(best.id);
+ }
  let q=town.quest
  const active=q===2?null:(introQuests[q]||(q>=7&&q<17?starterQuests[q-7]:null)),nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
  function add(label,fn,parent=d){let b=document.createElement('button');b.innerHTML=label;b.onclick=()=>{play(488,.2);fn()};parent.append(b);return b}
