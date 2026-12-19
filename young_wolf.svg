@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620">
+<defs>
+ <linearGradient id="back" x1=".15" y1="0" x2=".75" y2="1"><stop stop-color="#d2c9b4"/><stop offset=".24" stop-color="#8f958b"/><stop offset=".52" stop-color="#4b5857"/><stop offset=".83" stop-color="#2c393d"/><stop offset="1" stop-color="#1b282c"/></linearGradient>
+ <linearGradient id="neck" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f0dcc0"/><stop offset=".3" stop-color="#b8b4a4"/><stop offset=".65" stop-color="#6c7773"/><stop offset="1" stop-color="#394b4c"/></linearGradient>
+ <linearGradient id="legs" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#75817a"/><stop offset=".5" stop-color="#465552"/><stop offset="1" stop-color="#202c30"/></linearGradient>
+ <linearGradient id="face" x1="0" y1=".1" x2="1" y2=".9"><stop stop-color="#e0d0b4"/><stop offset=".5" stop-color="#a5a99d"/><stop offset="1" stop-color="#4c6261"/></linearGradient>
+ <radialGradient id="eye"><stop stop-color="#f7dc8a"/><stop offset=".65" stop-color="#d4a75b"/><stop offset="1" stop-color="#60472d"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<!-- far hind leg -->
+<path d="M628 323Q668 353 670 418L689 505 727 532 721 547 663 547 643 522 620 441 590 380Z" fill="#2a3537" stroke="#1b2729" stroke-width="9"/>
+<path d="M629 393L650 442 666 516" fill="none" stroke="#879087" stroke-width="10" opacity=".36"/>
+<!-- far front leg -->
+<path d="M331 336Q357 377 364 422L352 493 377 536 366 550 310 547 298 524 309 453 289 386Z" fill="url(#legs)" stroke="#253335" stroke-width="9"/>
+<!-- fluffy tail -->
+<path d="M695 302Q754 290 783 244L798 202 816 236 831 229 824 256 845 250 831 279 847 288 816 309 825 322 786 324 764 345 720 348Z" fill="url(#back)" stroke="#273335" stroke-width="9"/>
+<path d="M749 301Q790 280 807 244M765 317Q800 301 822 279" fill="none" stroke="#d4c4aa" stroke-width="8" opacity=".47"/>
+<!-- body, fur silhouette -->
+<path d="M267 265L302 243 320 225 336 232 357 209 378 225 404 211 434 226 471 214 500 226 531 223 556 237 587 233 616 248 651 252 682 272 707 310 711 352 693 378 663 392 621 384 598 397 555 387 531 403 497 392 469 406 433 386 397 405 365 380 337 385 308 363 276 362 246 331Z" fill="url(#back)" stroke="#253436" stroke-width="10" stroke-linejoin="round"/>
+<!-- dense layered fur, not flat polygons -->
+<path d="M337 246Q440 208 551 245Q627 250 681 311Q620 288 588 320Q537 288 493 317Q450 276 403 309Q364 288 329 317Z" fill="#c3b9a7" opacity=".35"/>
+<path d="M383 255Q468 231 576 257M397 272Q476 249 566 280M425 295Q495 277 551 298" fill="none" stroke="#e0d0b9" stroke-width="9" opacity=".25"/>
+<path d="M432 359L457 392 477 369 495 403 519 379 541 394 565 374 585 389" fill="none" stroke="#c5b7a0" stroke-width="9" opacity=".38"/>
+<!-- near hind leg muscular and articulated -->
+<path d="M607 330Q657 337 665 378Q666 412 648 447L647 505 681 529 677 548 608 550 589 526 601 471 576 427 561 380Z" fill="url(#legs)" stroke="#273538" stroke-width="10"/>
+<path d="M617 371Q640 398 624 444L618 495" fill="none" stroke="#c2b7a4" stroke-width="11" opacity=".32"/>
+<path d="M606 539L669 539M612 544L615 551M630 544L633 552M650 543L654 550" stroke="#c4b7a2" stroke-width="4"/>
+<!-- front near leg -->
+<path d="M335 325Q383 345 396 389L391 448 380 509 413 535 407 551 330 552 310 531 330 482 317 432 298 386Z" fill="url(#legs)" stroke="#253336" stroke-width="10"/>
+<path d="M341 367Q365 394 357 435L346 490" fill="none" stroke="#e0cfb5" stroke-width="12" opacity=".4"/>
+<path d="M328 542L399 541M339 544L341 553M358 543L360 554M379 542L382 551" stroke="#c9bba3" stroke-width="4"/>
+<!-- thick neck mane -->
+<path d="M308 260L278 230 265 254 244 233 241 269 211 261 220 294 190 297 214 326 193 344 227 356 216 379 253 372 262 399 283 377 307 398 314 371 341 377 331 348 354 339 328 317Z" fill="url(#neck)" stroke="#364443" stroke-width="8" stroke-linejoin="round"/>
+<path d="M290 271L276 314 302 349M258 277L248 326 275 361M317 292L303 330" fill="none" stroke="#e8d5b9" stroke-width="11" opacity=".44"/>
+<!-- ears and skull -->
+<path d="M163 214L139 126 195 155 220 125 239 215Z" fill="#5c6a66" stroke="#2a3839" stroke-width="10" stroke-linejoin="round"/>
+<path d="M162 189L150 146 189 167 212 146 225 199Z" fill="#a88379"/>
+<path d="M133 221Q158 188 211 190Q257 191 277 225L284 277 250 311 210 319 180 301 143 290 119 261Z" fill="url(#face)" stroke="#2c3c3d" stroke-width="9"/>
+<!-- face dark mask and cheek -->
+<path d="M161 221Q188 203 231 215L251 248 222 258 196 245 165 254 143 246Z" fill="#414f4e" opacity=".9"/>
+<path d="M207 257L257 266 279 288 255 311 221 320 181 308 153 294 165 272Z" fill="#e2d6bd" opacity=".82"/>
+<!-- long realistic wolf muzzle -->
+<path d="M150 254L113 263 65 274 43 293 54 310 103 313 157 305 187 286Z" fill="url(#face)" stroke="#384849" stroke-width="8"/>
+<path d="M45 292L60 280 85 284 85 303 63 310 47 303Z" fill="#202a2b"/>
+<path d="M74 308Q113 325 162 304" fill="none" stroke="#2e3030" stroke-width="6"/>
+<path d="M114 312L123 327 131 311" fill="#f1e2c8" stroke="#5e6259" stroke-width="2"/>
+<!-- eye socket, amber eye, pupil -->
+<path d="M138 243Q161 224 192 234L178 252 152 253Z" fill="#263333"/>
+<path d="M151 243Q166 234 179 241Q166 255 151 243Z" fill="url(#eye)"/>
+<path d="M165 237L168 250" stroke="#1a211d" stroke-width="5"/>
+<path d="M149 231L181 227" stroke="#e2d1b5" stroke-width="5" opacity=".65"/>
+<!-- individual etched fur strands -->
+<g fill="none" stroke-linecap="round">
+<path d="M241 288L266 316M244 304L282 333M252 325L283 354M298 248L317 269M325 252L341 270M366 244L385 261M572 271L598 291M609 282L638 302" stroke="#e8d6bc" stroke-width="5" opacity=".55"/>
+<path d="M359 319L395 339M418 332L451 349M492 334L523 347M566 330L593 347M660 322L684 338" stroke="#192e30" stroke-width="6" opacity=".35"/>
+</g>
+</svg>
