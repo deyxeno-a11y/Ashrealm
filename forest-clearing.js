@@ -21,6 +21,16 @@ style.textContent=`
 @media(max-width:650px){#forestClearing .forestNodes{inset:29% 3% 27%;gap:5px}#forestClearing .forestNode{width:32%;min-height:80px;padding:7px 3px;font-size:12px}#forestClearing .forestHero{height:34%;bottom:19%;width:38%}#forestClearing .forestBottom{left:3%;right:3%;bottom:2%;padding:7px;gap:7px}#forestClearing .forestBottom p{font-size:11px}#forestClearing .forestBack{padding:7px}#forestClearing .forestTop{top:2%}}
 `;
 style.textContent+=`
+#forestClearing{transition:background-image .35s ease}
+#forestClearing.zone-0{background-image:url('forest-meadow.svg')}
+#forestClearing.zone-1{background-image:url('forest-wolves.svg')}
+#forestClearing.zone-2{background-image:url('forest-thicket.svg')}
+#forestClearing.farmActive .forestHero,#forestClearing.farmActive .farmEnemy{animation:forestArrive .55s ease-out both}
+#forestClearing.farmActive .forestHero.strike{animation:heroStrike .35s ease-out}
+#forestClearing.farmActive .farmEnemy.hit{animation:farmHit .24s ease-out}
+@keyframes forestArrive{from{opacity:0;filter:blur(9px);translate:0 25px}to{opacity:1;filter:blur(0);translate:0 0}}
+`;
+style.textContent+=`
 #forestClearing .forestNodes{transition:opacity .22s,transform .22s}
 #forestClearing.farmActive .forestNodes{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(24px)}
 #forestClearing .changeFarm{position:absolute;z-index:5;bottom:15%;left:50%;transform:translateX(-50%);display:none;background:#10241fe8;border:1px solid #d2ad72;padding:10px 18px;color:#ffe3a9}
@@ -62,7 +72,7 @@ window.enterForestClearing=function(){
  ];
  let selected=-1,hp=0,kills=0,earned=0,auto=false,timer=null,lastAttack=0;
  const enemy=root.querySelector('#farmEnemy'),statsEl=root.querySelector('#farmStats'),targetEl=root.querySelector('#farmTarget'),attackBtn=root.querySelector('#farmAttack'),autoBtn=root.querySelector('#farmAuto'),description=root.querySelector('#forestDescription');
- root.querySelector('.changeFarm').onclick=()=>{stop();root.classList.remove('farmActive');enemy.hidden=true;attackBtn.disabled=true;autoBtn.disabled=true;selected=-1;targetEl.textContent='Выбери участок';description.textContent='Выбери новый участок леса для фарма.'};
+ root.querySelector('.changeFarm').onclick=()=>{stop();root.classList.remove('farmActive','zone-0','zone-1','zone-2');root.querySelector('.forestTop h2').textContent='Лесная опушка';enemy.hidden=true;attackBtn.disabled=true;autoBtn.disabled=true;selected=-1;targetEl.textContent='Выбери участок';description.textContent='Выбери новый участок леса для фарма.'};
  const stop=()=>{auto=false;clearInterval(timer);timer=null;autoBtn.textContent='Автофарм'};
  window.__stopForestFarm=stop;
  const leave=()=>{stop();root.remove();world.classList.add('city');home()};
@@ -82,7 +92,7 @@ window.enterForestClearing=function(){
  root.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{
   const index=Number(b.dataset.node),n=nodes[index];
   if(townProgress().level<n.level){description.textContent='Для этого участка нужен '+n.level+' уровень.';return}
-  stop();root.classList.add('farmActive');selected=index;hp=n.hp;lastAttack=0;attackBtn.disabled=false;autoBtn.disabled=false;
+  stop();root.classList.remove('zone-0','zone-1','zone-2');root.classList.add('farmActive','zone-'+index);root.querySelector('.forestTop h2').textContent=['Цветущая поляна','Волчьи угодья','Лесная чаща'][index];selected=index;hp=n.hp;lastAttack=0;attackBtn.disabled=false;autoBtn.disabled=false;
   root.querySelectorAll('[data-node]').forEach(el=>el.classList.remove('selected'));b.classList.add('selected');
   description.textContent='Участок: '+n.name+'. Атакуй вручную или включи автофарм. За победу: '+n.gold+' золота и '+n.xp+' опыта.';
   refresh();
