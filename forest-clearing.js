@@ -55,7 +55,9 @@ style.textContent+=`
 #forestClearing .farmEnemy.hit{animation:farmHit .24s ease-out}
 @keyframes farmBreath{to{transform:translateY(-7px)}}@keyframes farmHit{to{transform:translateX(18px);filter:brightness(2)}}
 @media(max-width:650px){#forestClearing .farmHud{top:13%;right:3%;font-size:11px;max-width:53%}#forestClearing .farmEnemy{right:17%;bottom:32%}}
-`;document.head.append(style);
+`;
+style.textContent+="\n/* Battle stage: align both actors on one ground line across mobile and desktop. */\n#forestClearing .forestHero{left:32%;bottom:18%;width:35%;height:33%;transform:translateX(-50%);background-size:200% 100%;background-position:left center}\n#forestClearing .forestHero.mage{background-position:right center}\n#forestClearing .farmEnemy{right:12%;bottom:18%;width:34%;height:33%;background-position:center bottom}\n#forestClearing.farmActive .forestHero,#forestClearing.farmActive .farmEnemy{animation:none}\n#forestClearing.farmActive .forestHero.strike{animation:forestHeroLunge .35s ease-in-out}\n#forestClearing.farmActive .farmEnemy.hit{animation:forestEnemyHit .25s ease-out}\n@keyframes forestHeroLunge{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-29%);filter:brightness(1.4) drop-shadow(0 0 12px #eeb75a)}}\n@keyframes forestEnemyHit{50%{transform:translateX(9px);filter:brightness(1.6)}}\n@media(max-width:650px){#forestClearing .forestHero{left:30%;bottom:19%;width:49%;height:29%}#forestClearing .farmEnemy{right:5%;bottom:19%;width:41%;height:29%}}\n";
+document.head.append(style);
 window.enterForestClearing=function(){
  if(typeof sceneTo==='function')sceneTo('home');
  document.getElementById('district')?.remove();
