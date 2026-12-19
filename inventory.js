@@ -3,7 +3,7 @@ function migratePack(){
  if(Array.isArray(town.pack))return
  town.pack=[];town.worn={};town.scrap=0
  slotNames.forEach((_,i)=>{if(town[gearKey(i)]){town.pack.push(i);if(!town['off'+i])town.worn[i]=i}})
- town.pack.push(12,13,14,15)
+ // Starter items are earned through introductory quests.
  keepTown()
 }
 function itemData(id){
