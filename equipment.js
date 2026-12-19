@@ -67,3 +67,37 @@ export function dropGear(nick,id,g,level,stats,power){if(Math.random()<.025){con
  let toast=document.getElementById('gearToast');if(!toast){toast=document.createElement('aside');toast.id='gearToast';toast.style.cssText='position:fixed;left:12px;bottom:100px;z-index:1000;display:flex;align-items:center;gap:8px;max-width:min(280px,75vw);padding:7px;background:#101b29ed;border:1px solid #a68b55;border-radius:7px;color:#f3e5c9;font:12px system-ui';document.body.append(toast)}
  const art=icon(a,id);art.style.cssText='width:42px!important;height:42px!important;flex:none';const info=document.createElement('div');const title=document.createElement('div');title.textContent=a.name;if(a.rarity==='unique')title.style.color='#ff9b45';else if(a.rarity==='gold')title.style.color='#ffd477';else if(a.rarity==='red')title.style.color='#ff8a87';else if(a.rarity==='blue')title.style.color='#83baff';else if(a.rarity==='green')title.style.color='#8de5a0';const gain=document.createElement('div');gain.style.color='#83e6a1';gain.textContent='Лучше экипировки · БМ +'+delta(stats,g,a,power);const btn=document.createElement('button');btn.textContent='Надеть';btn.style.cssText='font:11px system-ui;padding:5px 7px;color:#f6e1b3;background:#394b39;border:1px solid #80976a;border-radius:4px';btn.onclick=()=>{equip(nick,id,g,a);toast.remove()};info.append(title,gain,btn);toast.replaceChildren(art,info);clearTimeout(toast._timer);toast._timer=setTimeout(()=>toast.remove(),10000);
 }
+
+
+// Merid's transmutation: all six inputs are consumed only after a successful save.
+export const exchangeRarities=['white','green','blue','red','gold','unique'];
+export function exchangeEligible(g,a){
+ return !!a && typeof a.uid==='string' && a.slot!=='Материал' && ['staff','bow','sword','body','head','hands','feet','belt','neck','ring','ear'].includes(a.icon);
+}
+export function exchangeAvailable(g,a){return exchangeEligible(g,a)&&!Object.values(g.worn).some(x=>x?.uid===a.uid)}
+export function exchangeOdds(items){
+ const base=[75,19,4.8,1,0.18,0.02],best=[30,25,20,15,8,2];
+ const score=items.reduce((sum,a)=>{
+  const rank=Math.max(0,exchangeRarities.indexOf(a.rarity||'white'));
+  return sum+Math.min(5,rank+(rank===0?Math.min(3,Math.max(0,a.tier||0))*.12:0)+qualityPercent(a)/25*.8);
+ },0)/30;
+ // Increasing rarity/quality raises all five non-white probabilities.
+ return base.map((p,i)=>p+(best[i]-p)*Math.min(1,Math.max(0,score)));
+}
+export function exchangeGear(nick,id,uids){
+ if(!['mage','archer','warrior'].includes(id)||!Array.isArray(uids)||uids.length!==6||new Set(uids).size!==6)return null;
+ const g=gear(nick,id), inputs=uids.map(uid=>g.items.find(a=>a.uid===uid));
+ if(inputs.some(a=>!exchangeAvailable(g,a)))return null;
+ const odds=exchangeOdds(inputs);
+ let roll=Math.random()*100,rank=0;
+ while(rank<5&&roll>=odds[rank])roll-=odds[rank++];
+ const pools=[catalog,greenCatalog,blueCatalog,redCatalog,goldCatalog,uniqueCatalog];
+ const pool=pools[rank](id),base=pool[Math.floor(Math.random()*pool.length)];
+ const result={...base,quality:1+(base.tier||0)*3+Math.floor(Math.random()*3),qualityPct:0,uid:globalThis.crypto?.randomUUID?.()||('exchange-'+Date.now()+'-'+Math.random())};
+ if(rank===5){result.chaosStats=[];for(let j=0;j<6;j++)result.chaosStats.push(rollAffix(result))}
+ else for(let j=1;j<=rank+1;j++)result['randomStat'+(j===1?'':j)]=rollAffix(result);
+ const chosen=new Set(uids);
+ const next={...g,items:[...g.items.filter(a=>!chosen.has(a.uid)),result]};
+ try{localStorage.setItem(storageKey(nick,id),JSON.stringify(next))}catch{return null}
+ return result;
+}
