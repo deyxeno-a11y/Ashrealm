@@ -100,7 +100,7 @@ function effect(type,x,y,d,color,data={}){
  fx.push({type,x,y,d,t:time,color,...data})
 }
 const loadout=gear(nickname,'warrior');
- const skillNames=["Вихрь клинков","Раскол земли","Берсерк"];const skillKey='ash.skills.v1.'+nickname.toLowerCase()+'.warrior';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const unlocked=i=>i===0||level>=10||skillData.ranks[i]>0;const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);
+ const skillNames=["Вихрь клинков","Раскол земли","Берсерк"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.warrior';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const unlocked=i=>i===0||level>=10||skillData.ranks[i]>0;const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);
 const statsNow=()=>gearStats(attributes('warrior',level,bonus,time<rage),loadout);
 function damage(m,n,col,skill=false){
  if(!m||m.hp<=0)return;
