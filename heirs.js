@@ -156,7 +156,7 @@ function showAshEcho(){
 function moves(){
  actions.replaceChildren();hud();lock=false
  let st=stats()
- hp.textContent+='  ·  Мана '+mp+' / '+st.mp
+ // Keep the health bar label compact; mana is reflected by skill availability.
  if(!life||!enemy){
  battleAuto=false;
  if(life){town.gold+=10;keepTown()}
