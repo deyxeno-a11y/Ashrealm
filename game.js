@@ -10,6 +10,7 @@ const specs={mage:'Цепная молния  ·  Три метеора  ·  С�
 const cards=[...document.querySelectorAll('.card')];
 let selected='mage',creating=true,user=null,battle=null,busy=false,pending=null,last='',active='',timer;
 const key='ash.arena.session.v1';
+const rememberedKey='ash.arena.remembered.v1';
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 function write(k,v){try{if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch{}}
 const localKey=()=>key+'.'+user.name.toLowerCase()+'.'+active;
@@ -41,12 +42,17 @@ function choose(k){
  $('spec').textContent=specs[k];
  $('play').textContent=user?.heroes[k]?'Продолжить бой':'Создать героя';
  $('submit').textContent=creating?'Создать героя':'Войти';
- if(user)write(key,{name:user.name,token:user.token,selected})
+ if(user)rememberAccount()
 }
 function mode(create){
  creating=create;$('message').textContent='';
  $('register').setAttribute('aria-pressed',String(create));$('enter').setAttribute('aria-pressed',String(!create));
  $('pass').autocomplete=create?'new-password':'current-password';choose(selected)
+}
+function rememberAccount(){
+ if(!user?.token)return;
+ write(key,{name:user.name,token:user.token,selected,heroes:user.heroes,rev:user.rev});
+ write(rememberedKey,{name:user.name,selected});
 }
 function profile(){
  $('profile').hidden=!user;$('login').hidden=!!user;
@@ -73,7 +79,7 @@ async function save(){
  write(k,{rev:user.rev,state});
  $('sync').textContent='Сохраняю…';
  pending=session('save',state).then(data=>{
-  Object.assign(user,data);last=str;write(k,null);
+  Object.assign(user,data);rememberAccount();last=str;write(k,null);
   $('sync').textContent='Сохранено'
  }).catch(e=>{
   $('sync').textContent=messages[e.message]?'Нужен вход':'Нет связи';
@@ -114,7 +120,7 @@ $('credentials').onsubmit=async e=>{
  lock(true);$('message').textContent='Подключение…';
  try{
   user=await rpc('arena_enter',{p_name:nick,p_password:pw,p_create:creating,p_class:selected});
-  $('pass').value='';$('message').textContent='';profile();
+  $('pass').value='';$('message').textContent='';rememberAccount();profile();
   if(creating)openFight()
  }catch(e){$('message').textContent=problem(e)}finally{lock(false)}
 };
@@ -122,6 +128,7 @@ $('logout').onclick=async()=>{
  if(!user||busy)return;lock(true);
  try{await session('logout')}catch(e){if(e.message!=='auth'){$('message').textContent=problem(e);lock(false);return}}
  if(read(key)?.token===user.token)write(key,null);
+ write(rememberedKey,null);
  user=null;profile();mode(false);lock(false)
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
@@ -133,14 +140,32 @@ $('inspect').onclick=()=>{
 $('dismiss').onclick=()=>$('sheet').close();
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
 mode(true);requestAnimationFrame(animate);
+const remembered=read(rememberedKey);
+if(remembered?.name)$('nick').value=remembered.name;
 const cached=read(key);
-if(cached?.token){
- lock(true);user=cached;
+if(cached?.token&&cached?.name){
+ selected=Object.hasOwn(classes,cached.selected)?cached.selected:'mage';
+ user=cached;
+ // Immediately show the hero selector without requiring credentials again.
+ profile();
+ $('message').textContent='Восстанавливаем сессию…';
+ lock(true);
  try{
   Object.assign(user,await session('read'));
-  selected=Object.hasOwn(classes,cached.selected)?cached.selected:'mage';profile()
+  rememberAccount();
+  $('message').textContent='';
+  profile();
  }catch(e){
-  if(e.message==='auth')write(key,null);
-  user=null;mode(false);$('message').textContent=problem(e)
+  if(e.message==='auth'){
+   write(key,null);user=null;profile();mode(false);
+   $('message').textContent='Срок входа истёк. Войди один раз, чтобы продолжить.';
+  }else{
+   // A temporary server outage must never erase a valid remembered session.
+   $('message').textContent='Сервер временно недоступен. Аккаунт сохранён — попробуй продолжить позже.';
+   profile();
+  }
  }finally{lock(false)}
+}else{
+ mode(false);
+ if(remembered?.selected&&Object.hasOwn(classes,remembered.selected))choose(remembered.selected);
 }
