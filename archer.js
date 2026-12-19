@@ -344,6 +344,7 @@ function arrow(x,y,a,col,len=34){
  poly([-len-4,-4,-len+6,-3,-len+10,0,-len+6,3,-len-4,4,-len,0],col);
  poly([5,0,-5,-4,-3,0,-5,4],col);line([-3,0,4,0],'#fff',1.4);end()
 }
+let cityPose=null;
 function ranger(){
  const p=action?Math.min(1,(time-action.start)/action.duration):0;
  const drawPower=Math.sin(p*pi/2),recoil=Math.max(0,1-(time-lastRelease)*8.5);
@@ -351,12 +352,12 @@ function ranger(){
  const col=action?(colors[action.i]||'#ffd27c'):lastColor;
  const wind=4*Math.sin(time*4)+recoil*5,bob=1.4*Math.sin(time*3)-drawPower;
  const brass='#dea760',trim='#ffe1a0',shade='#080d17';
- at(0,0);c.scale(1,.55);glow(0,0,79,'#2acbc435');ring(0,0,64,'#65ebe057',1.3);
- at(0,0,time*.23);rune(55,14,'#7edcd577');end();glow(0,26,47,'#03040bfa');end();
+ at(0,0);c.scale(1,.55);if(!cityPose){glow(0,0,79,'#2acbc435');ring(0,0,64,'#65ebe057',1.3);
+ at(0,0,time*.23);rune(55,14,'#7edcd577');end()}glow(0,26,cityPose?33:47,'#03040bfa');end();
  at(0,-18);c.scale(facing,1);c.lineJoin='round';c.lineCap='round';
  // Boots and planted stance
  for(const s of [-1,1]){
-  at(0,0);c.scale(s,1);
+  const walk=cityPose?.moving?Math.sin(cityPose.stride)*s:0;at(walk*6,-Math.max(0,walk)*5);c.scale(s,1);
   poly([0,16,9,16,17,29,19,43,25,47,24,51,11,50,9,33,-3,25],shade);
   poly([2,20,8,19,15,30,9,33],s===1?'#507082':'#324352');
   poly([9,33,17,30,18,42,13,44],'#643b2b');line([10,35,17,33],brass,1.5);line([13,48,23,49],'#90644a',1.8);end()
@@ -471,8 +472,8 @@ function ui(){
  buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/skills[i])*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
 if(portrait){
-  return (now,selected)=>{
-   time=now;
+  return (now,selected,cityOptions=null)=>{
+   time=now;cityPose=cityOptions;
    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,420,380);
    c.setTransform(2.85,0,0,2.85,186,224);
    aim=-.22+.065*Math.sin(now*2);action=selected?{i:-1,start:now-(.23+.08*Math.sin(now*2)),duration:.48}:null;ranger();

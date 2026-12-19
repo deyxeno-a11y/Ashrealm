@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AshRealm · Выбор героя</title>
-<link rel="stylesheet" href="./fight.css"><link rel="stylesheet" href="./hall.css">
+<link rel="stylesheet" href="./fight.css"><link rel="stylesheet" href="./hall.css"><link rel="stylesheet" href="./city.css?v=20261219-city1">
 </head><body>
 <main id="hall">
 <div class="wrap">
@@ -55,7 +55,7 @@
 <section id="prologue" hidden aria-label="Пролог Последняя печать">
 <canvas id="prologueCanvas" aria-hidden="true"></canvas>
 <div class="prologue-vignette"></div>
-<div class="prologue-copy"><div class="prologue-kicker">ASHREALM · ПРОЛОГ I</div><h1>ПОСЛЕДНЯЯ ПЕЧАТЬ</h1><p id="prologueText">Тысячу лет Печать удерживала Бездну. Сегодня она дала трещину.</p><div class="prologue-actions"><button id="prologueNext" type="button">Продолжить ›</button><button id="prologueSkip" type="button">Пропустить вступление</button></div><div id="prologueStep">01 / 04</div></div>
+<div class="prologue-copy"><div class="prologue-kicker">ASHREALM · ПРОЛОГ I</div><h1>ПОСЛЕДНЯЯ ПЕЧАТЬ</h1><p id="prologueText">Тысячу лет Печать удерживала Бездну. Сегодня она дала трещину.</p><div class="prologue-actions"><button id="prologueNext" type="button">Продолжить ›</button><button id="prologueSkip" type="button">Пропустить вступление</button></div><div id="prologueStep">01 / 04</div><div class="prologue-timeline" aria-hidden="true"><div id="prologueProgress"></div></div></div>
 </section>
 <style>
 #prologue{position:fixed;inset:0;z-index:1500;background:#020c19;overflow:hidden;color:#f4f0e8;font-family:Georgia,serif}#prologue[hidden]{display:none}
@@ -70,9 +70,23 @@
 #prologueSkip{background:#071a2ba6;color:#c8dce7;border:1px solid #6b8a9b66;padding:12px 18px;border-radius:5px;cursor:pointer}
 #prologueText{transition:opacity .9s ease,transform .9s ease;will-change:opacity,transform}
 #prologueCanvas{filter:contrast(1.08) saturate(1.16)}
+.prologue-timeline{width:min(280px,66vw);height:2px;background:#667c8b55;margin:9px auto 0;overflow:hidden}.prologue-timeline div{width:0;height:100%;background:#e9ca87;box-shadow:0 0 6px #ffc577}
 #prologueStep{font:11px system-ui;letter-spacing:.2em;color:#8fa5b8;margin-top:15px}
 @media(max-height:550px){.prologue-copy{bottom:10px}.prologue-copy h1{font-size:24px;margin:2px}.prologue-copy p{font-size:14px;min-height:0;margin:4px auto}.prologue-actions button{padding:7px 14px}}
 </style>
+<section id="city" hidden aria-label="Город Эшгард">
+<canvas id="cityCanvas" aria-label="Городская площадь"></canvas>
+<div class="city-hud">
+<div class="city-profile"><strong id="cityHeroName"></strong><span id="cityHeroClass"></span><span id="cityGold"></span></div>
+<div class="city-title"><h1>ЭШГАРД</h1><span>Безопасная зона</span></div>
+<div class="city-menu"><button id="cityDetails" type="button">Герой</button><button id="cityReplay" type="button">Пролог</button><button id="cityExit" type="button">Выход</button></div>
+</div>
+<div class="city-bottom">
+<div id="cityDialog" hidden role="region" aria-live="polite"><button id="cityDialogClose" type="button" aria-label="Закрыть диалог">×</button><div id="cityDialogName"></div><p id="cityDialogText"></p><button type="button" class="city-primary" id="cityDialogAction"></button></div>
+<div id="cityObjective"></div>
+<div class="city-controls"><button id="cityTalk" type="button" class="city-primary">К Элире</button><button id="cityGate" type="button">К порталу</button></div>
+<div class="city-hint">Нажми на землю для перемещения или используй WASD</div>
+</div></section>
 <section id="arena" hidden></section>
-<script type="module" src="./game.js?v=20261219-prologue2"></script>
+<script type="module" src="./game.js?v=20261219-city1"></script>
 </body></html>

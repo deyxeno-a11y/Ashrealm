@@ -1,9 +1,10 @@
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory} from './attributes.js';
-import mage from './mage.js?v=20261219-rig9';
-import archer from './archer.js?v=20261219-rig9';
-import warrior from './warrior.js?v=20261219-rig9';
+import {startCity} from './city.js?v=20261219-city1';
+import mage from './mage.js?v=20261219-city1';
+import archer from './archer.js?v=20261219-city1';
+import warrior from './warrior.js?v=20261219-city1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
@@ -36,7 +37,7 @@ const hasHero=id=>Boolean(user?.heroes&&Object.prototype.hasOwnProperty.call(use
 const portraits=cards.map(b=>classes[b.dataset.key](b.querySelector('canvas')));
 setCharacterPortraitFactory((id,canvas)=>classes[id](canvas));
 function animate(t){
- if(battle)return;
+ if(battle||intro||city)return;
  portraits.forEach((draw,i)=>draw(t/1000,selected===cards[i].dataset.key));
  requestAnimationFrame(animate)
 }
@@ -105,19 +106,19 @@ const prologueLines=[
  'В сердце храма пульсирует последняя Печать. Она зовёт того, кто сможет её защитить.',
  'За этими вратами начинается твой путь. Хранительница Элира уже ждёт тебя.'
 ];
-let intro=null;
-function introSeen(){return 'ash.arena.prologue.v1.'+user.name.toLowerCase()+'.'+active}
-function startIntro(){
+let intro=null,city=null,cityState=null;
+function introSeen(){return 'ash.arena.prologue.v2.'+user.name.toLowerCase()+'.'+active}
+function startIntro(force=false){
  if(!user)return;
- active=selected;
- if(localStorage.getItem(introSeen())==='yes'){openFight();return}
+ closeCity();active=selected;
+ if(!force&&localStorage.getItem(introSeen())==='yes'){openCity();return}
  $('hall').hidden=true;$('prologue').hidden=false;monitor.style.display='none';
- let step=0,alive=true,raf=0,started=performance.now(),stepAt=started;const sceneDuration=7200;
+ let step=0,alive=true,raf=0,started=performance.now(),stepAt=started;const sceneDuration=14000;
  const canvas=$('prologueCanvas'),ctx=canvas.getContext('2d',{alpha:false});
- function setStep(n){step=n;stepAt=performance.now();$('prologueText').textContent=prologueLines[n];$('prologueStep').textContent=String(n+1).padStart(2,'0')+' / 04';$('prologueNext').textContent=n===3?'Войти в святилище ›':'Следующий кадр ›';$('prologueText').style.opacity='0';$('prologueText').style.transform='translateY(10px)';requestAnimationFrame(()=>{if(!alive)return;$('prologueText').style.opacity='1';$('prologueText').style.transform='translateY(0)'})}
+ function setStep(n){step=n;stepAt=performance.now();$('prologueText').textContent=prologueLines[n];$('prologueStep').textContent=String(n+1).padStart(2,'0')+' / 04';$('prologueNext').textContent=n===3?'Войти в Эшгард ›':'Следующий кадр ›';$('prologueText').style.opacity='0';$('prologueText').style.transform='translateY(10px)';requestAnimationFrame(()=>{if(!alive)return;$('prologueText').style.opacity='1';$('prologueText').style.transform='translateY(0)'})}
  function finish(){
   if(!alive)return;alive=false;cancelAnimationFrame(raf);intro=null;
-  localStorage.setItem(introSeen(),'yes');$('prologue').hidden=true;openFight()
+  localStorage.setItem(introSeen(),'yes');$('prologue').hidden=true;openCity(force?cityState:null)
  }
  $('prologueNext').onclick=()=>step===3?finish():setStep(step+1);
  $('prologueSkip').onclick=finish;
@@ -136,7 +137,8 @@ function startIntro(){
   ctx.save();
   // Film-like slow push-in and camera drift across the vast sanctuary.
   const shot=step===0?0:step===1?1:step===2?2:3;
-  const progress=Math.min(1,(ms-stepAt)/sceneDuration);
+  const progress=Math.max(0,Math.min(1,(ms-stepAt)/sceneDuration));
+  $('prologueProgress').style.width=((step+progress)/prologueLines.length*100)+'%';
   const zoom=1+shot*.09+progress*.045;
   ctx.translate(X+Math.sin(t*.31)*5,Y+shot*15+Math.sin(t*.2)*3);
   ctx.scale(unit*zoom,unit*zoom);
@@ -213,12 +215,31 @@ function startIntro(){
  raf=requestAnimationFrame(draw);
 }
 
+function closeCity(){
+ if(city){city.stop();city=null}
+ $('city').hidden=true;
+}
+function openCity(stateOverride=null){
+ closeCity();
+ active=selected;
+ const state=stateOverride||user.heroes?.[active]||{};
+ cityState=state;
+ $('hall').hidden=true;$('arena').hidden=true;$('prologue').hidden=true;$('city').hidden=false;
+ monitor.style.display='none';document.title='AshRealm · Эшгард';
+ city=startCity({id:active,label:labels[active],nickname:user.name,state,classes,
+  onFight:()=>{closeCity();openFight()},
+  onExit:()=>{closeCity();cityState=null;$('hall').hidden=false;document.title='AshRealm · Выбор героя';profile();requestAnimationFrame(animate)},
+  onReplay:()=>startIntro(true),
+  onDetails:()=>showSheet(attributes(active,state.level||1,state.bonus||0),state.xp||0,state.hp)
+ });
+}
 function openFight(){
- active=selected;const state=user.heroes?.[active]||{};
+ closeCity();
+ active=selected;const state=cityState||user.heroes?.[active]||{};cityState=null;
  $('hall').hidden=true;$('arena').hidden=false;monitor.style.display='block';
  battle=classes[active](null,state,user.name);
  document.title='AshRealm · '+labels[active];
- $('back').onclick=leave;
+ $('back').textContent='‹ В город';$('back').onclick=leave;
  last='';save();timer=setInterval(save,12000)
 }
 async function save(){
@@ -242,8 +263,8 @@ async function leave(){
  $('back').disabled=true;clearInterval(timer);battle.stop();
  await pending;await save();
  if(last!==JSON.stringify(battle.snapshot())&&!$('message').textContent)$('message').textContent='Нет связи. Прогресс сохранён на устройстве.';
- monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;$('hall').hidden=false;
- document.title='AshRealm · Выбор героя';profile();requestAnimationFrame(animate)
+ const finalState=battle.snapshot();
+ monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;openCity(finalState)
 }
 async function play(){
  if(!user||busy)return;

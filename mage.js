@@ -318,6 +318,7 @@ function fireball(x,y,a){
  poly([0,h-3,-34-R(25),h+Math.sin(time*46+j)*6,0,h+3],j%2?'#ff4918ad':'#ffb52bcd')}
  dot(0,0,8,'#ff6312');dot(2,0,6,'#fff7bd');glow(3,0,12,'#ffde64');end()
 }
+let cityPose=null;
 function mage(){
  const i=action?action.i:lastSpell;
  const p=action?Math.min(1,(time-action.start)/action.duration):Math.max(0,1-(time-lastRelease)/.18);
@@ -325,15 +326,15 @@ function mage(){
  const col=colors[i]||'#ff872c',gold='#e7ac54',silk='#b32d35',dark='#120c21',cream='#ffe6a4';
  const sway=4*Math.sin(time*3)+wind*6;
  c.lineJoin='round';c.lineCap='round';
- at(0,22);c.scale(1,.46);glow(0,0,60,'#010410fc');ring(0,0,49,col+'88',1.7);
- at(0,0,time*.46);rune(56,16,col+'a8');for(let k=0;k<3;k++){c.rotate(tau/3);line([0,-45,39,22,-39,22,0,-45],col+'65',1.2)}end();end();
+ at(0,22);c.scale(1,.46);glow(0,0,cityPose?35:60,'#010410fc');if(!cityPose){ring(0,0,49,col+'88',1.7);
+ at(0,0,time*.46);rune(56,16,col+'a8');for(let k=0;k<3;k++){c.rotate(tau/3);line([0,-45,39,22,-39,22,0,-45],col+'65',1.2)}end()}end();
  at(0,0);c.scale(side,1);
  // Split mantle and layered robe
  poly([-9,-31,-21,-26,-29,0,-43+sway,20,-32+sway,17,-36+sway,29,-16,24,2,8],dark);
  poly([-10,-29,-19,-26,-27,2,-40+sway,18,-23,12,-14,0],silk);
  line([-17,-27,-24,0,-38+sway,16],gold,1.5);
  poly([-12,-18,-17,8,-31+sway,25,-14,19,0,10],'#621732');
- for(let k of [-1,1])poly([k*4,12,k*13,14,k*15,27,k*20,30,k*19,33,k*6,32],dark);
+ for(let k of [-1,1]){const walk=cityPose?.moving?Math.sin(cityPose.stride)*k:0;at(walk*5,-Math.max(0,walk)*3);poly([k*4,12,k*13,14,k*15,27,k*20,30,k*19,33,k*6,32],dark);end()}
  poly([-12,-26,10,-25,8,-5,21,24,8,28,1,24,-10,29,-25,24,-9,-6],dark);
  poly([-11,-24,8,-25,7,-4,17,22,6,25,-6,20,-21,23,-7,-7],'#49234e');
  poly([-7,-17,1,-4,-10,21,-19,22],'#861f39');
@@ -432,8 +433,8 @@ function ui(){
  buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/skills[i])*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
 if(portrait){
-  return (now,selected)=>{
-   time=now;
+  return (now,selected,cityOptions=null)=>{
+   time=now;cityPose=cityOptions;
    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,420,380);
    c.setTransform(2.85,0,0,2.85,186,224);
    aim=-.22+.065*Math.sin(now*2);action=selected?{i:-1,start:now-(.23+.08*Math.sin(now*2)),duration:.48}:null;mage();

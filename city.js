@@ -1,0 +1,208 @@
+const BW=1672,BH=941;
+const background=new Image();
+background.src=new URL('./assets/eshgard.webp',import.meta.url).href;
+const el=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+export function startCity({id,label,nickname,state,classes,onFight,onExit,onReplay,onDetails}){
+ const canvas=el('cityCanvas'),c=canvas.getContext('2d',{alpha:false});
+ const sprite=document.createElement('canvas');sprite.width=420;sprite.height=380;
+ const drawHero=classes[id](sprite);
+ const guide={x:970,y:545},gate={x:890,y:361};
+ const hero={x:836,y:700},target={...hero};
+ let raf,last=0,scale=1,ox=0,oy=0,camX=hero.x,camY=BH/2,width=1,height=1,ratio=1;
+ let walking=false,face=1,motion=0,arrival=null,dialogue=null,stopped=false,metGuide=false;
+ const keys=new Set();
+ el('cityHeroName').textContent=nickname;
+ el('cityHeroClass').textContent=label+' · Ур. '+(state.level||1);
+ el('cityGold').textContent='◆ '+(state.gold||0);
+ el('cityDialog').hidden=true;
+ el('cityObjective').textContent='Поговори с хранительницей Элирой';
+ el('cityDetails').onclick=onDetails;
+ el('cityExit').onclick=onExit;
+ el('cityReplay').onclick=onReplay;
+ el('cityTalk').onclick=()=>approach(guide,'guide');
+ el('cityGate').onclick=()=>approach(gate,'gate');
+ el('cityDialogClose').onclick=closeDialogue;
+ function closeDialogue(){dialogue=null;el('cityDialog').hidden=true}
+ function walkable(x,y){
+  y=clamp(y,355,810);
+  const m=(y-355)/455;
+  return {x:clamp(x,510-280*m,1220+190*m),y};
+ }
+ function move(x,y,then=null){
+  Object.assign(target,walkable(x,y));arrival=then;closeDialogue();
+ }
+ function approach(p,kind){
+  if(kind==='guide'){move(p.x-76,p.y+39,()=>showDialogue('guide'))}
+  else move(p.x,p.y+23,()=>showDialogue('gate'));
+ }
+ function showDialogue(kind){
+  dialogue=kind;
+  if(kind==='guide'){
+   metGuide=true;
+   el('cityDialogName').textContent='Элира · Хранительница';
+   el('cityDialogText').textContent='Добро пожаловать в Эшгард, '+nickname+'. Ты в безопасности. Древняя Печать ослабла, но пока её свет защищает город. Осмотрись, а когда будешь готов, врата откроют путь к испытаниям.';
+   el('cityDialogAction').textContent='К порталу ›';
+   el('cityDialogAction').onclick=()=>approach(gate,'gate');
+   el('cityObjective').textContent='Осмотрись или отправляйся к порталу';
+  }else{
+   el('cityDialogName').textContent='Врата испытаний';
+   el('cityDialogText').textContent='За вратами начинается испытание героя. Ты можешь остаться в городе или отправиться на арену.';
+   el('cityDialogAction').textContent='Начать бой';
+   el('cityDialogAction').onclick=onFight;
+  }
+  el('cityDialog').hidden=false;
+ }
+ function nearestInteraction(x,y){
+  if(Math.hypot(x-guide.x,y-(guide.y-65))<100){approach(guide,'guide');return true}
+  if(Math.abs(x-gate.x)<145&&y<385){approach(gate,'gate');return true}
+  return false;
+ }
+ function click(e){
+  if(stopped)return;
+  const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left-ox)/scale,y=(e.clientY-b.top-oy)/scale;
+  if(!nearestInteraction(x,y))move(x,y);
+ }
+ function keyDown(e){
+  if(e.target instanceof HTMLInputElement)return;
+  const k=e.key.toLowerCase();
+  if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','ц','ф','ы','в'].includes(k)){e.preventDefault();keys.add(k)}
+  if(k==='e'||k==='у'){
+   e.preventDefault();
+   if(Math.hypot(hero.x-guide.x,hero.y-guide.y)<140)approach(guide,'guide');
+   else if(Math.hypot(hero.x-gate.x,hero.y-gate.y)<120)approach(gate,'gate');
+  }
+ }
+ function keyUp(e){keys.delete(e.key.toLowerCase())}
+ function clearKeys(){keys.clear()}
+ function resize(){
+  width=Math.max(1,canvas.clientWidth);height=Math.max(1,canvas.clientHeight);
+  ratio=Math.min(devicePixelRatio||1,1.65,1920/Math.max(width,height));
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+  scale=Math.max(width/BW,height/BH);
+ }
+ function poly(points,fill,edge=null,line=1.3){
+  c.beginPath();c.moveTo(points[0],points[1]);
+  for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+  c.closePath();c.fillStyle=fill;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=line;c.stroke()}
+ }
+ function line(points,color,w=1){
+  c.beginPath();c.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+  c.strokeStyle=color;c.lineWidth=w;c.stroke();
+ }
+ function glow(x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#00000000');
+  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+ }
+ function oval(x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
+ function labelAt(x,y,name,sub,color){
+  c.save();c.textAlign='center';c.lineJoin='round';c.font='600 19px system-ui';c.strokeStyle='#071019';c.lineWidth=5;c.strokeText(name,x,y);c.fillStyle=color;c.fillText(name,x,y);
+  if(sub){c.font='13px system-ui';c.lineWidth=4;c.strokeText(sub,x,y+18);c.fillStyle='#e9e1c7';c.fillText(sub,x,y+18)}
+  c.restore()
+ }
+ // Keeper uses layered armor, hood, cloth shading and magical accents like the player models.
+ function keeper(t){
+  c.save();c.translate(guide.x,guide.y);c.scale(1.45,1.45);c.lineJoin='round';c.lineCap='round';
+  oval(0,0,32,8,'#050b154f');oval(0,0,20,5,'#030a1580');
+  c.translate(0,Math.sin(t*2.1)*1.1);
+  const hem=Math.sin(t*2.3)*3,g=c.createLinearGradient(-22,-60,24,0);
+  g.addColorStop(0,'#102a37');g.addColorStop(.42,'#4c8794');g.addColorStop(1,'#19303d');
+  const gold='#cda76a',edge='#142431',ivory='#e8d7b0';
+  poly([-12,-54,-25,-40,-27,-12,-33+hem,2,-14,-2,0,2,22,-2,26,2,17,-35,11,-54],g,edge,2);
+  poly([-12,-48,-15,-22,-24+hem,-1,-12,-4,-4,-10,-4,-42],'#709e9b');
+  poly([4,-45,9,-25,21,-4,11,-2,3,-5,-1,-42],'#335d69');
+  line([-22,-7,-12,-3,-3,-8,6,-5,18,-4,24,-7],gold,1.8);
+  poly([-12,-48,-21,-44,-17,-32,-9,-22,-3,-28,1,-23,11,-32,20,-44,11,-48],'#143241',edge);
+  poly([-16,-44,-10,-38,-2,-34,9,-39,16,-44,11,-32,0,-27,-11,-32],'#c8bd94',edge);
+  line([-15,-44,-10,-36,0,-31,12,-36,17,-44],'#f3dfaf',1.5);
+  poly([-7,-26,0,-22,7,-26,5,-17,0,-12,-5,-17],gold,edge);
+  glow(0,-22,8,'#70eddf60');poly([-3,-25,0,-29,3,-25,0,-21],'#bdfcf2');
+  // Hands, layered sleeves and ceremonial staff.
+  line([-16,-43,-23,-28,-17,-20],edge,10);line([-16,-43,-23,-28,-17,-20],'#5a8691',6);oval(-17,-20,3.5,4,'#d2af8d');
+  line([16,-43,24,-29,31,-35],edge,10);line([16,-43,24,-29,31,-35],'#648f95',6);oval(31,-35,3.5,4,'#d2af8d');
+  line([33,-1,33,-70],'#162731',5);line([33,-1,33,-70],gold,2.7);
+  poly([33,-77,42,-69,33,-56,24,-69],gold,edge);
+  glow(33,-69,17,'#40d9ceaa');poly([33,-76,38,-68,33,-61,28,-68],'#adfff2','#fff1c4');
+  // Pale face inside an ivory and teal hood.
+  poly([-16,-48,-17,-62,-10,-74,1,-80,12,-72,19,-60,15,-48,5,-43,-8,-44],edge,'#0d1721',2);
+  poly([-15,-49,-15,-62,-9,-72,1,-77,11,-71,16,-60,11,-50,3,-64,-6,-57,-8,-47],ivory);
+  poly([-6,-60,0,-66,9,-62,10,-53,6,-47,-1,-46,-7,-51],'#c5a487','#7b7163');
+  poly([-7,-59,-2,-63,2,-60,-1,-48,-6,-51],'#a48473');
+  line([-4,-56,-1,-55],'#392f39',1.3);line([5,-55,8,-56],'#392f39',1.3);
+  line([2,-52,4,-51,2,-50],'#b18c75',1);line([-1,-48,4,-48],'#81655c',1.4);
+  line([-15,-62,-9,-72,1,-77,11,-71,16,-60],gold,1.6);
+  c.restore();
+  const bob=Math.sin(t*3)*4;
+  if(!metGuide){poly([guide.x,guide.y-157+bob,guide.x+9,guide.y-144+bob,guide.x,guide.y-131+bob,guide.x-9,guide.y-144+bob],'#ffe29c','#956a36',1.7)}
+  labelAt(guide.x,guide.y-119,'Элира','Хранительница','#f4dca2');
+ }
+ function drawPlayer(t){
+  drawHero(t,false,{moving:walking,stride:motion});
+  const k=.52+(hero.y-355)/455*.12,bob=walking?Math.sin(motion*2)*2.6:0;
+  c.save();c.translate(hero.x,hero.y+bob);c.scale(face,1);
+  c.drawImage(sprite,-186*k,-318*k,420*k,380*k);c.restore();
+  labelAt(hero.x,hero.y-160,nickname,null,'#e4f7ff');
+ }
+ function draw(now){
+  if(stopped)return;
+  const dt=last?Math.min(.05,(now-last)/1000):0;last=now;const t=now/1000;
+  let dx=0,dy=0;
+  if(keys.has('w')||keys.has('ц')||keys.has('arrowup'))dy--;
+  if(keys.has('s')||keys.has('ы')||keys.has('arrowdown'))dy++;
+  if(keys.has('a')||keys.has('ф')||keys.has('arrowleft'))dx--;
+  if(keys.has('d')||keys.has('в')||keys.has('arrowright'))dx++;
+  if(dx||dy){const n=Math.hypot(dx,dy);move(hero.x+dx/n*65,hero.y+dy/n*65)}
+  const vx=target.x-hero.x,vy=target.y-hero.y,d=Math.hypot(vx,vy),step=205*dt;
+  walking=d>3;
+  if(walking){
+   const a=Math.min(1,step/d);hero.x+=vx*a;hero.y+=vy*a;
+   if(Math.abs(vx)>4)face=vx<0?-1:1;motion+=dt*9;
+  }else{
+   Object.assign(hero,target);
+   if(arrival){const done=arrival;arrival=null;done()}
+  }
+  const camRate=Math.min(1,dt*7);
+  camX+=(hero.x-camX)*camRate;
+  camY+=(hero.y*.62+BH*.19-camY)*camRate;
+  const vw=width/scale,vh=height/scale;
+  ox=-clamp(camX-vw/2,0,Math.max(0,BW-vw))*scale;
+  oy=-clamp(camY-vh*.55,0,Math.max(0,BH-vh))*scale;
+  c.setTransform(ratio*scale,0,0,ratio*scale,ratio*ox,ratio*oy);
+  c.fillStyle='#152b3c';c.fillRect(0,0,BW,BH);
+  if(background.complete&&background.naturalWidth)c.drawImage(background,0,0,BW,BH);
+  else{
+   c.fillStyle='#30465b';c.fillRect(0,337,BW,BH-337);
+   for(let y=350;y<BH;y+=33)for(let x=-45;x<BW;x+=90){c.strokeStyle='#70839945';c.strokeRect(x+((y/33|0)%2)*45,y,88,31)}
+   c.font='23px Georgia';c.textAlign='center';c.fillStyle='#d7e7e8';c.fillText(background.complete?'Не удалось загрузить фон города':'Загрузка города…',BW/2,180)
+  }
+  // Moving portal light, warm lamp halos and fireflies; the detailed city art is static.
+  c.save();c.globalCompositeOperation='screen';
+  glow(897,241,85,'#12bbb23a');
+  for(let k=0;k<13;k++){
+   const a=t*.73+k*2.4,x=895+Math.sin(a)*43,y=252-((k*21+t*26)%122);
+   oval(x,y,1.3+k%2*.8,2.2,'#82ffeaa6')
+  }
+  for(const [x,y,r] of [[174,273,37],[250,372,40],[441,237,26],[1372,209,30],[1515,352,33],[1563,657,50],[83,606,43]]){
+   glow(x,y,r+Math.sin(t*5+x)*3,'#edaa5d55')
+  }
+  for(let i=0;i<25;i++){
+   const x=(i*263+t*(5+i%4))%BW,y=350+((i*163+Math.sin(t*.7+i)*30)%550);
+   oval(x,y,1.2,1.2,i%3?'#f8daa790':'#9de8e5a0')
+  }
+  c.restore();
+  if(walking){
+   c.strokeStyle='#f6cf8690';c.lineWidth=1.7;c.beginPath();c.ellipse(target.x,target.y,18+Math.sin(t*6)*3,8,0,0,Math.PI*2);c.stroke();
+  }
+  labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
+  if(hero.y<guide.y){drawPlayer(t);keeper(t)}else{keeper(t);drawPlayer(t)}
+  raf=requestAnimationFrame(draw)
+ }
+ canvas.addEventListener('pointerdown',click);
+ addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);addEventListener('blur',clearKeys);addEventListener('resize',resize);
+ resize();raf=requestAnimationFrame(draw);
+ return {stop(){
+  stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
+  el('cityDialog').hidden=true;
+ }}
+}

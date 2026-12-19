@@ -327,6 +327,7 @@ function demon(m){
  c.strokeText(label,0,-62);c.fillStyle='#e7e4d9';c.fillText(label,0,-62);
  end();
 }
+let cityPose=null;
 function warrior(){
  const hot=time<rage,p=action?clamp((time-action.t)/action.d,0,1):0,i=action?.i;
  const spin=i===0,slam=i===1;
@@ -466,11 +467,11 @@ function ui(){
  buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.classList.toggle('on',i===2&&rage>time||queue.includes(i));b.querySelector('i').style.width=(1-v/skills[i])*90+'%';b.querySelector('em').textContent=i===2&&rage>time?'+'+Math.ceil(rage-time):v?v.toFixed(1):''})
 }
 if(portrait){
-  return (now,selected)=>{
-   time=now;
+  return (now,selected,cityOptions=null)=>{
+   time=now;cityPose=cityOptions;
    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,420,380);
    c.setTransform(2.85,0,0,2.85,186,224);
-   aim=-.22+.065*Math.sin(now*2);warrior();
+   aim=-.22+.065*Math.sin(now*2);running=Boolean(cityPose?.moving);stride=cityPose?.stride||0;warrior();
   }
  }
  buttons.forEach((b,i)=>b.onclick=()=>cast(i));
