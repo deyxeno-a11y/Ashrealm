@@ -108,14 +108,14 @@ function classButtons(prologue){
 function opening(){
  sceneTo('opening');heroName='';hero.textContent='Маг пепельного огня';foe.textContent=''
  life=maxHP=enemy=maxBoss=48000;target.hidden=false;chapter.textContent='Пролог';hud()
- say('Последняя ночь столицы','Выбери, кем защищать мост. После пробуждения класс можно сменить.')
+ say('Последняя ночь столицы','Пламя древней столицы ещё живёт в тебе. Пройди сквозь её последнюю битву и узнай, почему колокол снова зазвучал.')
  classButtons(true);skip.hidden=false
 }
 function wake(){
  sceneTo('select');heroName='';chapter.textContent='Через 300 лет'
- hero.textContent='Воин';foe.textContent='Маг пепельного огня';life=maxHP=180;enemy=maxBoss=120
- target.hidden=false;hud()
- say('Триста лет спустя','В руинах храма остались два следа прошлой жизни. Какой путь ты выберешь?')
+ hero.textContent='Маг пепельного огня';foe.textContent='';life=maxHP=120;enemy=0;maxBoss=1
+ target.hidden=true;hud()
+ say('Пробуждение пепла','Триста лет спустя огонь вновь отзывается на твой зов. Прими наследие пепельного мага и открой новую главу истории Вальдхейма.')
  classButtons(false)
 }
 function entry(){
@@ -335,9 +335,7 @@ function render(){
  c.clearRect(0,0,W,H);c.save();let q=1-ease((t-shake)/.28);c.translate(Math.sin(t*156)*q*6,Math.cos(t*197)*q*4)
  let epic=scene==='boss'||scene==='horde'
  if(scene==='opening'||scene==='select'){
- if(scene==='opening')fighter(false,L)
- else mortal()
- pyro(R,-1,scene==='opening')
+ pyro(W*.5,1,scene==='opening')
  }else if(epic){
  if(scene==='boss')demon(R,Math.min(S*1.26,W*.485),1)
  else for(let j of [0,2,1])demon(W*(.594+j*.146),Math.min(S*(j===1?.81:.65),W*.26),j)
