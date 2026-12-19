@@ -1,6 +1,6 @@
 // Isolated WebGL creature layer. The hero remains on the original 2D canvas.
 (function(){
- let renderer,scene,camera,wolf,tail,legs=[],ready=false,canvas;
+ let renderer,scene,camera,wolf,tail,head,jaw,legs=[],ready=false,canvas;
  function part(parent,geometry,material,x,y,z,rx=0,ry=0,rz=0){
   const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
  }
@@ -22,12 +22,23 @@
   oval(wolf,cream,-1.38,1.82,.1,.55,.23,.29,-.07);
   oval(wolf,black,-1.82,1.83,.12,.15,.12,.22);
   oval(wolf,dark,-1.32,1.67,.12,.33,.07,.25);
+  // Separate head pivot lets the wolf snap forward and bite.
+  head=new THREE.Group();head.position.set(-.78,1.82,0);wolf.add(head);
+  const skull=new THREE.Group();skull.position.set(.78,-1.82,0);head.add(skull);
   // Ears are tapered triangular 3D cones.
-  part(wolf,new THREE.ConeGeometry(.20,.56,4),dark,-1.24,2.49,-.23,0,0,-.22);
-  part(wolf,new THREE.ConeGeometry(.18,.51,4),silver,-.87,2.46,.22,0,0,.17);
-  oval(wolf,gold,-1.39,2.09,.36,.092,.075,.046);
-  oval(wolf,black,-1.405,2.09,.40,.036,.067,.025);
-  oval(wolf,cream,-1.47,1.58,.25,.23,.09,.14);
+  part(skull,new THREE.ConeGeometry(.20,.56,4),dark,-1.24,2.49,-.23,0,0,-.22);
+  part(skull,new THREE.ConeGeometry(.18,.51,4),silver,-.87,2.46,.22,0,0,.17);
+  oval(skull,gold,-1.39,2.09,.36,.092,.075,.046);
+  oval(skull,black,-1.405,2.09,.40,.036,.067,.025);
+  oval(skull,cream,-1.47,1.58,.25,.23,.09,.14);
+  // Hinged lower jaw, visible mouth cavity and small canine teeth.
+  jaw=new THREE.Group();jaw.position.set(-1.18,1.74,.08);skull.add(jaw);
+  oval(jaw,dark,-.30,-.07,.06,.42,.105,.24);
+  oval(jaw,cream,-.30,-.135,.09,.39,.075,.22);
+  for(const px of [-.53,-.16]){
+   part(jaw,new THREE.ConeGeometry(.047,.18,5),cream,px,.03,.25,Math.PI,0,0);
+   part(skull,new THREE.ConeGeometry(.049,.19,5),cream,-1.18+px,1.69,.31,0,0,Math.PI);
+  }
   // Fur layers are actual small tapered meshes, not a flat silhouette.
   const spikeGeo=new THREE.ConeGeometry(.115,.34,5);
   for(let i=0;i<38;i++){
@@ -69,7 +80,7 @@
    build();ready=true;return true;
   }catch(e){console.warn('Wolf WebGL unavailable',e);return false}
  }
- window.renderWolf3D=function(active,x,y,size,time,hit,alive){
+ window.renderWolf3D=function(active,x,y,size,time,hit,alive,biteAge=-1){
   if(!init())return false;
   if(canvas.width!==Math.round(innerWidth*renderer.getPixelRatio())||canvas.height!==Math.round(innerHeight*renderer.getPixelRatio())){
    renderer.setSize(innerWidth,innerHeight,false);
@@ -80,9 +91,15 @@
    const sc=size*.24;wolf.scale.setScalar(sc);
    wolf.position.set(x-innerWidth/2,innerHeight/2-y,0);
    wolf.rotation.y=-.12;wolf.rotation.z=hit?-.08:0;
-   wolf.position.y+=Math.sin(time*2.8)*sc*.025;
+   const bite=biteAge>=0&&biteAge<.78;
+   const phase=bite?biteAge/.78:0;
+   const surge=bite?Math.sin(Math.PI*phase):0;
+   wolf.position.x-=surge*sc*.38;
+   wolf.position.y+=Math.sin(time*2.8)*sc*.025+surge*sc*.045;
+   head.rotation.z=bite?-.10*Math.sin(Math.PI*phase):Math.sin(time*1.4)*.018;
+   jaw.rotation.z=bite?-.55*Math.sin(Math.PI*Math.min(1,phase*1.35)):0;
    tail.rotation.z=Math.sin(time*3.3)*.18;
-   for(const {pivot,phase} of legs)pivot.rotation.z=Math.sin(time*2.6+phase*Math.PI)*.045;
+   for(const {pivot,phase:legPhase} of legs)pivot.rotation.z=Math.sin(time*2.6+legPhase*Math.PI)*.045+(bite?Math.sin(phase*Math.PI)*.18*(legPhase<2?1:-1):0);
   }
   renderer.render(scene,camera);return true;
  };
