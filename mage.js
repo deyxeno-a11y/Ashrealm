@@ -1,7 +1,7 @@
-import {gear,gearStats,dropGear} from './equipment.js?v=7';
+import {gear,gearStats,dropGear} from './equipment.js?v=8';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
-import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power1';
+import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power2';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
 <header><div><small id="level">AshRealm</small><h1>Маг стихий</h1><div id="vitals"></div><div id="mana" aria-label="Бесконечная мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
@@ -101,9 +101,9 @@ function effect(type,x,y,d,color,data={}){
 }
 const loadout=gear(nickname,'mage');
 const statsNow=()=>gearStats(attributes('mage',level,bonus,false),loadout);
-function damage(m,n,col){
+function damage(m,n,col,skill=false){
  if(!m||m.hp<=0)return;
- const {crit,value}=hit(statsNow(),n,rand());
+ const {crit,value}=hit(statsNow(),n,rand(),skill);
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
@@ -168,13 +168,13 @@ function step(dt){
  bolts=bolts.filter(b=>!b.dead);
  for(const e of events)if(time>=e.at){
  if(e.kind==='arc'){
- effect('arc',e.p.x,e.p.y,.33,colors[0],{from:e.from});damage(e.m,84,colors[0]);burst(e.p.x,e.p.y,colors[0],10)
+ effect('arc',e.p.x,e.p.y,.33,colors[0],{from:e.from});damage(e.m,84,colors[0],true);burst(e.p.x,e.p.y,colors[0],10)
  }else{
  shake=5;burst(e.x,e.y,colors[1],55,290);effect('blast',e.x,e.y,.58,colors[1],{r:112});
- for(const m of mobs)if(dist(m,e)<112)damage(m,154,colors[1])
+ for(const m of mobs)if(dist(m,e)<112)damage(m,154,colors[1],true)
  }}
  events=events.filter(e=>e.at>time);
- for(const f of fx)if(f.type==='nova')for(const m of mobs)if(!f.hit.has(m)&&dist(m)<f.r*(time-f.t)/f.d){m.frozen=time+1.55;damage(m,93,f.color);f.hit.add(m)}
+ for(const f of fx)if(f.type==='nova')for(const m of mobs)if(!f.hit.has(m)&&dist(m)<f.r*(time-f.t)/f.d){m.frozen=time+1.55;damage(m,93,f.color,true);f.hit.add(m)}
  receive();
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
@@ -276,7 +276,7 @@ let aim=.1,action=null,lastRelease=-2,lastColor='#ffce7c';
 const queue=[],pivot={x:0,y:-18};
 function cast(i){
  if(revive||paused||time<ready[i]||queue.includes(i)||!closest(pivot))return;
- queue.push(i);ready[i]=time+skills[i]
+ queue.push(i);ready[i]=time+skills[i]*(1-statsNow().cooldownReduction)
 }
 function channel(){
  if(!action&&time>=lastRelease+statsNow().recovery&&(queue.length||auto)){
@@ -434,7 +434,7 @@ function ui(){
  $('notice').textContent=revive?'Поражение · Возрождение через '+Math.ceil(revive-time)+' с':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
- buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/skills[i])*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
+ buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
 if(portrait){
   return (now,selected,cityOptions=null)=>{
