@@ -85,7 +85,8 @@ boxSel('.tools button').onclick=()=>{
 function symbolFor(i,id){
  // Named item illustrations, with slot-specific fallbacks.
  const name=id==null?'':itemData(id).name.toLowerCase();
- if(id===16){return '<span class="item-art starter-hood-art" aria-label="Капюшон странника"><img src="hood_wanderer.svg" alt="Капюшон странника" loading="lazy"></span>';}\n if(id===18){return '<span class="item-art starter-leggings-art" aria-label="Поножи путника"><img src="leggings_wanderer.svg" alt="Поножи путника" loading="lazy"></span>';}
+ if(id===16){return '<span class="item-art starter-hood-art" aria-label="Капюшон странника"><img src="hood_wanderer.svg" alt="Капюшон странника" loading="lazy"></span>';}
+ if(id===18){return '<span class="item-art starter-leggings-art" aria-label="Поножи путника"><img src="leggings_wanderer.svg" alt="Поножи путника" loading="lazy"></span>';}
  if(id>=17&&id<=23){
   const icons=['🪖','🧤','🩳','🥾','📿','🔸','💍','🪢'];
   return '<span class="item-art starter-set-art" aria-label="'+itemData(id).name+'">'+icons[id-16]+'</span>';
