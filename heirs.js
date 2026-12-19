@@ -144,7 +144,7 @@ function moves(){
  hp.textContent+='  ·  Мана '+mp+' / '+st.mp
  if(!life||!enemy){
  if(life){town.gold+=10;keepTown()}
- if(life&&town.quest===1){town.quest=2;keepTown()}
+ if(life&&town.quest===5){town.quest=6;keepTown()}
  say(life?'Тень рассеялась':'Тень победила','Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота':''))
  button('Ещё бой',trial);button('В Вальдхейм',home);return
  }
