@@ -46,7 +46,8 @@ function characterPortrait(id){
  if(!portraitFrame)portraitFrame=requestAnimationFrame(animatePortrait)
 }
 
-let equipmentProvider=null;
+let equipmentProvider=null,nicknameProvider=null;
+export function setCharacterNicknameProvider(provider){nicknameProvider=provider}
 export function setCharacterEquipmentProvider(provider){equipmentProvider=provider}
 function renderEquipped(id){
  const worn=equipmentProvider?.(id)||{};
@@ -66,8 +67,8 @@ function renderEquipped(id){
 const manaText=stats=>stats.mana===Infinity?'∞':String(stats.mana);
 export function showSheet(stats,xp=0,hp=stats.health){
  const dialog=$('sheet');
- $('sheetTitle').textContent=stats.name+' · Ур. '+stats.level;
- $('characterName').textContent=stats.name;
+ $('sheetTitle').textContent=(nicknameProvider?.()?nicknameProvider()+' · ':'')+stats.name+' · Ур. '+stats.level;
+ $('characterName').textContent=nicknameProvider?.()||stats.name;
  $('characterLevel').textContent='Уровень '+stats.level;
  $('characterPower').textContent=combatPower(stats).toLocaleString('ru-RU');
  const id=stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior';characterPortrait(id);renderEquipped(id);
