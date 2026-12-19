@@ -184,212 +184,90 @@ function step(dt){
  drops=drops.filter(d=>!d.dead)
 }
 function demon(m){
- const boss=m.boss;at(m.x,m.y);attackingPose(c,m,time);if(boss)c.scale(2.35,2.35);
- // Character-sized enemies with a grounded shadow and articulated animation.
- c.save();c.scale(1.28,1.28);c.fillStyle='#02071188';c.beginPath();c.ellipse(0,19,23,8,0,0,tau);c.fill();c.restore();
- c.scale(1.22,1.22);
- glow(0,6,25,'#03030bed');c.translate(0,Math.sin(time*4+m.phase)*3-5);
- if(m.frozen>time){glow(0,0,29,'#56dbff');ring(0,0,18,'#caffff',1.4)}const palette={hunter:'#ff3466',guardian:'#d5a66c',cultist:'#b16bff',frost:'#6feaff',necromancer:'#88e29b',phantom:'#c391ff'};
- const color=m.frozen>time?'#98fcff':m.flash>time?'#ffffff':boss?'#ff9249':palette[m.type]||'#ff3466';
- const age=Math.min(1,(time-(m.spawnTime||0))/.35);c.globalAlpha=age;
- // Each hero level introduces its own visible enemy variant: silhouette, crest and aura.
- const enemyNames={hunter:'Теневой волк',guardian:'Каменный голем',cultist:'Культист Бездны',frost:'Ледяной элементаль',necromancer:'Некромант',phantom:'Призрачный рыцарь'};
- const variant=m.variant||1;
- const hue=(variant*47)%360;
- if(variant>1){
-  c.save();c.rotate(time*.24*(variant%2?1:-1));
-  ring(0,0,25+(variant%5)*2,`hsla(${hue},85%,65%,.38)`,1.4);
-  for(let j=0;j<Math.min(8,2+variant%7);j++){
-   const a=j*tau/Math.min(8,2+variant%7);
-   dot(Math.cos(a)*(25+variant%5*2),Math.sin(a)*(25+variant%5*2),1.7,`hsl(${hue},90%,72%)`)
+ const names={hunter:'Теневой волк',guardian:'Каменный голем',cultist:'Культист Бездны',frost:'Ледяной элементаль',necromancer:'Некромант',phantom:'Призрачный рыцарь'};
+ const colors={hunter:'#d89b85',guardian:'#e9bd76',cultist:'#d69af8',frost:'#a8f4ff',necromancer:'#91e8b0',phantom:'#a9a5ff'};
+ const kind=m.type||'hunter',accent=colors[kind]||'#e9bd76',phase=time*9+m.phase,walk=Math.sin(phase),bob=Math.sin(phase*2)*1.2;
+ const face=m.x>0?-1:1,scale=m.boss?1.85:1.12;
+ const P=(p,fill,edge='#101521',w=1.5)=>{c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=edge;c.lineWidth=w;c.stroke()};
+ const E=(x,y,rx,ry,fill)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);c.fillStyle=fill;c.fill()};
+ const L=(p,col,w=2)=>line(p,col,w);
+ const plate=(x,y,p,fill,light,angle=0)=>{at(x,y,angle);P(p,fill);L(p.slice(0,6),light,1.5);end()};
+ at(m.x,m.y);attackingPose(c,m,time);c.scale(scale,scale);
+ E(0,25,25,7,'#02061099');
+ c.save();c.scale(face,1);c.translate(0,bob);
+ if(kind==='hunter'){
+  // Side-profile quadruped: separate far and near legs, neck, muzzle and tail.
+  L([-24,-4,-35,-10,-42,-20],'#22212d',9);L([-25,-5,-35,-11,-42,-20],'#66505a',5);
+  for(const near of [false,true]){
+   const shift=near?0:5,col=near?'#5d4650':'#292936';
+   for(const x of [-18,15]){const a=walk*(x<0?1:-1)*(near?1:-1)*.45;at(x,7+shift,a);P([-6,-4,5,-4,8,8,3,16,8,23,-4,23,-7,14,-4,7],col);L([-3,22,6,22],'#bfa79d',1.5);end()}
+   if(!near){P([-29,-7,-20,-17,4,-19,23,-10,24,4,11,13,-19,12,-30,3],'#493944');P([-27,-7,-17,-15,4,-16,15,-9,3,-3,-20,0],'#79616a');}
   }
-  c.restore();
- }
- if(m.type==='guardian'){c.scale(1.35,1.35);ring(0,0,22,'#b9956688',3)}
- if(m.type==='phantom'){c.globalAlpha=age*(.65+.25*Math.sin(time*13+m.phase));glow(0,0,40,'#9b67ff77')}
- if(m.type==='frost'){for(let j=0;j<4;j++){const a=time*.9+j*pi/2;dot(Math.cos(a)*21,Math.sin(a)*21,3,'#a8f6ff')}}
- if(m.type==='necromancer'){ring(0,0,26,'#80e6aa88',1.5,0,time%tau)}
- glow(0,0,26,color+'42');
- at(0,0,Math.atan2(-m.y,-m.x)-pi/2);
-
- // Detailed hand-built silhouettes with independently animated limbs and lighting.
- const bob=Math.sin(time*5+m.phase)*2, gait=Math.sin(time*10+m.phase)*5;
- const tier=Math.min(5,Math.floor((variant-1)/5));
- if(tier){c.scale(1+tier*.07,1+tier*.07);glow(0,0,29+tier*6,'#a06cff40')}
- const ink='#10131e', metal='#525b6a', bone='#d6d4b8';
- if(m.type==='hunter'){
-  // Wolf: articulated paws, long muzzle, mane, tail and glowing eyes.
-  poly([-17,5,-25,-5-gait,-30,-15,-25,1,-16,13], '#4b2838');
-  for(const side of [-1,1]){const x=side*12;poly([x-5,5,x+2,4,x+5,19+gait*side,x-2,22+gait*side],ink);line([x-2,21+gait*side,x+6,22+gait*side],color,2)}
-  poly([-19,-5,-12,-16,5,-19,19,-10,20,8,6,15,-15,12], '#3c2636');
-  poly([-14,-7,-5,-17,7,-15,15,-5,5,9,-10,8], '#713b51');
-  for(let j=0;j<5;j++)poly([-12+j*5,-9,-8+j*5,-20-j%2*4,-3+j*5,-11],color);
-  poly([4,-15,10,-29,16,-15,21,-27,22,-8],ink);
-  poly([9,-8,26,-6,31,0,24,5,11,2], '#824253');
-  poly([24,1,30,2,25,5],bone);dot(13,-9,2.5,'#ffe69a');dot(21,-9,2.5,'#ffe69a');
-  line([24,4,28,7], '#ff8791',2);
- }else if(m.type==='guardian'){
-  // Runic stone colossus: massive plated shoulders, moving fists, lit core.
+  P([8,-15,18,-24,29,-19,32,-6,21,7,12,4],'#56434e');
+  P([16,-22,17,-39,26,-27,31,-36,35,-20,35,-10,27,-4,19,-10],'#80636b');
+  P([18,-34,24,-26,20,-25],'#bc898a');
+  P([26,-19,36,-18,45,-12,42,-5,29,-6,23,-11],'#a68b89');
+  P([40,-13,46,-12,44,-8,39,-8],'#171b25');L([29,-7,40,-5],'#29212a',2);
+  P([35,-6,38,-6,36,0],'#f4dfbc');E(29,-19,2.8,2,accent);
+  for(let j=0;j<4;j++)L([-17+j*6,-11,-21+j*6,-3],'#a78a87',1.2);
+ }else if(kind==='guardian'){
   for(const side of [-1,1]){
-   const x=side*12;
-   poly([x-8,9,x+3,8,x+7,24,x-5,24], '#303744');
-   poly([x-12,-15,x+1,-19,x+13,-11,x+12,3,x-9,4], '#596475');
-   poly([x-10,-15,x+1,-19,x+10,-13,x+5,-9], '#929ba6');
-   poly([x+8,0,x+19,2+gait*.3,x+19,17+gait*.3,x+7,15], '#3c4655');
-   poly([x+8,13,x+21,12+gait*.3,x+23,20+gait*.3,x+8,22], '#737c86');
+   const x=side*12;plate(x,13,[-9,-6,7,-6,10,11,-9,13],'#454e59','#8e9ba4',walk*side*.12);
+   plate(x,24,[-10,-5,10,-5,13,3,-12,5],'#69747b','#b4b9ae');
+   at(side*24,-10,walk*side*.13);
+   P([-12,-12,9,-15,16,-4,11,8,-12,7],'#7c8688');P([-10,-10,8,-12,12,-5,-5,-3],'#b0b8ad');
+   P([-9,7,12,7,15,23,-12,24],'#555e68');P([-13,20,15,19,17,32,-15,33],'#899397');L([-9,24,11,24],accent,1.5);end();
   }
-  poly([-13,-16,0,-23,13,-16,16,10,0,19,-16,10], '#3d4758');
-  poly([-11,-12,0,-18,11,-12,9,8,0,15,-9,8], '#7c8792');
-  poly([-7,-14,0,-19,7,-14,5,-6,-5,-6], '#252c38');
-  dot(-4,-12,2.4,'#ffd88c');dot(4,-12,2.4,'#ffd88c');
-  poly([0,-4,8,4,0,13,-8,4], '#233746');glow(0,4,12,color);dot(0,4,4,'#ffe3a0');
-  for(const side of [-1,1])line([side*8,-1,side*10,9],color,1.6);
- }else if(m.type==='cultist'){
-  // Hooded warlock with sleeves, runic sash and floating spell circles.
-  poly([-9,-10,0,-26,9,-10,16,9,22,24,0,18,-22,24,-16,9], '#261b37');
-  poly([-13,7,0,1,13,7,20,23,0,18,-20,23], '#51335e');
+  P([-20,-19,20,-19,23,6,12,17,-12,17,-23,6],'#535d65');
+  P([-17,-15,0,-19,17,-15,13,3,0,10,-13,3],'#9ba49d');
+  P([-10,-3,0,-11,10,-3,0,9],'#28363d');glow(0,0,12,'#ffbb6655');P([-5,-2,0,-7,5,-2,0,5],accent);
+  P([-12,-35,12,-35,16,-24,11,-15,-11,-15,-16,-24],'#747f84');
+  P([-10,-32,10,-32,12,-26,-12,-26],'#bfc2b3');L([-10,-24,-3,-23],accent,3);L([3,-23,10,-24],accent,3);
+  L([-19,-13,-13,-6,-17,1],'#303c45',2);L([17,5,9,9,13,14],'#303c45',2);
+ }else if(kind==='frost'){
+  for(const side of [-1,1]){at(side*22,-6,walk*side*.13);P([-10,-12,0,-24,11,-10,9,15,0,24,-9,12],'#367eaa');P([-10,-12,0,-24,0,19,-9,12],'#a4edff');L([0,-22,9,-9], '#efffff',1.5);end()}
+  P([-18,-18,0,-29,18,-18,22,6,0,32,-22,6],'#25638e');
+  P([-18,-18,0,-29,0,25,-22,6],'#8bd9ed');P([0,-29,18,-18,22,6,0,25],'#4ca5cf');
+  P([-9,-34,0,-48,10,-34,8,-20,-8,-20],'#c4f8ff');L([-6,-28,6,-28],'#23678f',3);
+  P([-7,-3,0,-12,7,-3,0,10],'#e9ffff');glow(0,0,15,'#9eefff66');
+  for(let j=0;j<3;j++){let a=time*1.3+j*tau/3,x=Math.cos(a)*29,y=18+Math.sin(a)*8;P([x-4,y,x,y-8,x+4,y,x,y+8],'#a9efff')}
+ }else{
+  const lich=kind==='necromancer',knight=kind==='phantom';
+  const cloth=lich?'#294b3e':knight?'#343657':'#51335e',trim=lich?'#b2c6a1':knight?'#aeb6dc':'#c79b72',armor=knight?'#626b91':cloth;
+  // Full humanoid rig: cape, boots, torso, shoulders, elbows, hands, head, weapon.
+  P([-14,-19,14,-19,24,22+walk*2,8,30,-5,25,-24,29-walk*2],cloth);
+  for(const side of [-1,1]){at(side*8,12,walk*side*.17);P([-5,-4,5,-4,7,15,-6,15],knight?'#4e5675':'#202831');P([-6,12,6,12,10,20,-7,20],armor);L([-5,13,5,13],trim,1.3);end()}
+  P([-14,-20,14,-20,13,5,7,15,-7,15,-13,5],armor);
+  P([-11,-17,0,-12,11,-17,8,4,0,9,-8,4],knight?'#8992b4':lich?'#385c4a':'#765080');
+  L([-12,7,12,7],trim,3);P([-4,5,0,10,4,5,0,2],trim);
+  if(lich){for(let j=0;j<4;j++)L([-7,-11+j*4,0,-9+j*4,7,-11+j*4],'#d5d5b9',2)}
   for(const side of [-1,1]){
-   poly([side*8,-6,side*19,-5,side*27,12+bob,side*17,16+bob], '#352443');
-   poly([side*17,10+bob,side*27,12+bob,side*29,19+bob,side*18,17+bob], '#79517c');
-   glow(side*28,16+bob,10,color);ring(side*28,16+bob,7,color,1.6);
+   at(side*14,-15,walk*side*.15);
+   P([-8,-5,8,-6,11,5,0,10,-10,5],armor);L([-7,-4,7,-5],trim,1.8);
+   P([-5,7,5,7,7,20,-6,20],cloth);P([-6,17,7,17,8,24,-7,24],lich?'#cbd0b6':armor);end()
   }
-  poly([-12,-9,0,-27,12,-9,8,3,-8,3], '#6c4778');
-  poly([-7,-8,0,-17,7,-8,4,0,-4,0],ink);
-  dot(-3,-8,2,'#f9aaff');dot(3,-8,2,'#f9aaff');
-  line([-9,8,9,8], '#c49d66',3);poly([-3,6,0,11,3,6], '#ffd899');
-  for(let j=0;j<3;j++){const a=time*1.8+j*tau/3;dot(Math.cos(a)*17,Math.sin(a)*7+18,1.5,'#df9cff')}
- }else if(m.type==='frost'){
-  // Faceted elemental with separate orbiting shards and an animated ice heart.
-  for(let j=0;j<6;j++){const a=j*tau/6+time*.16;const x=Math.cos(a)*27,y=Math.sin(a)*27;poly([x-5,y+4,x,y-10,x+6,y+1,x,y+10],j%2?'#6fd4ef':'#c4faff')}
-  poly([-13,-15,0,-27,13,-15,20,4,0,22,-20,4], '#245a78');
-  poly([-13,-15,0,-27,0,7,-20,4], '#6cc6df');
-  poly([0,-27,13,-15,20,4,0,7], '#b8f4ff');
-  poly([-15,5,0,-6,15,5,0,23], '#2b9ab9');
-  poly([-7,1,0,-11,7,1,0,12], '#e6ffff');
-  glow(0,1,12,'#b7faff');dot(0,1,3,'#ffffff');
-  for(const side of [-1,1]){poly([side*12,-10,side*26,-15+bob,side*23,9+bob,side*12,8], '#7cdaf0');line([side*13,-9,side*23,6+bob], '#e5ffff',1.3)}
- }else if(m.type==='necromancer'){
-  // Lich: skull, rib cage, ragged mantle, crowned horns and bone staff.
-  poly([-17,20,-14,-9,-8,-20,0,-16,8,-20,14,-9,17,20,9,15,3,23,-3,15,-9,23], '#1d302b');
-  poly([-14,-9,-8,-21,0,-18,8,-21,14,-9,7,4,-7,4], '#416451');
-  for(const side of [-1,1]){poly([side*6,-17,side*12,-31,side*15,-18], '#9fb9a3');poly([side*12,-4,side*23,10+bob,side*18,15+bob,side*7,7], '#263c32')}
-  poly([-8,-16,-7,-25,7,-25,8,-16,5,-10,-5,-10],bone);
-  dot(-4,-20,2.5,'#7cffb1');dot(4,-20,2.5,'#7cffb1');poly([-2,-14,0,-18,2,-14], '#465e4d');
-  for(let j=0;j<4;j++)line([-6,-5+j*4,6,-5+j*4], '#a6b8a5',1.5);
-  line([19,20,22,-30], '#a5a18a',4);poly([15,-30,22,-37,29,-30,22,-24], '#9de8bd');
-  glow(22,-30,15,'#66ff9c');dot(22,-30,4,'#d3ffe1');
- }else{
-  // Wraith: floating mask, layered armor, trailing spectral fabric.
-  for(let j=0;j<5;j++){const x=(j-2)*7;poly([x-5,4,x+5,4,x+4+Math.sin(time*3+j)*5,25+j%2*6+bob,x-5,19],j%2?'#4c3a77':'#322b57')}
-  poly([-18,-9,0,-25,18,-9,13,11,0,18,-13,11], '#24213d');
-  poly([-16,-8,0,-22,16,-8,8,1,-8,1], '#7055a0');
-  for(const side of [-1,1]){poly([side*14,-8,side*24,-4,side*20,9,side*10,8], '#514477');line([side*13,-5,side*20,6], '#a998ec',1.5)}
-  poly([-9,-16,0,-24,9,-16,6,-5,0,2,-6,-5], '#c5b9e7');
-  poly([-6,-14,0,-18,6,-14,4,-9,-4,-9], '#25203c');
-  dot(-3,-12,2.5,'#f8baff');dot(3,-12,2.5,'#f8baff');
-  ring(0,2,16,'#b39cff',1,0,time%tau);
+  if(lich){
+   P([-10,-36,-6,-41,6,-41,10,-36,9,-26,5,-20,-5,-20,-9,-26],'#dedbc1');
+   E(-4,-33,3,3,'#172c27');E(4,-33,3,3,'#172c27');E(-4,-33,1.4,1.4,accent);E(4,-33,1.4,1.4,accent);
+   P([-2,-27,0,-31,2,-27],'#34463e');for(let j=0;j<3;j++)L([-4+j*4,-25,-4+j*4,-21],'#59675a',1);
+  }else if(knight){
+   P([-12,-35,0,-43,12,-35,11,-21,0,-16,-11,-21],'#828dad');
+   P([-10,-34,0,-40,10,-34,7,-29,-7,-29],'#b8c1dc');P([-9,-29,9,-29,7,-24,-7,-24],'#171d32');L([-6,-27,6,-27],accent,2);L([0,-39,0,-30],'#d0d7e8',1.5);
+  }else{
+   P([-15,-28,0,-44,15,-28,11,-17,-11,-17],cloth);P([-10,-29,0,-36,10,-29,6,-19,-6,-19],'#1b1727');P([-5,-29,5,-29,4,-23,-4,-23],'#b99a94');E(-3,-27,1.5,1.5,accent);E(3,-27,1.5,1.5,accent);L([-13,-28,0,-42,13,-28],trim,1.5);
+  }
+  at(23,5,walk*.13);
+  if(knight){P([-3,12,3,12,3,-35,0,-45,-3,-35],'#c0c8e5');L([0,-39,0,9],'#f1edff',1.5);L([-9,9,9,9],trim,4);L([0,12,0,23],'#30364c',4)}
+  else{L([0,25,0,-38],'#241e29',6);L([0,25,0,-38],trim,3);P([-7,-39,0,-49,7,-39,0,-31],accent);glow(0,-39,13,lich?'#77ffaa66':'#b879ff66')}
+  end();
  }
- // Strong readable creature anatomy at combat zoom (not a recolor).
- c.save();
- if(m.type==='hunter'){
-  // Wolf head, two pointed ears, broad muzzle, four distinct paws.
-  poly([-20,-11,-16,-34,-5,-22,5,-22,16,-34,20,-11,15,6,-15,6], '#4e3541');
-  poly([-17,-14,-15,-28,-7,-18], '#d08c8b');poly([7,-18,15,-28,17,-14], '#d08c8b');
-  poly([-13,-9,0,-16,13,-9,10,3,0,14,-10,3], '#a16b70');
-  poly([-7,0,0,15,7,0], '#ead0bd');poly([-4,8,0,13,4,8], '#201923');
-  dot(-9,-8,3,'#ffe78a');dot(9,-8,3,'#ffe78a');
-  for(const side of [-1,1]){poly([side*12,11,side*20,13+gait*side,side*21,23+gait*side,side*9,23], '#47303b');line([side*13,22,side*21,23], '#d6b2a1',2)}
- }else if(m.type==='guardian'){
-  // Blocky stone head and separate giant stone fists.
-  poly([-14,-28,13,-28,19,-15,14,-2,-13,-2,-19,-15], '#6c7880');
-  poly([-12,-25,10,-25,14,-16,-11,-16], '#b3b9b2');
-  poly([-11,-13,-3,-12,-5,-7,-13,-8], '#ffd27a');poly([3,-12,11,-13,13,-8,5,-7], '#ffd27a');
-  for(const side of [-1,1]){poly([side*19,-5,side*33,-8,side*36,10+gait*.3,side*23,15+gait*.3], '#626d7a');poly([side*22,8,side*35,5,side*38,20,side*24,24], '#9aa4a7')}
-  poly([-15,0,15,0,18,18,-18,18], '#5c6773');line([-10,6,10,6], '#c0b6a0',2);
- }else if(m.type==='cultist'){
-  // Human hood with visible face, hanging robe and staff.
-  poly([-15,-27,0,-38,15,-27,16,-7,-16,-7], '#583a6b');
-  poly([-10,-23,0,-31,10,-23,8,-12,-8,-12], '#151022');
-  dot(-4,-19,2,'#f7b6ff');dot(4,-19,2,'#f7b6ff');
-  poly([-15,-5,15,-5,21,28,-21,28], '#392444');
-  line([-10,7,10,7], '#c59a68',3);poly([-4,5,0,12,4,5], '#e8c37e');
-  line([25,24,25,-33], '#b49a73',3);glow(25,-33,12,'#b46cff');ring(25,-33,7,'#e3a9ff',2);
- }else if(m.type==='frost'){
-  // Ice crystal body with jagged crown and faceted arms.
-  poly([-13,-16,-20,-31,-7,-26,0,-43,7,-26,20,-31,13,-16], '#9beeff');
-  poly([-17,-16,0,-25,17,-16,22,9,0,27,-22,9], '#5bb9d9');
-  poly([-15,-15,0,-25,0,23,-22,9], '#a9edff');
-  poly([0,-25,17,-16,22,9,0,23], '#237dba');
-  for(const side of [-1,1]){poly([side*17,-12,side*35,-22+bob,side*31,11+bob,side*19,14], '#a8f2ff')}
-  dot(-6,-12,2.5,'#ffffff');dot(6,-12,2.5,'#ffffff');
- }else if(m.type==='necromancer'){
-  // Obvious skull with jaw, teeth and skeletal hands.
-  poly([-12,-26,-8,-34,8,-34,12,-26,10,-14,6,-9,-6,-9,-10,-14], '#e4dfc4');
-  poly([-8,-22,-2,-24,-3,-18,-8,-18], '#182b27');poly([2,-24,8,-22,8,-18,3,-18], '#182b27');
-  dot(-5,-21,2,'#6dffae');dot(5,-21,2,'#6dffae');
-  poly([-3,-17,0,-21,3,-17], '#43594b');
-  for(let j=0;j<4;j++)line([-7+j*4,-12,-7+j*4,-8], '#40564b',1.4);
-  for(const side of [-1,1]){line([side*12,1,side*24,10+bob], '#c5c6ac',3);dot(side*24,10+bob,4,'#d4d9c3')}
- }else{
-  // Spectral knight: helmet, visor, shoulder plates, trailing cloak.
-  poly([-15,-23,0,-37,15,-23,12,-5,-12,-5], '#8991b9');
-  poly([-12,-21,0,-31,12,-21,8,-14,-8,-14], '#b9bce3');
-  poly([-10,-14,10,-14,8,-8,-8,-8], '#1a1735');
-  dot(-5,-11,2.5,'#ffb7ff');dot(5,-11,2.5,'#ffb7ff');
-  for(const side of [-1,1]){poly([side*12,-18,side*27,-15,side*24,-1,side*11,1], '#686a9c')}
-  poly([-12,0,12,0,15,15,0,26,-15,15], '#373052');
-  line([0,1,0,20], '#aaa4dd',2);
- }
+ if(m.flash>time){E(0,-8,12,12,'#ffffff33')}
  c.restore();
- // Fine material detailing: highlights, engraved armor, animated eyes and particles.
- c.save();
- if(m.type==='hunter'){
-  line([-15,-7,-9,-13,-1,-14,7,-10],'#cf8d95',1.6);
-  for(let j=0;j<3;j++){line([-14+j*7,3,-10+j*7,10],'#c66a78',1.3)}
-  for(const side of [-1,1]){line([side*12,16+gait*side,side*16,21+gait*side],'#f1b4a2',1.4)}
- }else if(m.type==='guardian'){
-  for(const side of [-1,1]){line([side*13,-15,side*19,-10,side*18,-1],'#c7b5a1',1.6);line([side*9,15,side*14,21],'#aeb5c2',1.4)}
-  line([-7,-2,0,1,7,-2],'#b4a99c',1.5);
-  for(let j=0;j<3;j++)dot(Math.cos(time*2+j*2.1)*9,4+Math.sin(time*2+j*2.1)*8,1.5,'#ffd29a');
- }else if(m.type==='cultist'){
-  line([-10,-9,0,-22,10,-9],'#c28dcd',1.6);
-  for(let j=0;j<3;j++){line([-10+j*7,13,-8+j*7,20],'#a37bb4',1.2)}
-  ring(0,7,5,'#d4a4ee',1.5,0,time%tau);
- }else if(m.type==='frost'){
-  line([-10,-13,0,-23,10,-13],'#f2ffff',1.5);
-  for(let j=0;j<4;j++){const a=j*pi/2+time*.6;dot(Math.cos(a)*30,Math.sin(a)*30,1.8,'#e5ffff')}
-  line([-11,6,0,17,11,6],'#b9f6ff',1.5);
- }else if(m.type==='necromancer'){
-  line([-11,-8,-7,7,-13,19],'#a1c4a9',1.4);
-  for(let j=0;j<3;j++){line([-5+j*5,6,-7+j*5,15],'#b7b5a0',1.2)}
-  ring(22,-30,10,'#91eab7',1,0,time%tau);
- }else{
-  line([-12,-8,0,-20,12,-8],'#c9b8f5',1.6);
-  for(let j=0;j<4;j++){const a=j*pi/2+time*.9;dot(Math.cos(a)*23,Math.sin(a)*17,1.5,'#c8b4ff')}
-  line([-9,6,0,13,9,6],'#a78cda',1.4);
- }
- c.restore();
- // Enemy identity: each creature is named for the silhouette actually drawn.
- c.save();c.rotate(-Math.atan2(-m.y,-m.x)+pi/2);
- c.textAlign='center';c.textBaseline='middle';
- c.font='bold 10px sans-serif';c.lineWidth=3;c.strokeStyle='#090d19';
- const label=boss?'Владыка големов':enemyNames[m.type]||'Существо';
- c.strokeText(label,0,-43-tier*4);c.fillStyle=boss?'#ffd58e':'#e7e4d9';c.fillText(label,0,-43-tier*4);
- c.restore();
- // Level-specific armor/crest, clearly visible even at arena zoom.
- if(variant>1){
-  const spikes=2+variant%5;
-  for(let j=0;j<spikes;j++){const xx=(j-(spikes-1)/2)*7;poly([xx-3,-19,xx,-27-(variant%6)*2,xx+3,-19],`hsl(${hue},85%,65%)`)}
-  if(variant%3===0){ring(0,3,12,`hsl(${hue},85%,70%)`,2)}
-  if(variant%4===0){for(const side of [-1,1])poly([side*13,1,side*24,-4,side*21,12],color)}
-  // Large unique numbered crest makes each newly unlocked level unmistakable.
-  c.save();c.rotate(-Math.atan2(-m.y,-m.x)+pi/2);
-  c.font='bold 13px sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0b1020';
-  c.strokeText(String(variant),0,-31-tier*3);c.fillStyle='#fff4d6';c.fillText(String(variant),0,-31-tier*3);c.restore();
- }
+ if(m.boss||m.hp<m.max){L([-18,-54,18,-54],'#140d1b',4);L([-18,-54,-18+36*Math.max(0,m.hp/m.max),-54],accent,2)}
+ c.font='bold 10px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#090d19';
+ const label=(m.boss?'Владыка големов':names[kind]||'Существо')+' '+(m.variant||1);
+ c.strokeText(label,0,-62);c.fillStyle='#e7e4d9';c.fillText(label,0,-62);
  end();
- if(boss||m.hp<m.max){line([-13,-23,13,-23],'#140614',3);line([-13,-23,-13+26*m.hp/m.max,-23],color,2)}
- c.globalAlpha=1;end()
 }
 let aim=.1,action=null,lastRelease=-2,lastColor='#ffce7c';
 const queue=[],pivot={x:0,y:-18};
