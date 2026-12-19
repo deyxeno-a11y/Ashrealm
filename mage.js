@@ -1,3 +1,4 @@
+import {gear,gearStats,dropGear} from './equipment.js?v=6';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power1';
@@ -98,14 +99,15 @@ function burst(x,y,color,n=16,power=150){
 function effect(type,x,y,d,color,data={}){
  fx.push({type,x,y,d,t:time,color,...data})
 }
-const statsNow=()=>attributes('mage',level,bonus,false);
+const loadout=gear(nickname,'mage');
+const statsNow=()=>gearStats(attributes('mage',level,bonus,false),loadout);
 function damage(m,n,col){
  if(!m||m.hp<=0)return;
  const {crit,value}=hit(statsNow(),n,rand());
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
- kills++;streak=time-lastKill<1.6?streak+1:1;lastKill=time;
+ kills++;dropGear(nickname,'mage',loadout,level,attributes('mage',level,bonus),combatPower);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
  burst(m.x,m.y,col,m.boss?65:12);effect('blast',m.x,m.y,.34,col,{r:m.boss?138:38});
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
@@ -427,7 +429,7 @@ let uiAt=0;
 function ui(){
  updateVitals(statsNow(),xp,hp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
- $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(attributes('mage',level,bonus)).toLocaleString('ru-RU')+'</strong><br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
+ $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(statsNow()).toLocaleString('ru-RU')+'</strong><br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
  $('wave').innerHTML=(paused?'ПАУЗА':wave%3?'ВОЛНА '+wave:'БОСС · '+wave)+'<div>'+(time-lastKill<1.6&&streak>=3?'Серия ×'+streak:'Осталось '+(left+mobs.length))+'</div>';
  $('notice').textContent=revive?'Поражение · Возрождение через '+Math.ceil(revive-time)+' с':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
@@ -461,5 +463,5 @@ function loop(now){
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
  resize();start();ui();frame=requestAnimationFrame(loop);
- return {snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
+ return {snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('gearToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
 }
