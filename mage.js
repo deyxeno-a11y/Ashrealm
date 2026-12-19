@@ -70,11 +70,13 @@ function say(s){$('notice').textContent=s;banner=time+1.65}
 function spawn(boss=false,initial=false){
  const a=R(tau),r=initial?135+R(150):Math.min(385,Math.min(W/S*.46/Math.max(.01,Math.abs(Math.cos(a))),H/S*.39/Math.max(.01,Math.abs(Math.sin(a))))+R(50));
  const types=['hunter','guardian','cultist','frost','necromancer','phantom'];
- const unlocked=Math.min(types.length,1+Math.floor(Math.max(0,wave-1)/10));
+ const enemyLevel=Math.max(1,level);
+ const unlocked=Math.min(types.length,enemyLevel);
  const type=boss?'guardian':types[Math.floor(R(unlocked))];
+ const variant=boss?enemyLevel:1+Math.floor(R(enemyLevel));
  const healthFactor={hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
- const hp=(boss?1050:65+R(50))*(1+wave*.105)*healthFactor;
- mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,phase:R(tau),v:boss?58:({hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
+ const hp=(boss?1050:65+R(50))*(1+wave*.105)*healthFactor*(1+(variant-1)*.035);
+ mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
 let hp=0,revive=0;
 const hero={x:0,y:0};
@@ -185,6 +187,18 @@ function demon(m){
  if(m.frozen>time){glow(0,0,29,'#56dbff');ring(0,0,18,'#caffff',1.4)}const palette={hunter:'#ff3466',guardian:'#d5a66c',cultist:'#b16bff',frost:'#6feaff',necromancer:'#88e29b',phantom:'#c391ff'};
  const color=m.frozen>time?'#98fcff':m.flash>time?'#ffffff':boss?'#ff9249':palette[m.type]||'#ff3466';
  const age=Math.min(1,(time-(m.spawnTime||0))/.35);c.globalAlpha=age;
+ // Each hero level introduces its own visible enemy variant: silhouette, crest and aura.
+ const variant=m.variant||1;
+ const hue=(variant*47)%360;
+ if(variant>1){
+  c.save();c.rotate(time*.24*(variant%2?1:-1));
+  ring(0,0,25+(variant%5)*2,`hsla(${hue},85%,65%,.38)`,1.4);
+  for(let j=0;j<Math.min(8,2+variant%7);j++){
+   const a=j*tau/Math.min(8,2+variant%7);
+   dot(Math.cos(a)*(25+variant%5*2),Math.sin(a)*(25+variant%5*2),1.7,`hsl(${hue},90%,72%)`)
+  }
+  c.restore();
+ }
  if(m.type==='guardian'){c.scale(1.35,1.35);ring(0,0,22,'#b9956688',3)}
  if(m.type==='phantom'){c.globalAlpha=age*(.65+.25*Math.sin(time*13+m.phase));glow(0,0,40,'#9b67ff77')}
  if(m.type==='frost'){for(let j=0;j<4;j++){const a=time*.9+j*pi/2;dot(Math.cos(a)*21,Math.sin(a)*21,3,'#a8f6ff')}}
@@ -199,7 +213,16 @@ function demon(m){
  line([9,-8,13,-2+f],color,1);
  poly([1,0,7,-11,6,6,1,10],'#171022');line([3,0,7,-10,6,4],'#ac677b');
  line([1,5,5,3],color,2);end()}
- poly([0,-12,4,-2,0,3,-4,-2],color);end();
+ poly([0,-12,4,-2,0,3,-4,-2],color);
+ if(variant>1){
+  const spikes=2+variant%5;
+  for(let j=0;j<spikes;j++){
+   const xx=(j-(spikes-1)/2)*6;
+   poly([xx-3,-12,xx,-22-(variant%6)*2,xx+3,-12],`hsl(${hue},78%,${45+variant%20}%)`)
+  }
+  if(variant%3===0){poly([-10,6,-18,14,-9,10],color);poly([10,6,18,14,9,10],color)}
+  if(variant%4===0){ring(0,-5,12,`hsla(${hue},90%,80%,.8)`,2)}
+ }end();
  if(boss||m.hp<m.max){line([-13,-23,13,-23],'#140614',3);line([-13,-23,-13+26*m.hp/m.max,-23],color,2)}
  c.globalAlpha=1;end()
 }
