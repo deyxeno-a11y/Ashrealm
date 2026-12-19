@@ -34,7 +34,7 @@ function hud(){
 
 }
 function sceneTo(name){
- world.classList.remove('city','caer-veyl','fire-sanctum','ash-crypt');cryptBossActive=false;streets.hidden=true;document.getElementById('district')?.remove()
+ world.classList.remove('city','caer-veyl','fire-sanctum','ash-crypt');cryptBossActive=false;wolfTrailTransition=false;document.querySelectorAll('.forest-travel').forEach(el=>el.remove());streets.hidden=true;document.getElementById('district')?.remove()
  scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;battleAuto=false;actions.replaceChildren()
  attack=hit=foeHit=shake=swipe=-10;vfx=[];shield=0
  let early=['horde','boss'].includes(scene)
@@ -129,21 +129,23 @@ function entry(){
  form.onsubmit=e=>{
  e.preventDefault();let n=input.value.trim()
  if(!/^[\p{L}\p{N}_-]{2,16}$/u.test(n)){hint.textContent='Введи от 2 до 16 букв или цифр. Можно использовать дефис и подчёркивание.';return}
- draft=heroName=n;commit();home()
+ if(!createAccountHero(n)){hint.textContent='Это имя уже используется или нет свободной ячейки персонажа.';return}
+ draft=heroName=n;home()
  }
 }
 let mp=0
 let battleAuto=false;
 let ashStoryPending=false;
 let miniBossActive=false;
-function miniBossTrial(){miniBossActive=true;trial()}
+function miniBossTrial(){if(!town||town.quest!==2){if(town)gate();return}wolfHuntActive=false;miniBossActive=true;trial()}
 let wolfHuntActive=false,wolfBiteAt=-10,wolfTrailStep=0,wolfTrailTransition=false;
 function wolfTrial(){if(town.quest!==13)return;if((town.questMaterials||{}).leather>=3){starterQuestTalk('Кузница');return}wolfHuntActive=true;wolfTrailStep=Math.min(2,(town.questMaterials||{}).leather||0);trial()}
 function trial(){
  battleAuto=false;wolfBiteAt=-10;wolfTrailTransition=false;
- if(town.quest!==2)miniBossActive=false;
+ if(town.quest!==2)miniBossActive=false; else{miniBossActive=true;wolfHuntActive=false}
+ if(town.quest!==13)wolfHuntActive=false;
  mp=stats().mp
- sceneTo('hunt');turn=burn=charge=ward=0;used=[]
+ sceneTo('hunt');battleAuto=true;turn=burn=charge=ward=0;used=[]
  life=maxHP=stats().hp;enemy=maxBoss=wolfHuntActive?95:miniBossActive?175:240;foe.textContent=wolfHuntActive?'Молодой волк':miniBossActive?'Страж пепельного алтаря':'Тень Пожирателя'
  world.classList.toggle('ash-shrine',miniBossActive);world.classList.toggle('shadow-road',!miniBossActive&&!wolfHuntActive);world.classList.toggle('wolf-glade',wolfHuntActive);world.dataset.forestStep=wolfHuntActive?String(wolfTrailStep):''
  moves()
@@ -185,7 +187,7 @@ function moves(){
  }
  let danger=Math.round(turn%3===2?74*100/(100+st.def):26*100/(100+st.res))
  say((wolfHuntActive?'Молодой волк':miniBossActive?'Страж алтаря':'Тень Пожирателя')+' готовит ' +(danger===74?'тяжёлый удар':'удар')+' · '+danger,mage?(burn?'Цель горит. Метеорит нанесёт двойной урон.':'Подожги цель копьём и взорви метку метеоритом.'):'Ярость · '+charge+' / 2. Парирование блокирует удар и даёт ярость.')
- const autoBtn=button(battleAuto?'⚔ Автобой: ВКЛ':'⚔ Автобой: ВЫКЛ',()=>{battleAuto=!battleAuto;moves()},battleAuto?'Нажми, чтобы управлять вручную':'Нажми для автоматического применения умений');
+ const autoBtn=button(battleAuto?'⚔ Автобой: ВКЛ':'⚔ Автобой: ВЫКЛ',()=>{battleAuto=!battleAuto;events=[];moves()},battleAuto?'Нажми, чтобы управлять вручную':'Нажми для автоматического применения умений');
  autoBtn.classList.add('battle-auto-toggle');
  autoBtn.dataset.active=battleAuto?'true':'false';
  let names=mage?['Огненное копьё','Метеорит','Пламя феникса']:['Удар','Парирование','Раскол']
@@ -247,8 +249,10 @@ function act(i,danger){
 const dungeonGateIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 43V23C6 12 14 5 24 5s18 7 18 18v20H6Z" fill="#43382d" stroke="#d4ae69" stroke-width="2"/><path d="M15 43V24a9 9 0 0 1 18 0v19Z" fill="#100e16" stroke="#d4ae69" stroke-width="2"/><path d="M6 28h9M6 36h9m18-8h9m-9 8h9M9 15l8 5M39 15l-8 5M24 5v10M19 43V28m5 15V25m5 18V28" stroke="#b69b6a" stroke-width="1.7"/><path d="M15 30h18m-18 7h18" stroke="#c39b59"/><path d="M20 6l4-3 4 3-4 6Z" fill="#f4cc82" stroke="#f4cc82"/></svg>';
 const dungeonNames=['Склеп Пепла','Забытые катакомбы','Логово Теней','Ледяная цитадель','Бездна Падших'];
 function gameMenu(){
- content.innerHTML='<div class="gameMenuView"><h2>Меню</h2><button class="gameMenuEntry" type="button" id="openDungeons">'+dungeonGateIcon+'<span>Подземелья</span></button></div>';
+ content.innerHTML='<div class="gameMenuView"><h2>Меню</h2><button class="gameMenuEntry" type="button" id="openDungeons">'+dungeonGateIcon+'<span>Подземелья</span></button>'+(town&&heroName&&['hunt','ash-crypt'].includes(scene)?'<button class="gameMenuEntry" type="button" id="leaveBattle">'+dungeonGateIcon+'<span>Вернуться в город</span></button>':'')+'<button class="gameMenuEntry" type="button" id="openAccount"><span>Персонажи / Аккаунт</span></button></div>';
  content.querySelector('#openDungeons').onclick=()=>{play(488,.2);showDungeonMenu()};
+ const leave=content.querySelector('#leaveBattle');if(leave)leave.onclick=()=>{info.close();miniBossActive=wolfHuntActive=wolfTrailTransition=false;keepTown();home()};
+ content.querySelector('#openAccount').onclick=()=>{info.close();exitToRoster()};
  if(!info.open)info.showModal();
 }
 function canEnterAshCrypt(){
@@ -298,7 +302,7 @@ function cryptLobby(message=''){
 function startCryptBattle(){
  if(scene!=='ash-crypt'||cryptBossActive||cryptSeconds()>0||townProgress().level<10)return;
  events=[];actions.replaceChildren();lock=false;next=shot=Infinity;cryptBossActive=true;cryptAttackStarted=-10;
- life=maxHP=stats().hp;mp=stats().mp;enemy=maxBoss=cryptBossHP;turn=burn=charge=ward=cryptCurse=0;used=[];battleAuto=false;
+ life=maxHP=stats().hp;mp=stats().mp;enemy=maxBoss=cryptBossHP;turn=burn=charge=ward=cryptCurse=0;used=[];battleAuto=true;
  foe.textContent='Морвейн · Ур. 10';target.hidden=false;hud();
  say('Морвейн — Хранитель пепельного склепа','«Триста лет я охранял покой мёртвых… Зачем ты принёс сюда пламя живых?»');
  lock=true;later(2.7,cryptMoves);
@@ -384,25 +388,8 @@ function start(){
  ctx.putImageData(pixels,960,0)
  }
  symbols.push(...fireIcons);setClass(false)
- // One-time deletion of this browser's character, including quest and equipment data.
- if(new URLSearchParams(location.search).get('deleteCharacter')==='1'){
-  try{
-   const currentName=JSON.parse(localStorage.getItem(classKey))?.heroName
-    ||JSON.parse(localStorage.getItem(saveKey))?.heroName;
-   if(currentName)localStorage.removeItem('wald.v1.'+currentName);
-   localStorage.removeItem(classKey);
-   localStorage.removeItem(saveKey);
-  }catch{
-   try{localStorage.removeItem(classKey);localStorage.removeItem(saveKey)}catch{}
-  }
-  try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
- }
- let current
- try{oldName=JSON.parse(localStorage.getItem(saveKey))?.heroName||'';current=JSON.parse(localStorage.getItem(classKey))}catch{}
- draft=current?.heroName||oldName
- if(current?.heroName){heroName=draft;setClass(!!current.mage);home()}
- else if(oldName)wake()
- else opening()
+
+ sceneTo('dark');town=null;heroName='';openAccountLogin();
 }
 function pyro(x,face=1,large=false){
  let s=S*(large?1:.93),castTime=next-t,charging=castTime<1?ease((.62-castTime)/.36):0

@@ -26,7 +26,7 @@ function gainTownXP(amount){town.xp+=amount;refreshTownProgress()}
 function finishIntroQuest(q){if(town.quest!==q)return false;town.quest=q+1;gainTownXP(introXP[q]);return true}
 function withQuestXP(step,q){return {...step,xp:introXP[q],reward:step.reward+' · '+introXP[q]+' опыта'}}
 const goldCoinIcon="<span class=\"goldCoin\" role=\"img\" aria-label=\"Золотая монета\"><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"goldCoinMetal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff2b6\"/><stop offset=\".38\" stop-color=\"#dba54a\"/><stop offset=\".7\" stop-color=\"#986020\"/><stop offset=\"1\" stop-color=\"#f3ce78\"/></linearGradient></defs><circle cx=\"24\" cy=\"24\" r=\"21\" fill=\"#724319\" stroke=\"#f7d88c\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"24\" r=\"18\" fill=\"url(#goldCoinMetal)\" stroke=\"#a36c2c\" stroke-width=\"1.5\"/><circle cx=\"24\" cy=\"24\" r=\"14\" fill=\"none\" stroke=\"#fff0b1\" stroke-width=\"1.5\"/><path d=\"M24 11L27.8 19.8 37 24 27.8 28.2 24 37 20.2 28.2 11 24 20.2 19.8Z\" fill=\"#7b4b1c\" stroke=\"#ffe6a0\" stroke-width=\"1.2\"/><circle cx=\"24\" cy=\"24\" r=\"3\" fill=\"#ffe8a1\"/></svg></span>";
-function keepTown(){try{localStorage.setItem('wald.v1.'+heroName,JSON.stringify(town))}catch{chapter.textContent='Без сохранения'}}
+function keepTown(){try{if(!saveAccountTown(town))chapter.textContent='Без сохранения'}catch{chapter.textContent='Без сохранения'}}
 function panel(title,body,label,fn){
  const isAelira=title.startsWith('Аэлира ·');
  const place=Object.keys(residents).find(p=>title.includes(residents[p][0])||title.includes(p))||'Таверна'
@@ -384,11 +384,13 @@ function gate(){
  if(town.flameLesson){panel('Эрик · Дорога в Каэр-Вейл','«На востоке, за перевалом, стоит Каэр-Вейл. Путь открыт для тех, кто принял клятву. Если пожелаешь, можешь ещё раз испытать себя против тени здесь».','В Каэр-Вейл',enterCaerVeyl);const hunt=document.createElement('button');hunt.textContent='За старые ворота';hunt.onclick=()=>{info.close();trial()};content.querySelector('.questControls').classList.add('pathControls');content.querySelector('.questControls').append(hunt);return}
  if(town.quest===2){panel('Северные врата · Древний переход','«Осколок посоха открыл портал в заброшенное святилище. Страж алтаря ждёт тебя».','Войти в портал',()=>miniBossTrial());return}
  if(town.quest<5){panel('Северные врата','«Прежде чем выходить из города, закончи вводные задания. Тебя ждут жители Вальдхейма».');return}
+ if(town.quest===13&&(town.questMaterials||{}).leather>=3){starterQuestTalk('Кузница');return}
  if(town.quest===13){panel('Северные врата · Опушка Вальдхейма','«За воротами слышен волчий вой. Здесь можно добыть кожу для перчаток Брана».<br><br>Каждый побеждённый молодой волк оставляет один обрезок кожи.','Отправиться на опушку',wolfTrial);return}
  if(town.quest===6){panel('Северные врата','«Тень повержена. Вернись к Мире за наградой».');return}
  panel('Северные врата','«За стенами начинается дорога к забытому храму. Там бродит Тень Пожирателя».<br><br>'+(town.quest===5?'Задание · Колокол молчания':'Повторный бой без сюжетной награды.'),'Вступить в бой',trial)
 }
 function shop(armor){
+ if(!armor&&town.quest===2){gate();return}
  const place=armor?'Рынок':'Кузница';
  if(introTalk(place)||starterQuestTalk(place)||noviceQuestTalk(place))return;
  if(armor){panel('Лейла · Торговая площадь','«Пока ты собираешь дорожный комплект, лучшие вещи я приберегу для следующей главы. Следуй текущему заданию».');return}
@@ -396,14 +398,9 @@ function shop(armor){
 }
 function temple(){if(introTalk('Храм')||starterQuestTalk('Храм')||noviceQuestTalk('Храм'))return;panel('Храм памяти',mage?'Огненное копьё поджигает цель. Метеорит взрывает метку и наносит двойной урон. Пламя феникса восстанавливает 48 здоровья.':'Удар и парирование дают по единице ярости. Парирование полностью блокирует атаку. Раскол расходует две единицы ярости.',null)}
 function home(){
- // Explicit one-time reset for the current character on this browser.
- if(new URLSearchParams(location.search).get('resetProgress')==='1'){
-  try{localStorage.removeItem('wald.v1.'+heroName)}catch{}
-  try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
- }
  sceneTo('home');world.classList.add('city');world.classList.remove('fire-sanctum')
  town={gold:0,xp:0,weapon:0,armor:0,quest:0}
- try{Object.assign(town,JSON.parse(localStorage.getItem('wald.v1.'+heroName)))}catch{}
+ try{Object.assign(town,loadAccountTown())}catch{}
  migratePack()
  migrateTownXP();migrateAttributeBudget();refreshTownProgress();chapter.textContent='Вальдхейм'
  life=maxHP=stats().hp;enemy=0;maxBoss=1;hud()
@@ -422,9 +419,9 @@ function home(){
   alert.querySelectorAll('button')[1].onclick=()=>bag(best.id);
  }
  let q=town.quest
- const rawActive=q===2?null:(introQuests[q]||(q>=7&&q<17?starterQuests[q-7]:q>=17&&q<21?noviceQuests[q-17]:null)),active=rawActive?(q<17?withQuestXP(rawActive,q):rawActive):null,nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
+ const rawActive=q===2?null:(introQuests[q]||(q>=7&&q<17?starterQuests[q-7]:q>=17&&q<21?noviceQuests[q-17]:null)),active=rawActive?(q<17?withQuestXP(rawActive,q):rawActive):null,nextNpc=active?.npc||([2,5,13].includes(q)?'Врата':q===6?'Таверна':null)
  function add(label,fn,parent=d){let b=document.createElement('button');b.innerHTML=label;b.onclick=()=>{play(488,.2);fn()};parent.append(b);return b}
- add(active?active.title+'<small>'+(active.hunt?'Охота: '+((town.questMaterials||{}).leather||0)+' / 3 обрезка кожи · Северные врата':'Поговори: '+active.who+' · '+active.npc)+'</small>':q===2?'Искра в пепле<small>Портал у северных ворот · Мини-босс</small>':q===5?'Колокол молчания<small>Победи тень у ворот</small>':q===6?'Колокол молчания<small>Вернись к Мире</small>':q>=21?'Клятва пробуждённого ✓<small>Ожидай открытия первого магического круга</small>':'Начальный комплект ✓<small>Все 12 слотов доступны</small>',()=>{panel('Журнал заданий',active?'Цель: '+(active.hunt?'победи 3 молодых волков на опушке и собери кожу для Брана.':active.craft?'изготовь предмет у ':active.material?'получи материалы у ':'поговори с ')+active.who+' ('+active.npc+').'+(active.item!==undefined?questRewardBox(active):'<p>Награда: '+active.reward+'</p>'):q===2?'Цель: войди в портал у северных ворот и победи Стража пепельного алтаря.':q===5?'Цель: победи тень за северными воротами.':q===6?'Цель: вернись к Мире за наградой.':q>=21?'Первая глава обучения завершена. Следующий этап — испытание магического круга.':'Вводная цепочка завершена. Новые задания появятся позже.')}).id='task'
+ add(active?active.title+'<small>'+(active.hunt?'Охота: '+((town.questMaterials||{}).leather||0)+' / 3 обрезка кожи · Северные врата':'Поговори: '+active.who+' · '+active.npc)+'</small>':q===2?'Искра в пепле<small>Портал у северных ворот · Мини-босс</small>':q===5?'Колокол молчания<small>Победи тень у ворот</small>':q===6?'Колокол молчания<small>Вернись к Мире</small>':q>=21?'Клятва пробуждённого ✓<small>Ожидай открытия первого магического круга</small>':'Начальный комплект ✓<small>Все 12 слотов доступны</small>',()=>{if([2,5,13].includes(q)){gate();return}panel('Журнал заданий',active?'Цель: '+(active.hunt?'победи 3 молодых волков на опушке и собери кожу для Брана.':active.craft?'изготовь предмет у ':active.material?'получи материалы у ':'поговори с ')+active.who+' ('+active.npc+').'+(active.item!==undefined?questRewardBox(active):'<p>Награда: '+active.reward+'</p>'):q===2?'Цель: войди в портал у северных ворот и победи Стража пепельного алтаря.':q===5?'Цель: победи тень за северными воротами.':q===6?'Цель: вернись к Мире за наградой.':q>=21?'Первая глава обучения завершена. Следующий этап — испытание магического круга.':'Вводная цепочка завершена. Новые задания появятся позже.')}).id='task'
  for(let [label,x,y,fn,lit] of [['Кузница',14,63,()=>shop(false)],['Таверна',24,36,tavern,nextNpc==='Таверна'],['Врата',50,21,gate,q===5||q===2||q===13],['Храм',76,36,temple],['Рынок',86,63,()=>shop(true)]]){
  let [who,role,col]=residents[label];let b=add('<span class="coin">'+cameo(label)+'</span><strong>'+who+'</strong><small>'+label+'</small>',fn);b.style.setProperty("--a",col);b.title=role;b.className='place'+(label===nextNpc?' lit':'');b.style.left=x+'%';b.style.top=y+'%'
  }
