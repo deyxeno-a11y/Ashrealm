@@ -96,3 +96,12 @@ form,#profile{display:grid;max-width:360px;margin:12px auto 0;padding:0 12px;gri
 .character-sheet dt{color:#aeb9c9}.character-sheet dd{text-align:right;color:#f7d8a1;font-weight:650;font-variant-numeric:tabular-nums}
 .character-sheet-note{font-size:11px;color:#8793a4;line-height:1.65;margin:17px 0 0}
 @media(max-width:680px){.character-window{width:calc(100vw - 14px);max-height:94dvh}.character-panel{padding:14px}.character-layout{grid-template-columns:1fr;gap:10px}.character-stage{padding:11px}.character-doll{grid-template-columns:54px minmax(0,1fr) 54px;gap:5px}.character-slots{gap:7px}.gear-slot{min-height:54px}.gear-slot span{font-size:21px}.gear-slot small{font-size:8px}.character-portrait-frame{aspect-ratio:1/1}.character-sheet{padding:13px}.character-sheet dt,.character-sheet dd{padding:9px 0}.character-top{margin-bottom:12px}}
+
+/* Override legacy compact stat sheet rules. */
+#sheet.character-window{width:min(980px,calc(100vw - 28px));max-width:980px;max-height:92dvh}
+#sheet.character-window article.character-panel{padding:clamp(15px,3vw,29px)}
+#sheet.character-window #dismiss{float:none;min-width:42px;min-height:42px;padding:0;font-size:30px}
+#sheet.character-window .character-top h2{font:clamp(24px,3vw,34px) Georgia;margin:7px 0 4px}
+#sheet.character-window .character-top p{margin:0;color:#b8c1d1}
+#sheet.character-window .character-sheet-note{margin:17px 0 0;color:#8793a4}
+@media(max-width:680px){#sheet.character-window{width:calc(100vw - 14px);max-height:94dvh}#sheet.character-window article.character-panel{padding:14px}}
