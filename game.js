@@ -1,5 +1,6 @@
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
+import {attributes,showSheet} from './attributes.js';
 import mage from './mage.js';
 import archer from './archer.js';
 import warrior from './warrior.js';
@@ -124,6 +125,12 @@ $('logout').onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',()=>save());
+$('inspect').onclick=()=>{
+ const h=user?.heroes[selected]||{};
+ showSheet(attributes(selected,h.level||1,h.bonus||0),h.xp||0)
+};
+$('dismiss').onclick=()=>$('sheet').close();
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
 mode(true);requestAnimationFrame(animate);
 const cached=read(key);
 if(cached?.token){

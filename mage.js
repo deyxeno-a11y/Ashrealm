@@ -1,6 +1,7 @@
+import {attributes,hit,showSheet,updateVitals} from './attributes.js';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
-<header><div><small id="level">AshRealm</small><h1>Маг стихий</h1><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <span id="sync"></span></div><div id="stats"></div></header>
+<header><div><small id="level">AshRealm</small><h1>Маг стихий</h1><div id="vitals"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
 <div id="wave"></div><div id="loot"></div><div id="notice"></div>
 <footer><button class="on" id="auto">Авто ✓</button>
 <button class="skill" style="--c:#78dfff"><b>ϟ</b>Молния<i></i><em></em></button>
@@ -84,9 +85,10 @@ function burst(x,y,color,n=16,power=150){
 function effect(type,x,y,d,color,data={}){
  fx.push({type,x,y,d,t:time,color,...data})
 }
+const statsNow=()=>attributes('mage',level,bonus,false);
 function damage(m,n,col){
  if(!m||m.hp<=0)return;
- const crit=rand()<.18;let value=Math.round(n*(1+bonus+.15*(level-1))*(crit?1.7:1));
+ const {crit,value}=hit(statsNow(),n,rand());
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,.64,crit?'#ffdf8b':col,{value,crit});
  if(m.hp>0)return;
@@ -172,11 +174,11 @@ function cast(i){
  queue.push(i);ready[i]=time+skills[i]
 }
 function channel(){
- if(!action&&time>=lastRelease+.115&&(queue.length||auto)){
+ if(!action&&time>=lastRelease+.115/statsNow().speed&&(queue.length||auto)){
    const target=closest(pivot);
    if(!target){queue.length=0;return}
    const i=queue.length?queue.shift():-1;
-   action={i,target,start:time,duration:i<0?.33:i===1?.63:.49}
+   action={i,target,start:time,duration:(i<0?.33:i===1?.63:.49)/statsNow().speed}
  }
  if(!action)return;
  const a=action;
@@ -319,6 +321,7 @@ function draw(){
 }
 let uiAt=0;
 function ui(){
+ updateVitals(statsNow(),xp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong>◆ '+gold+'</strong> золота<br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
  $('wave').innerHTML=(paused?'ПАУЗА':wave%3?'ВОЛНА '+wave:'БОСС · '+wave)+'<div>'+(time-lastKill<1.6&&streak>=3?'Серия ×'+streak:'Осталось '+(left+mobs.length))+'</div>';
@@ -347,6 +350,7 @@ function loop(now){
  let frame;
  const num=(key,min=0)=>Number.isFinite(state[key])?Math.max(min,state[key]):min;
  level=num('level',1);xp=num('xp');bonus=num('bonus');kills=num('kills');gold=num('gold');wave=num('wave',1)-1;
+ $('details').onclick=()=>showSheet(statsNow(),xp);
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
  resize();start();ui();frame=requestAnimationFrame(loop);

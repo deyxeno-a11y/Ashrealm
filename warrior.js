@@ -1,6 +1,7 @@
+import {attributes,hit,showSheet,updateVitals} from './attributes.js';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
-<header><div><small id="level">AshRealm</small><h1>Воин</h1><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <span id="sync"></span></div><div id="stats"></div></header>
+<header><div><small id="level">AshRealm</small><h1>Воин</h1><div id="vitals"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
 <div id="wave"></div><div id="loot"></div><div id="notice"></div>
 <footer><button class="on" id="auto">Авто ✓</button>
 <button class="skill" title="Четыре удара вокруг воина" style="--c:#ffd283"><b>⚔</b>Вихрь<i></i><em></em></button>
@@ -84,9 +85,10 @@ function burst(x,y,color,n=16,power=150){
 function effect(type,x,y,d,color,data={}){
  fx.push({type,x,y,d,t:time,color,...data})
 }
+const statsNow=()=>attributes('warrior',level,bonus,time<rage);
 function damage(m,n,col){
  if(!m||m.hp<=0)return;
- const crit=rand()<.18;let value=Math.round(n*(1+bonus+.15*(level-1))*(crit?1.7:1));
+ const {crit,value}=hit(statsNow(),n,rand());
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,.64,crit?'#ffdf8b':col,{value,crit});
  if(m.hp>0)return;
@@ -115,7 +117,7 @@ canvas.onpointerdown=e=>{
  const m=closest(point);manual=m&&dist(m,point)<45?m:point;locked=null
 };
 function strike(m,n,col){
- damage(m,n*(time<rage?1.5:1),col);burst(m.x,m.y,col,9,162)
+ damage(m,n,col);burst(m.x,m.y,col,9,162)
 }
 function splitEarth(a){
  const x=hero.x,y=hero.y,dx=Math.cos(a),dy=Math.sin(a);
@@ -177,7 +179,7 @@ function fight(dt){
  }
  if(i>=0)ready[i]=time+skills[i];
  combo*=-1;
- action={i,t:time,d:(i===0?1.02:i===1?.73:.46)*(time<rage?.68:1),hits:0}
+ action={i,t:time,d:(i===0?1.02:i===1?.73:.46)/statsNow().speed,hits:0}
 }
 function boundHero(){
  const mx=W/S*.5-66,my=H/S*.5-Math.min(135,H/S*.22);
@@ -347,6 +349,7 @@ function draw(){
 }
 let uiAt=0;
 function ui(){
+ updateVitals(statsNow(),xp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong>◆ '+gold+'</strong> золота<br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
  $('wave').innerHTML=(paused?'ПАУЗА':wave%3?'ВОЛНА '+wave:'БОСС · '+wave)+'<div>'+(time-lastKill<1.6&&streak>=3?'Серия ×'+streak:'Осталось '+(left+mobs.length))+'</div>';
@@ -375,6 +378,7 @@ function loop(now){
  let frame;
  const num=(key,min=0)=>Number.isFinite(state[key])?Math.max(min,state[key]):min;
  level=num('level',1);xp=num('xp');bonus=num('bonus');kills=num('kills');gold=num('gold');wave=num('wave',1)-1;
+ $('details').onclick=()=>showSheet(statsNow(),xp);
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
  resize();start();ui();frame=requestAnimationFrame(loop);

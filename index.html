@@ -16,7 +16,7 @@
 <button class="card" data-key="warrior" style="--t:#ffc967" aria-pressed="false">
 <canvas width="420" height="380"></canvas><strong>Воин</strong><span>Ближний бой</span><small></small></button>
 </div>
-<p id="spec"></p>
+<p id="spec"></p><button id="inspect" type="button">Характеристики героя</button>
 <div id="login">
 <div class="tabs"><button id="register" aria-pressed="true">Регистрация</button><button id="enter" aria-pressed="false">Вход</button></div>
 <form id="credentials" method="post">
@@ -28,6 +28,12 @@
 <div id="profile" hidden><div id="who"></div><button class="primary" id="play">Начать бой</button><button id="logout">Выйти из аккаунта</button></div>
 <div id="message" role="status" aria-live="polite"></div>
 </div></main>
+<dialog id="sheet" aria-labelledby="sheetTitle"><article>
+<button type="button" aria-label="Закрыть" id="dismiss">×</button>
+<small>Характеристики</small><h2 id="sheetTitle"></h2><div id="sheetXP"></div>
+<dl id="sheetRows"></dl>
+<p>Скорость указана для обычных атак. Монстры пока не наносят урон.</p>
+</article></dialog>
 <section id="arena" hidden></section>
 <script type="module" src="./game.js"></script>
 </body></html>

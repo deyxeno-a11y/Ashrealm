@@ -41,3 +41,22 @@ form,#profile{display:grid;max-width:360px;margin:12px auto 0;padding:0 12px;gri
 .rule{margin:10px 0 18px}#sync{font-size:10px}#wave{top:105px}#loot{top:150px}
 }
 @media(max-height:500px){.wrap{padding:8px 0}.brand{font-size:22px}.rule{margin:4px 0 8px}.card canvas{max-height:23vh}.card strong{font-size:17px}.card span{margin:0}.card{padding:0 0 8px}#spec{margin:6px 0}form,#profile{margin-top:5px}#wave{top:10px}}
+#spec{margin-bottom:6px}
+#inspect,#details{background:#101923;color:#ffe1ad;padding:4px 9px;min-height:28px;font-size:12px}
+#inspect{margin-bottom:9px}
+#vitals{width:min(220px,38vw);font:600 11px/16px system-ui;text-align:center;color:white;border:1px solid #d68963;border-radius:4px 4px 0 0;background:linear-gradient(#bd4144,#812028)}
+#bar{width:min(220px,38vw)}
+#sync{display:block;margin-top:3px}
+#sheet{width:min(360px,92vw);color:#fce7bd;padding:0;border:1px solid #a98451;border-radius:14px;background:linear-gradient(145deg,#202838,#0b1019 70%);box-shadow:0 14px 60px #000b}
+#sheet::backdrop{background:#02050ac7}
+#sheet article{padding:24px}
+#dismiss{float:right;min-height:32px;padding:0 9px;font-size:22px}
+#sheet h2{font:27px Georgia;margin:8px 0;color:#fff3da}
+#sheetXP,#sheet p{color:#c5cbda;font-size:12px;margin:0;line-height:1.5}
+#sheetRows{display:grid;grid-template-columns:1fr auto;font-variant-numeric:tabular-nums}
+#sheetRows>*{margin:0;padding:10px 0;border-bottom:1px solid #ffffff1a}
+#sheetRows dt{color:#dfdfe2}
+#sheetRows dd{text-align:right;font-weight:600;color:#ffd694}
+#sheetRows dd:first-of-type{color:#ff9388}
+@media(max-width:650px){#details,#back{font-size:11px;padding:3px 5px}#wave{top:125px}#loot{top:168px}}
+@media(max-height:510px){#wave{top:10px}#sync{display:none}#loot{top:74px}}
