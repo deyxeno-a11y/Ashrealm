@@ -10,8 +10,16 @@ function itemData(id){
  let [name,cost,k,n,slot=id,rarity=(id===5||id===9?2:1)]=id<12?gear()[id]:[
  [mage?'Посох ученика':'Клинок ополченца',10,mage?3:2,2,5,0],
  ['Льняная рубаха',8,0,8,1,0],
- ['Перстень путника',14,9,1,8,1],
- ['Плащ изгнанника',18,6,6,11,2]
+ ['Перстень путника',14,9,1,8,0],
+ ['Плащ изгнанника',18,6,6,11,0],
+ ['Капюшон странника',9,4,2,0,0],
+ ['Перчатки ученика',8,4,2,2,0],
+ ['Поножи путника',10,4,2,3,0],
+ ['Сапоги дороги',9,10,1,4,0],
+ ['Шнурок с оберегом',8,1,5,6,0],
+ ['Серьги из меди',7,5,1,7,0],
+ ['Медное кольцо',8,9,1,9,0],
+ ['Пояс ремесленника',9,0,6,10,0]
  ][id-12]
  return {id,name,cost,k,n,slot,rarity,bonus:labels[k]+' +'+n+unit(k)}
 }
@@ -63,6 +71,10 @@ boxSel('.tools button').onclick=()=>{
 function symbolFor(i,id){
  // Named item illustrations, with slot-specific fallbacks.
  const name=id==null?'':itemData(id).name.toLowerCase();
+ if(id>=16&&id<=23){
+  const icons=['🪖','🧤','🩳','🥾','📿','🔸','💍','🪢'];
+  return '<span class="item-art starter-set-art" aria-label="'+itemData(id).name+'">'+icons[id-16]+'</span>';
+ }
  if(id===14){
   return '<span class="item-art starter-ring-art" aria-label="Перстень путника"><img src="ring_starter.svg" alt="Перстень путника" loading="lazy"></span>';
  }
