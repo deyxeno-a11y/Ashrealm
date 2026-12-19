@@ -24,7 +24,7 @@ style.textContent+=`
 #forestClearing .farmHud{position:absolute;z-index:4;top:13%;right:4%;padding:10px 13px;background:#091914dd;border:1px solid #ac915d;font:13px/1.5 Arial,sans-serif;max-width:45%;text-align:right}
 #forestClearing .farmControls{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}
 #forestClearing .farmControls button{padding:7px 11px;background:#293d30;border:1px solid #b89d67;font:13px Arial,sans-serif}
-#forestClearing .farmEnemy{position:absolute;z-index:2;bottom:31%;right:23%;font-size:clamp(38px,8vw,88px);filter:drop-shadow(0 8px 10px #000);animation:farmBreath 2s ease-in-out infinite alternate}
+#forestClearing .farmEnemy{position:absolute;z-index:2;bottom:31%;right:23%;width:clamp(145px,28vw,360px);height:clamp(145px,28vw,360px);background-position:center bottom;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 8px 10px #000);animation:farmBreath 2s ease-in-out infinite alternate}
 #forestClearing .farmEnemy.hit{animation:farmHit .24s ease-out}
 @keyframes farmBreath{to{transform:translateY(-7px)}}@keyframes farmHit{to{transform:translateX(18px);filter:brightness(2)}}
 @media(max-width:650px){#forestClearing .farmHud{top:13%;right:3%;font-size:11px;max-width:53%}#forestClearing .farmEnemy{right:17%;bottom:32%}}
@@ -39,9 +39,9 @@ window.enterForestClearing=function(){
  root.innerHTML='<div class="forestHero"></div><div class="farmEnemy" id="farmEnemy" hidden>🐺</div><div class="farmHud"><div id="farmStats">Побед: 0 · Добыча: 0 золота</div><div id="farmTarget">Выбери участок</div><div class="farmControls"><button id="farmAttack" type="button" disabled>Атака</button><button id="farmAuto" type="button" disabled>Автофарм</button></div></div><div class="forestTop"><div><div class="forestSubtitle">ФАРМ-ЗОНА · ВАЛЬДХЕЙМ</div><h2>Лесная опушка</h2><div class="forestSubtitle">Лесная поляна · Уровень 10+</div></div><button class="forestBack" type="button" data-return>↩ В город</button></div><div class="forestNodes"><button class="forestNode" data-node="0"><span class="forestEmblem">🌿</span>Цветущая поляна<small>Сбор ресурсов · ур. 10+</small></button><button class="forestNode" data-node="1"><span class="forestEmblem">🐺</span>Волчьи угодья<small>Охота · ур. 10+</small></button><button class="forestNode" data-node="2"><span class="forestEmblem">🌲</span>Лесная чаща<small>Элита · ур. 12+</small></button></div><div class="forestBottom"><p id="forestDescription">Первая фарм-зона за северными воротами Вальдхейма. Выбери участок леса. Выбери участок и начни охоту. За победы начисляются опыт и золото.</p><button type="button" data-return>В город</button></div>';
  world.append(root);
  const nodes=[
- {name:'Лесные заросли',enemy:'🌿',hp:45,gold:2,xp:3,level:10},
- {name:'Молодой волк',enemy:'🐺',hp:75,gold:5,xp:6,level:10},
- {name:'Лесной хищник',enemy:'🐻',hp:145,gold:12,xp:12,level:12}
+ {name:'Лесные заросли',enemy:'forest-spriggan.svg',hp:45,gold:2,xp:3,level:10},
+ {name:'Молодой волк',enemy:'forest-wolf.svg',hp:75,gold:5,xp:6,level:10},
+ {name:'Лесной хищник',enemy:'forest-bear.svg',hp:145,gold:12,xp:12,level:12}
  ];
  let selected=-1,hp=0,kills=0,earned=0,auto=false,timer=null,lastAttack=0;
  const enemy=root.querySelector('#farmEnemy'),statsEl=root.querySelector('#farmStats'),targetEl=root.querySelector('#farmTarget'),attackBtn=root.querySelector('#farmAttack'),autoBtn=root.querySelector('#farmAuto'),description=root.querySelector('#forestDescription');
@@ -49,7 +49,7 @@ window.enterForestClearing=function(){
  window.__stopForestFarm=stop;
  const leave=()=>{stop();root.remove();world.classList.add('city');home()};
  root.querySelectorAll('[data-return]').forEach(b=>b.onclick=leave);
- function refresh(){if(selected<0)return;const n=nodes[selected];enemy.hidden=false;enemy.textContent=n.enemy;targetEl.textContent=n.name+' · HP '+Math.max(0,hp)+' / '+n.hp;statsEl.textContent='Побед: '+kills+' · Добыча: '+earned+' золота';}
+ function refresh(){if(selected<0)return;const n=nodes[selected];enemy.hidden=false;enemy.style.backgroundImage='url('+n.enemy+')';targetEl.textContent=n.name+' · HP '+Math.max(0,hp)+' / '+n.hp;statsEl.textContent='Побед: '+kills+' · Добыча: '+earned+' золота';}
  function attack(){
   if(selected<0||!root.isConnected)return;
   const n=nodes[selected];if(townProgress().level<n.level)return;
