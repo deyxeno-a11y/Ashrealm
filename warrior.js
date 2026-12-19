@@ -1,5 +1,5 @@
 import {deathMenu} from './death.js?v=1';
-import {gear,gearStats,dropGear} from './equipment.js?v=21';
+import {gear,gearStats,dropGear} from './equipment.js?v=22';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=equipped2';
