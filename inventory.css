@@ -110,3 +110,18 @@
  #inventory #cells{grid-template-columns:repeat(7,minmax(0,1fr));max-height:none;height:100%}
  #inventory #inspect{max-height:none;height:100%}
 }
+
+/* Neutral item slots: no colored rarity outlines or corner indicators */
+#inventory #cells button,
+#inventory #cells button[aria-pressed="true"]{
+ border:1px solid #444b55!important;
+ background:linear-gradient(145deg,#101722,#080d15)!important;
+ box-shadow:inset 0 0 9px #0008!important;
+ outline:none!important;
+}
+#inventory #cells button[aria-pressed="true"]{
+ border-color:#c6a26c!important;
+ box-shadow:inset 0 0 9px #0008,0 0 0 1px #c6a26c!important;
+}
+#inventory #cells b{display:none!important}
+#inventory #cells button::before{border-color:#ffffff0b}
