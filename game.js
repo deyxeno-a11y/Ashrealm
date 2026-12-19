@@ -22,13 +22,13 @@ function animate(t){
  portraits.forEach((draw,i)=>draw(t/1000,selected===cards[i].dataset.key));
  requestAnimationFrame(animate)
 }
-const messages={backend:'Сервер персонажей не настроен. Требуется проверить миграцию базы данных.',network:'Не удалось подключиться к серверу. Прогресс на устройстве сохранён.',exists:'Аккаунт уже существует. Переключись на вкладку «Вход».',invalid:'Неверный ник или пароль. Если персонаж создан в старой версии AshRealm, его сохранение не удалено — новая арена использует отдельный вход.',format:'Проверь ник и длину пароля.',auth:'Сессия закончилась. Войди снова.',wait:'Слишком много попыток. Подожди две минуты.',conflict:'Прогресс изменился в другой вкладке. Обнови страницу.'};
+const messages={backend:'Сервер не видит функцию входа. Проверь подключение Supabase и публикацию RPC.',network:'Не удалось подключиться к серверу. Прогресс на устройстве сохранён.',exists:'Аккаунт уже существует. Переключись на вкладку «Вход».',invalid:'Неверный ник или пароль. Если персонаж создан в старой версии AshRealm, его сохранение не удалено — новая арена использует отдельный вход.',format:'Проверь ник и длину пароля.',auth:'Сессия закончилась. Войди снова.',wait:'Слишком много попыток. Подожди две минуты.',conflict:'Прогресс изменился в другой вкладке. Обнови страницу.'};
 async function rpc(fn,body,keepalive=false){
  const response=await fetch(ACCOUNT_RPC+fn,{method:'POST',headers:{apikey:ACCOUNT_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive,signal:AbortSignal.timeout(14000)});
  if(!response.ok){
   const details=await response.json().catch(()=>null);
-  if(response.status===404||details?.code==='PGRST202')throw Error('backend');
-  if(response.status===401||response.status===403)throw Error('backend');
+  if(response.status===404||details?.code==='PGRST202'){console.error('RPC unavailable:',fn,details);throw Error('backend')}
+  if(response.status===401||response.status===403){console.error('RPC permission denied:',fn,details);throw Error('backend')}
   if(details?.message)console.warn('AshRealm account RPC:',fn,response.status,details.message);
   throw Error('network');
  }
@@ -49,7 +49,8 @@ function choose(k){
  $('spec').textContent=specs[k];
  $('play').textContent=hasHero(k)?'Продолжить игру':'Создать героя';
  $('play').title=serverReady?'':'Для игры требуется подключение к серверу';
- $('play').disabled=busy||!serverReady;
+ $('play').disabled=busy;
+ $('play').title=serverReady?'':'Нажми, чтобы повторить подключение к серверу';
  $('submit').textContent=creating?'Создать героя':'Войти';
  if(user)rememberAccount()
 }
@@ -111,11 +112,11 @@ async function leave(){
  document.title='AshRealm · Выбор героя';profile();requestAnimationFrame(animate)
 }
 async function play(){
- if(!user||busy||!serverReady)return;
+ if(!user||busy)return;
  active=selected;lock(true);$('message').textContent='';
  try{
   Object.assign(user,await session('read'));
-  serverReady=true;rememberAccount();
+  serverReady=true;rememberAccount();$('retry').hidden=true;
   const cached=read(localKey());
   if(cached?.rev===user.rev)Object.assign(user,await session('save',cached.state));
   write(localKey(),null);
