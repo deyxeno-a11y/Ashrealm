@@ -32,3 +32,23 @@
 #sheet .gear .gearItemIcon img,#sheet .gear .gearItemIcon svg{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;max-width:none!important;max-height:none!important}
 #sheet .gear .gearItemIcon svg{fill:initial;stroke:initial}
 #sheet .gear.worn{background:linear-gradient(145deg,#44301c,#151c22)}
+
+/* Primary attributes, compact and touch-friendly. */
+#sheet .attributes{align-self:start}
+#sheet .primaryAttributes{position:static;inset:auto;transform:none;width:auto;margin:16px 0 20px;padding:12px 10px;border:1px solid #ab875944;background:linear-gradient(145deg,#211a14aa,#0c151ccc);text-align:left}
+#sheet .primaryHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:8px;border-bottom:1px solid #ab875955}
+#sheet .primaryHeading h3,#sheet .combatStatHeading{position:static;margin:0 0 5px;font:600 17px Georgia;color:#ffe0a4;text-align:left}
+#sheet .pointBalance{text-align:right;min-width:55px}
+#sheet .pointBalance strong{display:block;font:700 25px Georgia;color:#aaa9a7}
+#sheet .pointBalance.hasPoints strong{color:#ffdb86;text-shadow:0 0 12px #ffc16a55}
+#sheet .primaryRow{display:grid;grid-template-columns:minmax(0,1fr) 28px 42px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff13;min-height:46px}
+#sheet .primaryRow:last-child{border-bottom:0}
+#sheet .primaryRow>div{min-width:0}
+#sheet .primaryRow strong{display:block;font:600 15px Georgia;color:#ffe0b0}
+#sheet .primaryRow small{display:block;line-height:1.25;font-size:10px;letter-spacing:0;margin-top:3px;color:#b6b3a9;overflow-wrap:break-word}
+#sheet .primaryRow b{text-align:center;font:700 16px Arial;color:#f6d79b}
+#sheet .primaryRow button{position:static;min-width:42px;min-height:42px;padding:0;border:1px solid #a78245;background:linear-gradient(#514029,#21190e);color:#ffdf97;font:700 25px Arial;line-height:1;border-radius:5px;flex:none}
+#sheet .primaryRow button:disabled{opacity:.32;cursor:default}
+#sheet .combatStatHeading{padding:5px 0;border-bottom:1px solid #ad885344}
+#sheet .progress i{display:block;height:100%;background:linear-gradient(90deg,#4cb5c9,#a7efe9);border-radius:3px}
+@media(max-width:720px){#sheet .primaryAttributes{margin:10px 0 16px;padding:10px}#sheet .primaryRow small{font-size:11px}#sheet .primaryRow{grid-template-columns:minmax(0,1fr) 30px 44px}#sheet .primaryRow button{min-width:44px;min-height:44px}}

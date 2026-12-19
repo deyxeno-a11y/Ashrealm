@@ -19,11 +19,44 @@ function gear(){
 }
 function gearKey(i){return i===1?'armor':i===5?'weapon':'item'+i}
 function equipped(i){return town.worn[i]!=null}
+// Primary attributes are allocated per character. Earned points are derived from level,
+ // so reconnects, repeat dialogs and old saves cannot duplicate the reward.
+const attributePointsPerLevel=3;
+const primaryAttributes=[
+ {key:'intellect',name:'Интеллект',description:'+1 маг. атака',bonuses:[[3,1]]},
+ {key:'strength',name:'Сила',description:'+1 физ. атака',bonuses:[[2,1]]},
+ {key:'dexterity',name:'Ловкость',description:'+1% шанс крита · +1% точность',bonuses:[[7,1],[9,1]]},
+ {key:'wisdom',name:'Мудрость',description:'+4 маны · +1 маг. защита',bonuses:[[1,4],[5,1]]},
+ {key:'agility',name:'Проворность',description:'+2% скорость атаки · +1% уклонение',bonuses:[[6,2],[10,1]]},
+ {key:'endurance',name:'Выносливость',description:'+5 здоровья · +1 физ. защита',bonuses:[[0,5],[4,1]]}
+];
+function primaryAttributeValue(key){return Math.max(0,Math.floor(Number(town.primaryAttributes?.[key])||0))}
+function earnedAttributePoints(){return Math.max(0,townProgress().level-1)*attributePointsPerLevel}
+function availableAttributePoints(){
+ const spent=primaryAttributes.reduce((sum,a)=>sum+primaryAttributeValue(a.key),0);
+ return Math.max(0,earnedAttributePoints()-spent);
+}
+function assignAttribute(key,index){
+ if(!primaryAttributes.some(a=>a.key===key)||availableAttributePoints()<1)return false;
+ const before=stats().hp;
+ town.primaryAttributes??={};
+ town.primaryAttributes[key]=primaryAttributeValue(key)+1;
+ keepTown();
+ // Reflect the new maximum HP and combat power immediately.
+ if(scene==='home'){maxHP=stats().hp;life=Math.min(maxHP,life+Math.max(0,maxHP-before));hud()}
+ showHero(index);
+ return true;
+}
+function primaryAttributePanel(){
+ const available=availableAttributePoints();
+ return '<section class="primaryAttributes"><div class="primaryHeading"><div><h3>Характеристики</h3><small>+3 очка за уровень</small></div><div class="pointBalance'+(available?' hasPoints':'')+'"><strong>'+available+'</strong><small>Свободно</small></div></div><div class="primaryRows">'+primaryAttributes.map(a=>'<div class="primaryRow"><div><strong>'+a.name+'</strong><small>'+a.description+'</small></div><b>'+primaryAttributeValue(a.key)+'</b><button type="button" data-attribute="'+a.key+'" aria-label="Повысить: '+a.name+'" '+(available?'':'disabled')+'>+</button></div>').join('')+'</div></section>';
+}
 function stats(worn=town.worn){
  const base=mage?[120,140,12,38,5,15,100,8,150,97,5]:[180,60,44,8,15,5,100,5,150,98,3]
  const values=base.slice()
+ for(const a of primaryAttributes)for(const [i,bonus] of a.bonuses)values[i]+=primaryAttributeValue(a.key)*bonus;
  for(const id of Object.values(worn)){let {k,n}=itemData(id);values[k]+=n}
- values[9]=Math.min(100,values[9])
+ values[9]=Math.min(100,values[9]);values[7]=Math.min(100,values[7]);values[10]=Math.min(100,values[10])
  let [hp,mp,atk,magic,def,res,speed,crit,mult,acc,dodge]=values
  let power=Math.round(hp+mp*.4+(def+res)*3+dodge*4+(mage?magic:atk)*5*speed/100*(1+crit*(mult-100)/10000)*acc/100)
  return {base,values,hp,mp,def,res,speed,crit,mult,acc,dodge,power,boost:values[mage?3:2]-base[mage?3:2]}
@@ -39,7 +72,8 @@ function showHero(index=5){
  const s=stats(), progress=townProgress()
  field('#playerName').textContent=heroName+' · '+classes[+mage]
  field('#might').innerHTML='<small>Боевая мощь</small>✦ '+s.power
- field('.attributes').innerHTML='<div class="lvl">Уровень '+progress.level+' <small>'+progress.current+' / '+progress.needed+' опыта</small></div><div class="progress"><i style="width:'+progress.percent+'%"></i></div>'+labels.map((l,i)=>({l,i})).filter(({i})=>!(mage&&i===2)).map(({l,i})=>'<div class="stat"><span>'+l+'</span><b>'+(s.values[i]>s.base[i]?'<em>+'+(s.values[i]-s.base[i])+unit(i)+'</em> ':'')+s.values[i]+unit(i)+'</b></div>').join('')
+ field('.attributes').innerHTML='<div class="lvl">Уровень '+progress.level+' <small>'+progress.current+' / '+progress.needed+' опыта</small></div><div class="progress"><i style="width:'+progress.percent+'%"></i></div>'+primaryAttributePanel()+'<h3 class="combatStatHeading">Боевые параметры</h3>'+labels.map((l,i)=>({l,i})).filter(({i})=>!(mage&&i===2)).map(({l,i})=>'<div class="stat"><span>'+l+'</span><b>'+(s.values[i]>s.base[i]?'<em>+'+(s.values[i]-s.base[i])+unit(i)+'</em> ':'')+s.values[i]+unit(i)+'</b></div>').join('')
+ field('.attributes').querySelectorAll('[data-attribute]').forEach(b=>b.onclick=()=>assignAttribute(b.dataset.attribute,index));
  let slots=field('.slots');slots.replaceChildren()
  slotNames.forEach((name,i)=>{
  let b=document.createElement('button'),active=equipped(i)

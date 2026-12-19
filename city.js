@@ -273,8 +273,15 @@ function showAshAscension(replay=false){
  modal.addEventListener('close',()=>{if(stop)stop();timers.forEach(clearTimeout);modal.remove();fireSanctum()},{once:true});
 }
 
+function newPathTalk(justFinished=false){
+ const points=availableAttributePoints(),reward=justFinished?'<p>Получено: '+lessonXP+' опыта · <strong>Уровень '+townProgress().level+'!</strong></p>':'';
+ panel('Аэлира · Новый путь','«Вот и начинается твой новый путь, Ученик пепла. Вальдхейм был лишь первым шагом. За его стенами лежат земли, где свет Первого Пламени почти угас. Тебе предстоит узнать, что скрывается за звонящим колоколом, отыскать следы исчезнувших хранителей и научиться противостоять тьме.<br><br>Но отныне силу будешь выбирать ты. С каждым уровнем ты получишь три очка характеристик. Направь их в интеллект, силу, ловкость, мудрость, проворность или выносливость. Каждый выбор изменит твой путь. Не бойся — у истинного наследника путь только начинается».'+reward+'<p>Свободные очки характеристик: <strong>'+points+'</strong></p>','Распределить очки',()=>{fireSanctum();showHero()});
+ content.querySelector('.questControls').classList.add('pathControls');
+ const other=document.createElement('button');other.type='button';other.textContent='Продолжить путь';other.onclick=()=>{info.close();fireSanctum()};content.querySelector('.questControls').append(other);
+ if(!justFinished){const replay=document.createElement('button');replay.type='button';replay.textContent='Вспомнить клятву';replay.onclick=()=>{info.close();showAshAscension(true)};content.querySelector('.questControls').append(replay)}
+}
 function flameLesson(){
- if(town.flameLesson){panel('Аэлира · Живое пламя','«Ты уже умеешь направлять искру. Помни: копьё оставляет огненную метку, а метеорит раскрывает её силу».','Вспомнить церемонию',()=>showAshAscension(true));return}
+ if(town.flameLesson){newPathTalk();return}
  panel('Аэлира · Живое пламя','«Ты уже призывал огонь инстинктивно. Теперь научись управлять им. Собери искру в ладони, направь её в цель и отпусти».','Начать обучение',flamePractice);
 }
 function flamePractice(){
@@ -301,7 +308,7 @@ function flamePractice(){
  spear.innerHTML='<svg viewBox="0 0 32 32"><path d="'+fireIcons[0]+'"/></svg>Огненное копьё';meteor.innerHTML='<svg viewBox="0 0 32 32"><path d="'+fireIcons[1]+'"/></svg>Метеоритный дождь';
  d.addEventListener('close',()=>{clearTimeout(timer);cancelAnimationFrame(frame);d.remove()},{once:true});d.querySelector('#lessonExit').onclick=()=>d.close();
  function cast(n){if(busy||stage!==n)return;busy=true;castAt=performance.now();spear.disabled=meteor.disabled=true;spear.classList.remove('ready');meteor.classList.remove('ready');const bolt=document.createElement('span');bolt.className=n===0?'lessonBolt':'lessonMeteor';target.append(bolt);bolt.style.display='none';if(typeof play==='function')play(n===0?440:110,.65);timer=setTimeout(()=>{bolt.remove();stage++;progress.textContent='Печать · '+stage+' / 2';target.classList.toggle('burn',stage===1);if(stage===1){hint.textContent='Аэлира: печать горит! Взорви метку метеоритом.';meteor.disabled=false;meteor.classList.add('ready')}else{target.classList.add('done');hint.textContent='Печать разрушена. Сочетание заклинаний освоено.';finish.hidden=false}busy=false},n===0?1150:1800)}
- spear.onclick=()=>cast(0);meteor.onclick=()=>cast(1);finish.onclick=()=>{if(stage!==2||town.flameLesson||town.quest<22)return;d.close();town.flameLesson=true;gainTownXP(lessonXP);keepTown();panel('Аэлира · Урок завершён','«Прекрасно. Теперь ты готов к испытанию стихии».<br><br>Получено: '+lessonXP+' опыта. <strong>Уровень '+townProgress().level+'!</strong>','Продолжить',fireSanctum)};d.showModal();
+ spear.onclick=()=>cast(0);meteor.onclick=()=>cast(1);finish.onclick=()=>{if(stage!==2||town.flameLesson||town.quest<22)return;d.close();town.flameLesson=true;gainTownXP(lessonXP);keepTown();newPathTalk(true)};d.showModal();
  const layer=d.querySelector('.lessonHero'),lc=layer.getContext('2d');
  function drawLesson(now){
   if(!d.open)return;
@@ -342,7 +349,7 @@ function fireOathTalk(){
  const intro='«Я Аэлира, хранительница Первого Пламени. Ты носишь искру, но ещё не умеешь слышать её голос. Здесь, за пределами Вальдхейма, огонь не подчиняется приказам. Он отвечает лишь тем, кто способен дать слово и сдержать его».';
  const oath='«Назови свою клятву, Пробуждённый. Не ради силы, не ради славы — ради тех, чей свет погаснет, если ты отвернёшься».<br><br><strong>Клятва пепла:</strong> «Я сохраню огонь, когда мир погрузится во тьму. Я не обращу его против невинных. Я пройду через пепел и не отступлю».';
  if(town.quest>=22&&!town.flameLesson){flameLesson();return}
- if(town.quest>=22){panel('Аэлира · Пепельная клятва','«Клятва услышана. Первый круг признал тебя. Отныне ты — Ученик пепла. Впереди испытание владения пламенем».','Вспомнить церемонию',()=>showAshAscension(true));return}
+ if(town.quest>=22){newPathTalk();return}
  panel('Аэлира · Хранительница Пламени',intro,'Слушать',()=>{
   panel('Аэлира · Первый круг',oath+'<p>Награда: '+oathXP+' опыта.</p>','Принести клятву',()=>{
    if(town.quest!==21)return;

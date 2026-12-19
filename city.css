@@ -245,3 +245,8 @@
 #info .questDialog .noviceRewardIcon{display:inline-flex!important;flex:0 0 40px!important;width:40px!important;height:40px!important;align-items:center!important;justify-content:center!important}
 #info .questDialog .noviceRewardIcon svg{width:38px!important;height:38px!important;max-width:none!important;max-height:none!important}
 #info .questDialog .noviceRewardIcon .goldCoin{display:inline-flex!important;width:38px!important;height:38px!important}
+
+/* The post-training dialogue has a primary action and optional secondary actions. */
+.questControls.pathControls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.questControls.pathControls #cityAction{margin:0}
+.questControls.pathControls button:not(#cityAction){display:block;float:none;width:100%;min-height:42px;padding:9px 12px;border:1px solid #98784d;border-radius:7px;background:#211b1b;color:#e9d3af;font:15px Georgia;text-align:center}
