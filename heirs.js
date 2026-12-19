@@ -34,7 +34,7 @@ function hud(){
 
 }
 function sceneTo(name){
- world.classList.remove('city');streets.hidden=true;document.getElementById('district')?.remove()
+ world.classList.remove('city','caer-veyl','fire-sanctum');streets.hidden=true;document.getElementById('district')?.remove()
  scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;battleAuto=false;actions.replaceChildren()
  attack=hit=foeHit=shake=swipe=-10;vfx=[];shield=0
  let early=['horde','boss'].includes(scene)

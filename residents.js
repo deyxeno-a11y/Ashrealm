@@ -3,12 +3,17 @@ const residents={
  'Кузница':['Бран','Мастер-кузнец','#f69d48','#2a1b1a','#997558','#823923'],
  'Врата':['Эрик','Капитан стражи','#94c8fa','#172134','#88a7ba','#334765'],
  'Храм':['Селена','Хранительница храма','#a995fe','#655678','#fff8eb','#504575'],
- 'Рынок':['Лейла','Торговка','#41d5b9','#181322','#695057','#116052']
+ 'Рынок':['Лейла','Торговка','#41d5b9','#181322','#695057','#116052'],
+ 'Восточные врата':['Рейнар','Командующий гарнизоном','#81bce7','#232d46','#b2bbc9','#263d56'],
+ 'Обсерватория':['Илария','Архивариус северных звёзд','#9ed8ee','#1e354d','#e8e1cb','#274d62'],
+ 'Алхимическая башня':['Нерис','Мастер эликсиров','#c9b3fa','#231940','#ccccdd','#544075'],
+ 'Горнило':['Дагран','Кузнец лунной стали','#f2a951','#35221b','#9f8d7b','#693e23'],
+ 'Торговые ряды':['Астрид','Караванная торговка','#f6d18a','#402329','#d49a62','#8d4929']
 }
 let serial=0
 function cameo(place){
  const [name,role,light,dark,shine,cloth]=residents[place],id='portrait'+serial++
- const smith=place==='Кузница',guard=place==='Врата',priest=place==='Храм',seller=place==='Рынок',man=smith||guard
+ const smith=place==='Кузница'||place==='Горнило',guard=place==='Врата'||place==='Восточные врата',priest=place==='Храм'||place==='Обсерватория',seller=place==='Рынок'||place==='Торговые ряды',man=smith||guard
  const skin=seller?'#c47b52':smith?'#cb8155':priest?'#fff1da':'#ffcca0'
  let out='<svg class="cameo" aria-hidden="true" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>'
  function gradient(key,arr){out+='<linearGradient id="'+id+key+'" x1="0" y1="0" x2="95%" y2="32%">'+arr.map((color,i)=>'<stop offset="'+i/(arr.length-1)+'" stop-color="'+color+'"/>').join('')+'</linearGradient>'}

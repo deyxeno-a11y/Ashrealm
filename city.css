@@ -250,3 +250,41 @@
 .questControls.pathControls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .questControls.pathControls #cityAction{margin:0}
 .questControls.pathControls button:not(#cityAction){display:block;float:none;width:100%;min-height:42px;padding:9px 12px;border:1px solid #98784d;border-radius:7px;background:#211b1b;color:#e9d3af;font:15px Georgia;text-align:center}
+
+/* Caer Veyl — independent northern city. */
+main.caer-veyl:before{background-image:var(--caer-city-art);background-size:cover;background-position:50% 50%;filter:saturate(.94) brightness(.97)}
+main.caer-veyl:after{background:linear-gradient(#040b15e6,transparent 22%,transparent 75%,#04101be8 98%)}
+#district.caerDistrict{--caer-gold:#c7b789}
+.caerTitle{position:absolute;left:0;right:0;bottom:15%;text-align:center;pointer-events:none;text-shadow:0 3px 8px black,0 0 18px #061729}
+.caerTitle small{display:block;font:10px Arial;letter-spacing:.24em;color:#b9d3e0;margin-bottom:3px}
+.caerTitle strong{display:block;font:400 clamp(26px,3.7vw,54px) Georgia;color:#f4e5c1}
+.caerNPCs{position:absolute;inset:22% 7% 22%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:12px}
+#district .caerNpc{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:8px;width:min(100%,205px);padding:7px 9px;border:1px solid #a9bac480;border-radius:8px;background:linear-gradient(125deg,#1e3844e8,#0b1520f5);box-shadow:0 4px 23px #020810a0;text-align:left;isolation:isolate;transition:filter .2s,box-shadow .2s;}
+#district .caerNpc:hover{box-shadow:0 0 20px var(--npc)}
+.caerNpc.caer-gate{grid-column:2;grid-row:1;align-self:start}
+.caerNpc.caer-forge{grid-column:1;grid-row:1;justify-self:start}
+.caerNpc.caer-archive{grid-column:3;grid-row:1;justify-self:end}
+.caerNpc.caer-alchemy{grid-column:1;grid-row:2;justify-self:start}
+.caerNpc.caer-market{grid-column:3;grid-row:2;justify-self:end}
+.caerPortrait{display:grid;place-items:center;width:clamp(48px,5vw,82px);aspect-ratio:1;flex:none;overflow:hidden;border-radius:50%;border:1px solid var(--npc);box-shadow:0 0 12px #426b8755;background:#1c2a39}
+.caerPortrait svg{display:block;width:100%;height:100%;margin:0;filter:none;stroke:none}
+.caerIdentity{display:block;min-width:0}
+.caerIdentity strong{display:block;font:600 clamp(14px,1.4vw,20px) Georgia;line-height:1.15;color:#e6f1f4}
+.caerIdentity small{display:block;font:clamp(10px,1vw,13px) Arial;margin-top:4px;color:#b8d0d9;white-space:normal}
+#district .caerNpc.activeQuest{border-color:#ebd291;box-shadow:0 0 20px #e4bd6366}
+.caerQuestMark{position:absolute;top:-10px;right:-6px;display:grid;place-items:center;width:23px;height:23px;background:#8d622a;border:1px solid #ffe0a2;color:#fff3d3;border-radius:50%;font:bold 15px Arial;box-shadow:0 0 14px #f0bc71;animation:questGlow 1.8s infinite alternate}
+#district.caerDistrict #belt button{background:linear-gradient(#294653,#10222d);border-color:#91adb6;color:#f2ebd7}
+#district.caerDistrict #xp span{background:linear-gradient(90deg,#488aaf,#b3f0ed)}
+#district.caerDistrict #task{border-right-color:#acdce8;background:linear-gradient(90deg,transparent,#142938ee)}
+.fireRealmFooter .caerTravel{border-color:#c5deed;background:linear-gradient(#364d62,#172736);color:#f1e8d2}
+@media(max-width:760px){
+ .caerNPCs{inset:26% 4% 20%;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #district .caerNpc{flex-direction:column;gap:3px;width:min(100%,101px);padding:5px 2px;text-align:center;min-height:73px}
+ .caerPortrait{width:clamp(40px,12vw,58px)}
+ .caerIdentity strong{font-size:13px}.caerIdentity small{font-size:10px;margin-top:3px}
+ .caerTitle{bottom:14%}.caerTitle strong{font-size:25px}
+ .caerTitle small{font-size:9px;letter-spacing:.12em}
+ main.caer-veyl:before{background-position:50% 50%}
+}
+@media(max-height:560px){.caerNPCs{inset:23% 8% 18%;gap:4px}.caerPortrait{width:clamp(32px,9vh,48px)}#district .caerNpc{padding:4px;gap:4px;flex-direction:row;min-height:0}.caerIdentity small{font-size:9px}.caerTitle{bottom:11%}.caerTitle strong{font-size:18px}.caerTitle small{display:none}}
+@media(prefers-reduced-motion:reduce){.caerQuestMark{animation:none}}

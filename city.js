@@ -31,7 +31,7 @@ function panel(title,body,label,fn){
  const isAelira=title.startsWith('Аэлира ·');
  const place=Object.keys(residents).find(p=>title.includes(residents[p][0])||title.includes(p))||'Таверна'
  const [name,role,color]=isAelira?['Аэлира','Хранительница Первого Пламени','#ed8b42']:residents[place]
- content.innerHTML='<div class="questDialog" style="--npc-color:'+color+'"><div class="questDialogHead"><div class="questPortrait">'+(isAelira?aeliraPortrait():cameo(place))+'</div><div class="questIdentity"><span class="questOverline">ASHREALM · '+(isAelira?'СВЯТИЛИЩЕ ПЛАМЕНИ':'ВАЛЬДХЕЙМ')+'</span><h2>'+name+'</h2><small>'+role+'</small></div></div><div class="questBody"><span class="questChapter">✦ '+title+'</span><div class="questSpeech">'+body+'</div></div><div class="questControls"></div></div>'
+ content.innerHTML='<div class="questDialog" style="--npc-color:'+color+'"><div class="questDialogHead"><div class="questPortrait">'+(isAelira?aeliraPortrait():cameo(place))+'</div><div class="questIdentity"><span class="questOverline">ASHREALM · '+(isAelira?'СВЯТИЛИЩЕ ПЛАМЕНИ':world.classList.contains('caer-veyl')?'КАЭР-ВЕЙЛ':'ВАЛЬДХЕЙМ')+'</span><h2>'+name+'</h2><small>'+role+'</small></div></div><div class="questBody"><span class="questChapter">✦ '+title+'</span><div class="questSpeech">'+body+'</div></div><div class="questControls"></div></div>'
  if(label){let el=document.createElement('button');el.id='cityAction';el.textContent=label;el.onclick=()=>{info.close();fn?.()};content.querySelector('.questControls').append(el)}
  info.showModal()
 }
@@ -175,7 +175,7 @@ function layoutSanctum(){
 }
 function fireSanctum(){
  installSanctumStyle();
- world.classList.add('fire-sanctum');world.classList.remove('city');
+ world.classList.add('fire-sanctum');world.classList.remove('city','caer-veyl');
  chapter.textContent='Круг Пепельной Клятвы';
  const d=document.querySelector('#district');if(!d)return;
  d.innerHTML='<div class="fireRealmHeader"><span>ГЛАВА II · КРУГ ПЕПЕЛЬНОЙ КЛЯТВЫ</span><strong>Святилище Первого Пламени</strong></div><div class="fireRealmLore">Ты прошёл через огонь и пепел. Теперь пламя ждёт твоего ответа.</div><button class="fireOathNpc" type="button"><span class="fireOathPortrait" style="display:block;overflow:hidden;flex:none">'+aeliraPortrait()+'</span><strong>Аэлира</strong><small>Хранительница Первого Пламени</small><em>Поговорить</em></button><div class="fireRealmFooter"><button type="button" id="fireHero">Герой</button><button type="button" id="fireBag">Инвентарь</button><button type="button" id="fireReturn">Вальдхейм</button></div>';
@@ -184,6 +184,7 @@ function fireSanctum(){
  d.querySelector('.fireOathNpc').onclick=fireOathTalk;
  d.querySelector('#fireHero').onclick=()=>showHero();
  d.querySelector('#fireBag').onclick=()=>bag();
+ if(town.flameLesson){const travel=document.createElement('button');travel.type='button';travel.textContent='Каэр-Вейл';travel.className='caerTravel';travel.onclick=enterCaerVeyl;d.querySelector('.fireRealmFooter').append(travel)}
  d.querySelector('#fireReturn').onclick=()=>{world.classList.remove('fire-sanctum');town.fireReturn=true;keepTown();home()};
 }
 
@@ -277,7 +278,7 @@ function newPathTalk(justFinished=false){
  const points=availableAttributePoints(),reward=justFinished?'<p>Получено: '+lessonXP+' опыта · <strong>Уровень '+townProgress().level+'!</strong></p>':'';
  panel('Аэлира · Новый путь','«Вот и начинается твой новый путь, Ученик пепла. Вальдхейм был лишь первым шагом. За его стенами лежат земли, где свет Первого Пламени почти угас. Тебе предстоит узнать, что скрывается за звонящим колоколом, отыскать следы исчезнувших хранителей и научиться противостоять тьме.<br><br>Но отныне силу будешь выбирать ты. За каждый новый уровень ты получишь одно очко характеристик. Позже сможешь получить дополнительные очки с помощью особых эликсиров. Направь их в интеллект, силу, ловкость, мудрость, проворность или выносливость. Каждый выбор изменит твой путь. Не бойся — у истинного наследника путь только начинается».'+reward+'<p>Свободные очки характеристик: <strong>'+points+'</strong></p>','Распределить очки',()=>{fireSanctum();showHero()});
  content.querySelector('.questControls').classList.add('pathControls');
- const other=document.createElement('button');other.type='button';other.textContent='Продолжить путь';other.onclick=()=>{info.close();fireSanctum()};content.querySelector('.questControls').append(other);
+ const other=document.createElement('button');other.type='button';other.textContent='Отправиться в Каэр-Вейл';other.onclick=()=>{info.close();enterCaerVeyl()};content.querySelector('.questControls').append(other);
  if(!justFinished){const replay=document.createElement('button');replay.type='button';replay.textContent='Вспомнить клятву';replay.onclick=()=>{info.close();showAshAscension(true)};content.querySelector('.questControls').append(replay)}
 }
 function flameLesson(){
@@ -380,6 +381,7 @@ function tavern(){
  panel('Мира · Таверна',town.quest===5?'«За воротами появилась тень. Уничтожь её и возвращайся ко мне».':'«Теперь ты знаешь жителей Вальдхейма. Скоро откроется следующая глава».')
 }
 function gate(){
+ if(town.flameLesson){panel('Эрик · Дорога в Каэр-Вейл','«На востоке, за перевалом, стоит Каэр-Вейл. Путь открыт для тех, кто принял клятву. Если пожелаешь, можешь ещё раз испытать себя против тени здесь».','В Каэр-Вейл',enterCaerVeyl);const hunt=document.createElement('button');hunt.textContent='За старые ворота';hunt.onclick=()=>{info.close();trial()};content.querySelector('.questControls').classList.add('pathControls');content.querySelector('.questControls').append(hunt);return}
  if(town.quest===2){panel('Северные врата · Древний переход','«Осколок посоха открыл портал в заброшенное святилище. Страж алтаря ждёт тебя».','Войти в портал',()=>miniBossTrial());return}
  if(town.quest<5){panel('Северные врата','«Прежде чем выходить из города, закончи вводные задания. Тебя ждут жители Вальдхейма».');return}
  if(town.quest===13){panel('Северные врата · Опушка Вальдхейма','«За воротами слышен волчий вой. Здесь можно добыть кожу для перчаток Брана».<br><br>Каждый побеждённый молодой волк оставляет один обрезок кожи.','Отправиться на опушку',wolfTrial);return}
@@ -405,6 +407,7 @@ function home(){
  migratePack()
  migrateTownXP();migrateAttributeBudget();refreshTownProgress();chapter.textContent='Вальдхейм'
  life=maxHP=stats().hp;enemy=0;maxBoss=1;hud()
+ if(town.location==='caer-veyl'&&town.flameLesson){renderCaerVeyl();return}
  // Class is shown by character identity; HP text stays compact inside the health bar.
  let d=document.createElement('div');d.id='district';world.append(d)
  d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота</span></div><div id="title">Вальдхейм</div><div id="belt"></div><div id="xp"><span style="width:'+townProgress().percent+'%"></span></div>'
