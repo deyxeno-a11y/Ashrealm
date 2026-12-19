@@ -205,24 +205,56 @@ function demon(m){
  if(m.type==='necromancer'){ring(0,0,26,'#80e6aa88',1.5,0,time%tau)}
  glow(0,0,26,color+'42');
  at(0,0,Math.atan2(-m.y,-m.x)-pi/2);
- for(const side of [-1,1]){at(0,0);c.scale(side,1);
- const f=Math.sin(time*10+m.phase)*7;
- poly([2,2,8,-9,25,-15+f,19,-4+f,20,3+f,13,1+f,10,6,3,4],'#0a0513');
- poly([6,0,10,-7,23,-13+f,15,-5+f,18,0+f,12,-2+f,10,4],boss?'#913819':'#722042');
- line([4,2,9,-8,24,-14+f,17,-4+f],color,1.25);
- line([9,-8,13,-2+f],color,1);
- poly([1,0,7,-11,6,6,1,10],'#171022');line([3,0,7,-10,6,4],'#ac677b');
- line([1,5,5,3],color,2);end()}
- poly([0,-12,4,-2,0,3,-4,-2],color);
+
+ // Distinct enemy silhouettes rather than recolored bats.
+ const bob=Math.sin(time*5+m.phase)*2;
+ const dark='#101525';
+ if(m.type==='hunter'){
+  // Lean four-legged beast with lunging claws and pointed ears.
+  poly([-17,8,-12,-8,0,-15,15,-7,19,8,7,15,-12,15],dark);
+  poly([-11,-10,-17,-25,-3,-16,4,-24,13,-10],color);
+  for(const side of [-1,1]){poly([side*9,5,side*20,16+bob,side*15,20,side*4,12],color);dot(side*6,-7,2,'#fff2b8')}
+  poly([-6,12,0,21,6,12],color);
+ }else if(m.type==='guardian'){
+  // Heavy armored golem with broad shoulders and a stone shield.
+  poly([-18,-14,-9,-23,10,-23,20,-14,16,16,-16,16],dark);
+  poly([-19,-13,-9,-20,9,-20,19,-13,12,-6,-12,-6],color);
+  poly([-10,-4,10,-4,13,13,0,20,-13,13], '#5a5465');
+  for(const side of [-1,1]){poly([side*16,-12,side*26,-8,side*24,13,side*13,11], '#777080');line([side*17,-8,side*22,8],color,3)}
+  dot(-5,-12,2,'#fff1bc');dot(5,-12,2,'#fff1bc');ring(0,5,7,color,2);
+ }else if(m.type==='cultist'){
+  // Floating robed spellcaster, no wings.
+  poly([-12,-13,0,-24,12,-13,20,20,0,13,-20,20],dark);
+  poly([-12,-13,0,-24,12,-13,7,1,-7,1],color);
+  poly([-16,8,0,1,16,8,19,20,-19,20],'#322044');
+  dot(-4,-11,2,'#fff');dot(4,-11,2,'#fff');
+  for(const side of [-1,1]){line([side*12,0,side*24,8+bob],color,4);glow(side*24,8+bob,9,color)}
+ }else if(m.type==='frost'){
+  // Six-point crystalline elemental.
+  for(let j=0;j<6;j++){const t=j*tau/6+time*.15;poly([Math.cos(t-.23)*8,Math.sin(t-.23)*8,Math.cos(t)*27,Math.sin(t)*27,Math.cos(t+.23)*8,Math.sin(t+.23)*8],j%2?'#b8faff':color)}
+  poly([0,-13,12,0,0,14,-12,0],'#e4ffff');dot(0,0,4,'#2b9cc8');
+ }else if(m.type==='necromancer'){
+  // Skeletal sorcerer with staff and hovering skull.
+  poly([-13,18,-9,-9,0,-19,9,-9,13,18], '#21362f');
+  poly([-10,-9,0,-22,10,-9,6,1,-6,1],color);
+  ring(0,-10,9,'#c4e6b2',2);dot(-4,-10,2,color);dot(4,-10,2,color);
+  line([13,16,19,-22], '#b5a88a',3);glow(19,-22,12,color);
+  for(let j=0;j<3;j++){const t=time*2+j*tau/3;dot(Math.cos(t)*17,Math.sin(t)*9+3,3,color)}
+ }else{
+  // Ethereal armored phantom with trailing wisps.
+  poly([-13,-14,0,-23,13,-14,11,6,19,19,0,13,-19,19,-11,6], '#24203c');
+  poly([-12,-14,0,-23,12,-14,7,-4,-7,-4],color);
+  dot(-4,-12,2,'#fff');dot(4,-12,2,'#fff');
+  for(let j=0;j<3;j++){const x=(j-1)*10;line([x,10,x+Math.sin(time*4+j)*5,24+bob],color,2)}
+ }
+ // Level-specific armor/crest, clearly visible even at arena zoom.
  if(variant>1){
   const spikes=2+variant%5;
-  for(let j=0;j<spikes;j++){
-   const xx=(j-(spikes-1)/2)*6;
-   poly([xx-3,-12,xx,-22-(variant%6)*2,xx+3,-12],`hsl(${hue},78%,${45+variant%20}%)`)
-  }
-  if(variant%3===0){poly([-10,6,-18,14,-9,10],color);poly([10,6,18,14,9,10],color)}
-  if(variant%4===0){ring(0,-5,12,`hsla(${hue},90%,80%,.8)`,2)}
- }end();
+  for(let j=0;j<spikes;j++){const xx=(j-(spikes-1)/2)*7;poly([xx-3,-19,xx,-27-(variant%6)*2,xx+3,-19],`hsl(${hue},85%,65%)`)}
+  if(variant%3===0){ring(0,3,12,`hsl(${hue},85%,70%)`,2)}
+  if(variant%4===0){for(const side of [-1,1])poly([side*13,1,side*24,-4,side*21,12],color)}
+ }
+ end();
  if(boss||m.hp<m.max){line([-13,-23,13,-23],'#140614',3);line([-13,-23,-13+26*m.hp/m.max,-23],color,2)}
  c.globalAlpha=1;end()
 }
