@@ -185,6 +185,9 @@ function step(dt){
 }
 function demon(m){
  const boss=m.boss;at(m.x,m.y);attackingPose(c,m,time);if(boss)c.scale(2.35,2.35);
+ // Character-sized enemies with a grounded shadow and articulated animation.
+ c.save();c.scale(1.28,1.28);c.fillStyle='#02071188';c.beginPath();c.ellipse(0,19,23,8,0,0,tau);c.fill();c.restore();
+ c.scale(1.22,1.22);
  glow(0,6,25,'#03030bed');c.translate(0,Math.sin(time*4+m.phase)*3-5);
  if(m.frozen>time){glow(0,0,29,'#56dbff');ring(0,0,18,'#caffff',1.4)}const palette={hunter:'#ff3466',guardian:'#d5a66c',cultist:'#b16bff',frost:'#6feaff',necromancer:'#88e29b',phantom:'#c391ff'};
  const color=m.frozen>time?'#98fcff':m.flash>time?'#ffffff':boss?'#ff9249':palette[m.type]||'#ff3466';
@@ -285,6 +288,34 @@ function demon(m){
   dot(-3,-12,2.5,'#f8baff');dot(3,-12,2.5,'#f8baff');
   ring(0,2,16,'#b39cff',1,0,time%tau);
  }
+ // Fine material detailing: highlights, engraved armor, animated eyes and particles.
+ c.save();
+ if(m.type==='hunter'){
+  line([-15,-7,-9,-13,-1,-14,7,-10],'#cf8d95',1.6);
+  for(let j=0;j<3;j++){line([-14+j*7,3,-10+j*7,10],'#c66a78',1.3)}
+  for(const side of [-1,1]){line([side*12,16+gait*side,side*16,21+gait*side],'#f1b4a2',1.4)}
+ }else if(m.type==='guardian'){
+  for(const side of [-1,1]){line([side*13,-15,side*19,-10,side*18,-1],'#c7b5a1',1.6);line([side*9,15,side*14,21],'#aeb5c2',1.4)}
+  line([-7,-2,0,1,7,-2],'#b4a99c',1.5);
+  for(let j=0;j<3;j++)dot(Math.cos(time*2+j*2.1)*9,4+Math.sin(time*2+j*2.1)*8,1.5,'#ffd29a');
+ }else if(m.type==='cultist'){
+  line([-10,-9,0,-22,10,-9],'#c28dcd',1.6);
+  for(let j=0;j<3;j++){line([-10+j*7,13,-8+j*7,20],'#a37bb4',1.2)}
+  ring(0,7,5,'#d4a4ee',1.5,0,time%tau);
+ }else if(m.type==='frost'){
+  line([-10,-13,0,-23,10,-13],'#f2ffff',1.5);
+  for(let j=0;j<4;j++){const a=j*pi/2+time*.6;dot(Math.cos(a)*30,Math.sin(a)*30,1.8,'#e5ffff')}
+  line([-11,6,0,17,11,6],'#b9f6ff',1.5);
+ }else if(m.type==='necromancer'){
+  line([-11,-8,-7,7,-13,19],'#a1c4a9',1.4);
+  for(let j=0;j<3;j++){line([-5+j*5,6,-7+j*5,15],'#b7b5a0',1.2)}
+  ring(22,-30,10,'#91eab7',1,0,time%tau);
+ }else{
+  line([-12,-8,0,-20,12,-8],'#c9b8f5',1.6);
+  for(let j=0;j<4;j++){const a=j*pi/2+time*.9;dot(Math.cos(a)*23,Math.sin(a)*17,1.5,'#c8b4ff')}
+  line([-9,6,0,13,9,6],'#a78cda',1.4);
+ }
+ c.restore();
  // Level-specific armor/crest, clearly visible even at arena zoom.
  if(variant>1){
   const spikes=2+variant%5;
