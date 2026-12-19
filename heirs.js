@@ -240,10 +240,19 @@ function act(i,danger){
  })
  })
 }
-menu.onclick=()=>{
- content.innerHTML='<h2>Меню</h2>';
- info.showModal();
+const dungeonGateIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 43V23C6 12 14 5 24 5s18 7 18 18v20H6Z" fill="#43382d" stroke="#d4ae69" stroke-width="2"/><path d="M15 43V24a9 9 0 0 1 18 0v19Z" fill="#100e16" stroke="#d4ae69" stroke-width="2"/><path d="M6 28h9M6 36h9m18-8h9m-9 8h9M9 15l8 5M39 15l-8 5M24 5v10M19 43V28m5 15V25m5 18V28" stroke="#b69b6a" stroke-width="1.7"/><path d="M15 30h18m-18 7h18" stroke="#c39b59"/><path d="M20 6l4-3 4 3-4 6Z" fill="#f4cc82" stroke="#f4cc82"/></svg>';
+const dungeonNames=['Склеп Пепла','Забытые катакомбы','Логово Теней','Ледяная цитадель','Бездна Падших'];
+function gameMenu(){
+ content.innerHTML='<div class="gameMenuView"><h2>Меню</h2><button class="gameMenuEntry" type="button" id="openDungeons">'+dungeonGateIcon+'<span>Подземелья</span></button></div>';
+ content.querySelector('#openDungeons').onclick=()=>{play(488,.2);showDungeonMenu()};
+ if(!info.open)info.showModal();
 }
+function showDungeonMenu(){
+ const level=town&&heroName?townProgress().level:0;
+ content.innerHTML='<div class="gameMenuView"><button class="dungeonBack" type="button">‹ Меню</button><div class="dungeonHeading">'+dungeonGateIcon+'<h2>Подземелья</h2></div><p class="dungeonRule">С 10 уровня · Возрождение боссов: 20 мин.</p><p class="dungeonStatus">'+(level>=10?'Достигнут 10 уровень. Вход откроется после добавления боссов.':'Подземелья открываются на 10 уровне.' )+'</p><div class="dungeonList">'+dungeonNames.map(name=>'<div class="dungeonRow">'+dungeonGateIcon+'<div><strong>'+name+'</strong><small>Ур. 10 · В разработке</small></div></div>').join('')+'</div></div>';
+ content.querySelector('.dungeonBack').onclick=gameMenu;
+}
+menu.onclick=gameMenu;
 closeInfo.onclick=()=>info.close()
 skip.onclick=wake
 function start(){
