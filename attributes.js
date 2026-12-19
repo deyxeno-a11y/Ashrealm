@@ -13,7 +13,7 @@ export function attributes(id,level=1,bonus=0,rage=false){
  return {
   name:base.name,level,base:base.unit,rage,
   health:base.health+steps*75,mana:({mage:350,archer:250,warrior:200}[id]+steps*15),defense:base.defense+steps*2,
-  attack:base.attack*(1+steps*.15+bonus)*(rage?1.5:1),
+  attack:base.attack*(1+steps*.15)*(rage?1.5:1),
   skillDamage:0,cooldownReduction:0,speed,rate,recovery,windup:1/rate-recovery,chance:base.chance,multiplier:base.multiplier
  }
 }
