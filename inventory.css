@@ -132,3 +132,38 @@
 #inventory #cells button,#inventory #cells button[aria-pressed="true"]{border:1px solid #39424e!important;border-radius:8px!important;box-shadow:none!important;outline:0!important;background:#0b121c!important}
 #inventory #cells button::before{content:none!important;display:none!important}
 #inventory #cells button[aria-pressed="true"]{border-color:#c6a26c!important;box-shadow:inset 0 0 0 1px #c6a26c!important}
+
+/* FIX: grid rows must not compress 60 slots into the viewport height */
+#inventory #cells{grid-auto-flow:row;grid-template-rows:none;align-content:start;align-items:start}
+#inventory #cells>*{min-height:0;min-width:0;box-sizing:border-box;position:relative}
+@media(max-width:760px) and (orientation:portrait){
+ #inventory #cells{
+  --slot-size:calc((100vw - 54px)/5);
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-auto-rows:var(--slot-size)!important;
+  align-content:start!important;
+  align-items:start!important;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+ }
+ #inventory #cells>*{
+  width:100%;
+  height:var(--slot-size)!important;
+  min-height:var(--slot-size)!important;
+  max-height:var(--slot-size)!important;
+  aspect-ratio:auto!important;
+  align-self:start;
+ }
+}
+@media(max-width:760px) and (orientation:landscape){
+ #inventory #cells{
+  --slot-size:calc((100vw - 300px)/7);
+  grid-auto-rows:var(--slot-size)!important;
+  align-content:start!important;
+ }
+ #inventory #cells>*{
+  height:var(--slot-size)!important;
+  min-height:var(--slot-size)!important;
+  aspect-ratio:auto!important;
+ }
+}
