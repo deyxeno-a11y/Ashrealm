@@ -23,6 +23,20 @@ function itemData(id){
  ][id-12]
  return {id,name,cost,k,n,slot,rarity,bonus:labels[k]+' +'+n+unit(k)}
 }
+function betterGear(){
+ if(!town||!Array.isArray(town.pack))return [];
+ const base=stats().power;
+ return town.pack.map(itemData).filter(x=>town.worn[x.slot]!==x.id&&stats({...town.worn,[x.slot]:x.id}).power>base).sort((a,b)=>{
+  const da=stats({...town.worn,[a.slot]:a.id}).power-base,db=stats({...town.worn,[b.slot]:b.id}).power-base;
+  return db-da;
+ });
+}
+function equipBetter(id){
+ if(!town.pack.includes(id))return;
+ const x=itemData(id),gain=stats({...town.worn,[x.slot]:id}).power-stats().power;
+ if(gain<=0)return;
+ town.worn[x.slot]=id;keepTown();home();play(640);
+}
 function purchase(id){
  const {slot,cost}=itemData(id)
  if(town.pack.includes(id)||town.pack.length>=60||town.gold<cost)return
@@ -114,7 +128,7 @@ function drawBag(message=''){
  let on=town.worn[x.slot]===x.id
  cell.style.setProperty('--edge',colors[x.rarity]);cell.title=x.name+' · '+x.bonus
  cell.setAttribute('aria-label',x.name+(on?' · Надето':''));cell.setAttribute('aria-pressed',x.id===chosen)
- cell.innerHTML=symbolFor(x.slot,x.id)+(on?'<b>✓</b>':'')
+ cell.innerHTML=symbolFor(x.slot,x.id)+(on?'<b>✓</b>':stats({...town.worn,[x.slot]:x.id}).power>stats().power?'<b title="Улучшение">↑</b>':'')
  cell.onclick=()=>{chosen=x.id;drawBag()}
  }
  if(chosen==null){side.textContent=town.pack.length?'В этой категории нет вещей.':'Инвентарь пуст. Загляни к кузнецу или на рынок.';return}
