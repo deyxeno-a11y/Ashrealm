@@ -17,6 +17,12 @@ export function attributes(id,level=1,bonus=0,rage=false){
   speed,rate,recovery,windup:1/rate-recovery,chance:base.chance,multiplier:base.multiplier
  }
 }
+// Permanent power: expected basic DPS plus effective survivability.
+export function combatPower(stats){
+ const stable=stats.rage?{...stats,attack:stats.attack/1.5,rate:stats.rate*.68}:stats;
+ const dps=stable.attack*stable.rate*(1+stable.chance*(stable.multiplier-1));
+ return Math.round(dps*2+stable.health*.35+stable.defense*5);
+}
 export function hit(stats,power,roll){
  const crit=roll<stats.chance;
  return {crit,value:Math.round(power/stats.base*stats.attack*(crit?stats.multiplier:1))}
@@ -46,7 +52,7 @@ export function showSheet(stats,xp=0,hp=stats.health){
  $('sheetTitle').textContent=stats.name+' · Ур. '+stats.level;
  $('characterName').textContent=stats.name;
  $('characterLevel').textContent='Уровень '+stats.level;
- $('characterPower').textContent=Math.round(stats.attack+stats.health/10+stats.defense*3);
+ $('characterPower').textContent=combatPower(stats).toLocaleString('ru-RU');
  characterPortrait(stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior');
  $('sheetXP').textContent='Опыт  '+xp+' / '+stats.level*95+(stats.rage?'   ·   Берсерк':'');
  const rows=[
