@@ -64,7 +64,8 @@ function starterQuestTalk(npc){
  const has=resource[step.material]||0;
  const isCraft=step.craft!==undefined;
  const reward=step.item!==undefined?questRewardBox(step):'<div class="questReward"><div class="questRewardInfo"><span>НАГРАДА ЗА ЗАДАНИЕ</span><strong>'+step.reward+'</strong></div></div>';
- const canClaim=step.item===undefined||town.pack.includes(step.item)||town.pack.length<60;
+ const grantedId=isCraft?step.craft:step.item;
+ const canClaim=grantedId===undefined||town.pack.includes(grantedId)||town.pack.length<60;
  const body=step.text+'<br><br>'+reward+(isCraft?'<p>На складе: '+has+' / '+step.amount+' · '+starterMaterialName(step.material)+'</p>':'');
  panel(step.who+' · '+step.title,body,isCraft?'Изготовить':step.material?'Получить материалы':'Получить награду',()=>{
   if(town.quest!==q)return;
