@@ -1,13 +1,13 @@
 import {goldAmount} from './currency.js?v=1';
-import {equipment,icon,gear,gearStats,equip,delta,breakthrough} from './equipment.js?v=16';
+import {equipment,icon,gear,gearStats,equip,delta,breakthrough} from './equipment.js?v=17';
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,combatPower} from './attributes.js?v=power2';
-import {startCity} from './city.js?v=20261220-unique1';
+import {startCity} from './city.js?v=20261220-distinct1';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
-import mage from './mage.js?v=20261220-unique1';
-import archer from './archer.js?v=20261220-unique1';
-import warrior from './warrior.js?v=20261220-unique1';
+import mage from './mage.js?v=20261220-distinct1';
+import archer from './archer.js?v=20261220-distinct1';
+import warrior from './warrior.js?v=20261220-distinct1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
