@@ -20,18 +20,55 @@ style.textContent=`
 #forestClearing .forestHero{position:absolute;z-index:1;left:50%;bottom:17%;transform:translateX(-50%);height:39%;width:24%;opacity:.9;background:url('heroes.webp') center center/contain no-repeat;filter:drop-shadow(0 12px 14px #000c);pointer-events:none}
 @media(max-width:650px){#forestClearing .forestNodes{inset:29% 3% 27%;gap:5px}#forestClearing .forestNode{width:32%;min-height:80px;padding:7px 3px;font-size:12px}#forestClearing .forestHero{height:34%;bottom:19%;width:38%}#forestClearing .forestBottom{left:3%;right:3%;bottom:2%;padding:7px;gap:7px}#forestClearing .forestBottom p{font-size:11px}#forestClearing .forestBack{padding:7px}#forestClearing .forestTop{top:2%}}
 `;
-document.head.append(style);
+style.textContent+=`
+#forestClearing .farmHud{position:absolute;z-index:4;top:13%;right:4%;padding:10px 13px;background:#091914dd;border:1px solid #ac915d;font:13px/1.5 Arial,sans-serif;max-width:45%;text-align:right}
+#forestClearing .farmControls{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}
+#forestClearing .farmControls button{padding:7px 11px;background:#293d30;border:1px solid #b89d67;font:13px Arial,sans-serif}
+#forestClearing .farmEnemy{position:absolute;z-index:2;bottom:31%;right:23%;font-size:clamp(38px,8vw,88px);filter:drop-shadow(0 8px 10px #000);animation:farmBreath 2s ease-in-out infinite alternate}
+#forestClearing .farmEnemy.hit{animation:farmHit .24s ease-out}
+@keyframes farmBreath{to{transform:translateY(-7px)}}@keyframes farmHit{to{transform:translateX(18px);filter:brightness(2)}}
+@media(max-width:650px){#forestClearing .farmHud{top:13%;right:3%;font-size:11px;max-width:53%}#forestClearing .farmEnemy{right:17%;bottom:32%}}
+`;document.head.append(style);
 window.enterForestClearing=function(){
  if(typeof sceneTo==='function')sceneTo('home');
  document.getElementById('district')?.remove();
  const world=document.getElementById('world');
  world.classList.remove('city','temple','wolf-glade');
- document.getElementById('forestClearing')?.remove();
+ window.__stopForestFarm?.();document.getElementById('forestClearing')?.remove();
  const root=document.createElement('div');root.id='forestClearing';
- root.innerHTML='<div class="forestHero"></div><div class="forestTop"><div><div class="forestSubtitle">ФАРМ-ЗОНА · ВАЛЬДХЕЙМ</div><h2>Лесная опушка</h2><div class="forestSubtitle">Лесная поляна · Уровень 10+</div></div><button class="forestBack" type="button" data-return>↩ В город</button></div><div class="forestNodes"><button class="forestNode" data-node="0"><span class="forestEmblem">🌿</span>Цветущая поляна<small>Сбор ресурсов · скоро</small></button><button class="forestNode" data-node="1"><span class="forestEmblem">🐺</span>Волчьи угодья<small>Охота · скоро</small></button><button class="forestNode" data-node="2"><span class="forestEmblem">🌲</span>Лесная чаща<small>Элита · скоро</small></button></div><div class="forestBottom"><p id="forestDescription">Первая фарм-зона за северными воротами Вальдхейма. Выбери участок леса. Боевая система и награды будут подключены следующим этапом.</p><button type="button" data-return>В город</button></div>';
+ root.innerHTML='<div class="forestHero"></div><div class="farmEnemy" id="farmEnemy" hidden>🐺</div><div class="farmHud"><div id="farmStats">Побед: 0 · Добыча: 0 золота</div><div id="farmTarget">Выбери участок</div><div class="farmControls"><button id="farmAttack" type="button" disabled>Атака</button><button id="farmAuto" type="button" disabled>Автофарм</button></div></div><div class="forestTop"><div><div class="forestSubtitle">ФАРМ-ЗОНА · ВАЛЬДХЕЙМ</div><h2>Лесная опушка</h2><div class="forestSubtitle">Лесная поляна · Уровень 10+</div></div><button class="forestBack" type="button" data-return>↩ В город</button></div><div class="forestNodes"><button class="forestNode" data-node="0"><span class="forestEmblem">🌿</span>Цветущая поляна<small>Сбор ресурсов · ур. 10+</small></button><button class="forestNode" data-node="1"><span class="forestEmblem">🐺</span>Волчьи угодья<small>Охота · ур. 10+</small></button><button class="forestNode" data-node="2"><span class="forestEmblem">🌲</span>Лесная чаща<small>Элита · ур. 12+</small></button></div><div class="forestBottom"><p id="forestDescription">Первая фарм-зона за северными воротами Вальдхейма. Выбери участок леса. Выбери участок и начни охоту. За победы начисляются опыт и золото.</p><button type="button" data-return>В город</button></div>';
  world.append(root);
- root.querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>{root.remove();world.classList.add('city');home()});
- const descriptions=['Тихая поляна — будущий участок сбора ресурсов.','Волчьи угодья — будущий боевой спот. Здесь будут противники и автофарм.','Лесная чаща — будущий участок с элитными врагами.'];
- root.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{root.querySelector('#forestDescription').textContent=descriptions[Number(b.dataset.node)];root.querySelectorAll('[data-node]').forEach(n=>n.classList.remove('selected'));b.classList.add('selected')});
+ const nodes=[
+ {name:'Лесные заросли',enemy:'🌿',hp:45,gold:2,xp:3,level:10},
+ {name:'Молодой волк',enemy:'🐺',hp:75,gold:5,xp:6,level:10},
+ {name:'Лесной хищник',enemy:'🐻',hp:145,gold:12,xp:12,level:12}
+ ];
+ let selected=-1,hp=0,kills=0,earned=0,auto=false,timer=null,lastAttack=0;
+ const enemy=root.querySelector('#farmEnemy'),statsEl=root.querySelector('#farmStats'),targetEl=root.querySelector('#farmTarget'),attackBtn=root.querySelector('#farmAttack'),autoBtn=root.querySelector('#farmAuto'),description=root.querySelector('#forestDescription');
+ const stop=()=>{auto=false;clearInterval(timer);timer=null;autoBtn.textContent='Автофарм'};
+ window.__stopForestFarm=stop;
+ const leave=()=>{stop();root.remove();world.classList.add('city');home()};
+ root.querySelectorAll('[data-return]').forEach(b=>b.onclick=leave);
+ function refresh(){if(selected<0)return;const n=nodes[selected];enemy.hidden=false;enemy.textContent=n.enemy;targetEl.textContent=n.name+' · HP '+Math.max(0,hp)+' / '+n.hp;statsEl.textContent='Побед: '+kills+' · Добыча: '+earned+' золота';}
+ function attack(){
+  if(selected<0||!root.isConnected)return;
+  const n=nodes[selected];if(townProgress().level<n.level)return;
+  if(Date.now()-lastAttack<650)return;lastAttack=Date.now();
+  const power=typeof stats==='function'?Math.max(12,Math.round((stats().power||60)*.24)):20;
+  hp-=power;enemy.classList.remove('hit');void enemy.offsetWidth;enemy.classList.add('hit');
+  if(hp<=0){kills++;earned+=n.gold;town.gold=(Number(town.gold)||0)+n.gold;gainTownXP(n.xp);keepTown();hp=n.hp;description.textContent='Победа над «'+n.name+'»! +'+n.gold+' золота, +'+n.xp+' опыта. Всего побед: '+kills+'.';}
+  refresh();
+ }
+ attackBtn.onclick=attack;
+ autoBtn.onclick=()=>{if(selected<0)return;if(auto){stop();return}auto=true;autoBtn.textContent='Стоп';timer=setInterval(()=>{if(!root.isConnected){stop();return}attack()},800)};
+ root.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{
+  const index=Number(b.dataset.node),n=nodes[index];
+  if(townProgress().level<n.level){description.textContent='Для этого участка нужен '+n.level+' уровень.';return}
+  stop();selected=index;hp=n.hp;lastAttack=0;attackBtn.disabled=false;autoBtn.disabled=false;
+  root.querySelectorAll('[data-node]').forEach(el=>el.classList.remove('selected'));b.classList.add('selected');
+  description.textContent='Участок: '+n.name+'. Атакуй вручную или включи автофарм. За победу: '+n.gold+' золота и '+n.xp+' опыта.';
+  refresh();
+ });
+
 };
 })();
