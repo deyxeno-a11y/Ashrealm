@@ -255,11 +255,18 @@ function act(i,danger){
 const dungeonGateIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 43V23C6 12 14 5 24 5s18 7 18 18v20H6Z" fill="#43382d" stroke="#d4ae69" stroke-width="2"/><path d="M15 43V24a9 9 0 0 1 18 0v19Z" fill="#100e16" stroke="#d4ae69" stroke-width="2"/><path d="M6 28h9M6 36h9m18-8h9m-9 8h9M9 15l8 5M39 15l-8 5M24 5v10M19 43V28m5 15V25m5 18V28" stroke="#b69b6a" stroke-width="1.7"/><path d="M15 30h18m-18 7h18" stroke="#c39b59"/><path d="M20 6l4-3 4 3-4 6Z" fill="#f4cc82" stroke="#f4cc82"/></svg>';
 const dungeonNames=['Склеп Пепла','Забытые катакомбы','Логово Теней','Ледяная цитадель','Бездна Падших'];
 function gameMenu(){
- content.innerHTML='<div class="gameMenuView"><h2>Меню</h2><button class="gameMenuEntry" type="button" id="openDungeons">'+dungeonGateIcon+'<span>Подземелья</span></button>'+(town&&heroName&&['hunt','ash-crypt','forgotten-catacombs'].includes(scene)?'<button class="gameMenuEntry" type="button" id="leaveBattle">'+dungeonGateIcon+'<span>Вернуться в город</span></button>':'')+'<button class="gameMenuEntry" type="button" id="openAccount"><span>Персонажи / Аккаунт</span></button></div>';
+ content.innerHTML='<div class="gameMenuView"><h2>Меню</h2><button class="gameMenuEntry" type="button" id="openDungeons">'+dungeonGateIcon+'<span>Подземелья</span></button><button class="gameMenuEntry" type="button" id="openFarmZones"><span>🌲 Фарм-зоны</span></button>'+(town&&heroName&&['hunt','ash-crypt','forgotten-catacombs'].includes(scene)?'<button class="gameMenuEntry" type="button" id="leaveBattle">'+dungeonGateIcon+'<span>Вернуться в город</span></button>':'')+'<button class="gameMenuEntry" type="button" id="openAccount"><span>Персонажи / Аккаунт</span></button></div>';
+ content.querySelector('#openFarmZones').onclick=()=>{play(488,.2);showFarmZones()};
  content.querySelector('#openDungeons').onclick=()=>{play(488,.2);showDungeonMenu()};
  const leave=content.querySelector('#leaveBattle');if(leave)leave.onclick=()=>{info.close();miniBossActive=wolfHuntActive=wolfTrailTransition=false;keepTown();home()};
  content.querySelector('#openAccount').onclick=()=>{info.close();exitToRoster()};
  if(!info.open)info.showModal();
+}
+function showFarmZones(){
+ const available=!!(town&&heroName&&scene==='home'&&world.classList.contains('city'));
+ content.innerHTML='<div class="gameMenuView"><button class="dungeonBack" type="button">‹ Меню</button><h2>Фарм-зоны</h2><p class="dungeonRule">Открытые территории для охоты и добычи ресурсов</p><button class="gameMenuEntry" type="button" id="farmForest" '+(available?'':'disabled')+'><span>🌲 Лесная опушка · Ур. 10+</span></button><p class="dungeonStatus">'+(available?'Перейти в лесную опушку':'Для перехода вернись в Вальдхейм.')+'</p></div>';
+ content.querySelector('.dungeonBack').onclick=gameMenu;
+ content.querySelector('#farmForest').onclick=()=>{info.close();window.enterForestClearing()};
 }
 function canEnterAshCrypt(){
  return !!(town&&heroName&&townProgress().level>=10&&scene==='home'&&world.classList.contains('city'));
