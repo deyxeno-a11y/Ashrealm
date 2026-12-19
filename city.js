@@ -420,6 +420,6 @@ function home(){
  }
  let belt=d.querySelector('#belt')
  add('Герой',()=>showHero(),belt)
- add('Инвентарь',bag,belt);add('Умения',temple,belt);add('За ворота',gate,belt);add('🌲 Опушка',()=>window.enterForestClearing(),belt)
+ add('Инвентарь',bag,belt);add('Умения',temple,belt);add('За ворота',gate,belt)
  if(q>=21&&!town.fireReturn)fireSanctum();
 }
