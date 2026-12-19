@@ -72,8 +72,10 @@ function spawn(boss=false,initial=false){
  const types=['hunter','guardian','cultist','frost','necromancer','phantom'];
  const enemyLevel=Math.max(1,level);
  const unlocked=Math.min(types.length,enemyLevel);
- const type=boss?'guardian':types[Math.floor(R(unlocked))];
- const variant=boss?enemyLevel:1+Math.floor(R(enemyLevel));
+ // The current hero level always has a featured enemy; older enemies remain in the mix.
+ const featured=types[(enemyLevel-1)%types.length];
+ const type=boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
+ const variant=boss?enemyLevel:type===featured?enemyLevel:1+Math.floor(R(enemyLevel));
  const healthFactor={hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
  const hp=(boss?1050:65+R(50))*(1+wave*.105)*healthFactor*(1+(variant-1)*.035);
  mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
@@ -107,7 +109,7 @@ function damage(m,n,col){
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
  xp+=m.boss?75:10;
- if(xp>=level*95){xp-=level*95;level++;hp=Math.min(statsNow().health,hp+75);say('Уровень '+level+'  ·  Урон +15%');burst(0,0,'#ffda82',45)}
+ if(xp>=level*95){xp-=level*95;level++;hp=Math.min(statsNow().health,hp+75);say('Уровень '+level+' · Новый противник!');burst(0,0,'#ffda82',45);spawn(false,true)}
 }
 function closest(p,list=mobs){let best=null,d=Infinity;for(const m of list)if(m.hp>0&&dist(p,m)<d){best=m;d=dist(p,m)}return best}
 function releaseSkill(i,tip,target){
@@ -208,6 +210,9 @@ function demon(m){
 
  // Distinct enemy silhouettes rather than recolored bats.
  const bob=Math.sin(time*5+m.phase)*2;
+ // Visible level-based armor evolution: new horns, bulk, and glowing core.
+ const tier=Math.min(5,Math.floor((variant-1)/5));
+ if(tier){c.scale(1+tier*.095,1+tier*.095);glow(0,0,27+tier*7,`hsla(${hue},95%,60%,.32)`)}
  const dark='#101525';
  if(m.type==='hunter'){
   // Lean four-legged beast with lunging claws and pointed ears.
@@ -253,6 +258,10 @@ function demon(m){
   for(let j=0;j<spikes;j++){const xx=(j-(spikes-1)/2)*7;poly([xx-3,-19,xx,-27-(variant%6)*2,xx+3,-19],`hsl(${hue},85%,65%)`)}
   if(variant%3===0){ring(0,3,12,`hsl(${hue},85%,70%)`,2)}
   if(variant%4===0){for(const side of [-1,1])poly([side*13,1,side*24,-4,side*21,12],color)}
+  // Large unique numbered crest makes each newly unlocked level unmistakable.
+  c.save();c.rotate(-Math.atan2(-m.y,-m.x)+pi/2);
+  c.font='bold 13px sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0b1020';
+  c.strokeText(String(variant),0,-31-tier*3);c.fillStyle='#fff4d6';c.fillText(String(variant),0,-31-tier*3);c.restore();
  }
  end();
  if(boss||m.hp<m.max){line([-13,-23,13,-23],'#140614',3);line([-13,-23,-13+26*m.hp/m.max,-23],color,2)}
