@@ -1,7 +1,7 @@
-import {gear,gearStats,dropGear} from './equipment.js?v=7';
+import {gear,gearStats,dropGear} from './equipment.js?v=8';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
-import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power1';
+import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power2';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
 <header><div><small id="level">AshRealm</small><h1>Воин</h1><div id="vitals"></div><div id="mana" aria-label="Бесконечная мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
@@ -100,9 +100,9 @@ function effect(type,x,y,d,color,data={}){
 }
 const loadout=gear(nickname,'warrior');
 const statsNow=()=>gearStats(attributes('warrior',level,bonus,time<rage),loadout);
-function damage(m,n,col){
+function damage(m,n,col,skill=false){
  if(!m||m.hp<=0)return;
- const {crit,value}=hit(statsNow(),n,rand());
+ const {crit,value}=hit(statsNow(),n,rand(),skill);
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
@@ -120,7 +120,7 @@ const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 function cast(i){
  if(revive||paused||ready[i]>time||queue.includes(i))return;
  if(i===2){
-  rage=time+5;ready[i]=time+skills[i];burst(hero.x,hero.y,'#ff3b22',28);
+  rage=time+5;ready[i]=time+skills[i]*(1-statsNow().cooldownReduction);burst(hero.x,hero.y,'#ff3b22',28);
   say('Берсерк · 5 сек');return
  }
  if(closest(hero))queue.push(i)
@@ -130,8 +130,8 @@ canvas.onpointerdown=e=>{
  const point={x:(e.clientX-X)/S,y:(e.clientY-Y)/S};
  const m=closest(point);manual=m&&dist(m,point)<45?m:point;locked=null
 };
-function strike(m,n,col){
- damage(m,n,col);burst(m.x,m.y,col,9,162)
+function strike(m,n,col,skill=false){
+ damage(m,n,col,skill);burst(m.x,m.y,col,9,162)
 }
 function splitEarth(a){
  const x=hero.x,y=hero.y,dx=Math.cos(a),dy=Math.sin(a);
@@ -144,7 +144,7 @@ function splitEarth(a){
  effect('crack',x,y,.86,'#ff7221',{a,paths});
  for(const m of mobs){
   const f=(m.x-x)*dx+(m.y-y)*dy,s=Math.abs((m.y-y)*dx-(m.x-x)*dy);
-  if(f>=-12&&f<=228&&s<46+f*.44)strike(m,213,'#ffbf68')
+  if(f>=-12&&f<=228&&s<46+f*.44)strike(m,213,'#ffbf68',true)
  }
 }
 function fight(dt){
@@ -156,7 +156,7 @@ function fight(dt){
   if(b.i===0){
    while(b.hits<4&&p>=.09+b.hits*.25){
     b.hits++;
-    for(const m of mobs)if(dist(m,hero)<108)strike(m,54,'#ffe8a7')
+    for(const m of mobs)if(dist(m,hero)<108)strike(m,54,'#ffe8a7',true)
    }
   }else if(!b.hits&&p>=.52){
    b.hits++;
@@ -191,7 +191,7 @@ function fight(dt){
   else if(ready[1]<=time)i=1;
   else if(ready[0]<=time)i=0
  }
- if(i>=0)ready[i]=time+skills[i];
+ if(i>=0)ready[i]=time+skills[i]*(1-statsNow().cooldownReduction);
  combo*=-1;
  action={i,t:time,d:i<0?statsNow().windup:(i===0?1.02:.73)/statsNow().speed,hits:0}
 }
@@ -468,7 +468,7 @@ function ui(){
  $('notice').textContent=revive?'Поражение · Возрождение через '+Math.ceil(revive-time)+' с':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
- buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.classList.toggle('on',i===2&&rage>time||queue.includes(i));b.querySelector('i').style.width=(1-v/skills[i])*90+'%';b.querySelector('em').textContent=i===2&&rage>time?'+'+Math.ceil(rage-time):v?v.toFixed(1):''})
+ buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.classList.toggle('on',i===2&&rage>time||queue.includes(i));b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=i===2&&rage>time?'+'+Math.ceil(rage-time):v?v.toFixed(1):''})
 }
 if(portrait){
   return (now,selected,cityOptions=null)=>{
