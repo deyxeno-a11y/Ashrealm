@@ -34,7 +34,7 @@ function hud(){
 
 }
 function sceneTo(name){
- world.classList.remove('city','caer-veyl','fire-sanctum','ash-crypt');cryptBossActive=false;wolfTrailTransition=false;document.querySelectorAll('.forest-travel').forEach(el=>el.remove());streets.hidden=true;document.getElementById('district')?.remove()
+ world.classList.remove('city','caer-veyl','fire-sanctum','ash-crypt','forgotten-catacombs');cryptBossActive=false;wolfTrailTransition=false;document.querySelectorAll('.forest-travel').forEach(el=>el.remove());streets.hidden=true;document.getElementById('district')?.remove()
  scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;battleAuto=false;actions.replaceChildren()
  attack=hit=foeHit=shake=swipe=-10;vfx=[];shield=0
  let early=['horde','boss'].includes(scene)
@@ -251,7 +251,7 @@ function act(i,danger){
 const dungeonGateIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 43V23C6 12 14 5 24 5s18 7 18 18v20H6Z" fill="#43382d" stroke="#d4ae69" stroke-width="2"/><path d="M15 43V24a9 9 0 0 1 18 0v19Z" fill="#100e16" stroke="#d4ae69" stroke-width="2"/><path d="M6 28h9M6 36h9m18-8h9m-9 8h9M9 15l8 5M39 15l-8 5M24 5v10M19 43V28m5 15V25m5 18V28" stroke="#b69b6a" stroke-width="1.7"/><path d="M15 30h18m-18 7h18" stroke="#c39b59"/><path d="M20 6l4-3 4 3-4 6Z" fill="#f4cc82" stroke="#f4cc82"/></svg>';
 const dungeonNames=['Склеп Пепла','Забытые катакомбы','Логово Теней','Ледяная цитадель','Бездна Падших'];
 function gameMenu(){
- content.innerHTML='<div class="gameMenuView"><h2>Меню</h2><button class="gameMenuEntry" type="button" id="openDungeons">'+dungeonGateIcon+'<span>Подземелья</span></button>'+(town&&heroName&&['hunt','ash-crypt'].includes(scene)?'<button class="gameMenuEntry" type="button" id="leaveBattle">'+dungeonGateIcon+'<span>Вернуться в город</span></button>':'')+'<button class="gameMenuEntry" type="button" id="openAccount"><span>Персонажи / Аккаунт</span></button></div>';
+ content.innerHTML='<div class="gameMenuView"><h2>Меню</h2><button class="gameMenuEntry" type="button" id="openDungeons">'+dungeonGateIcon+'<span>Подземелья</span></button>'+(town&&heroName&&['hunt','ash-crypt','forgotten-catacombs'].includes(scene)?'<button class="gameMenuEntry" type="button" id="leaveBattle">'+dungeonGateIcon+'<span>Вернуться в город</span></button>':'')+'<button class="gameMenuEntry" type="button" id="openAccount"><span>Персонажи / Аккаунт</span></button></div>';
  content.querySelector('#openDungeons').onclick=()=>{play(488,.2);showDungeonMenu()};
  const leave=content.querySelector('#leaveBattle');if(leave)leave.onclick=()=>{info.close();miniBossActive=wolfHuntActive=wolfTrailTransition=false;keepTown();home()};
  content.querySelector('#openAccount').onclick=()=>{info.close();exitToRoster()};
@@ -260,12 +260,29 @@ function gameMenu(){
 function canEnterAshCrypt(){
  return !!(town&&heroName&&townProgress().level>=10&&scene==='home'&&world.classList.contains('city'));
 }
+const catacombGateIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 43V24C4 12 13 5 24 5s20 7 20 19v19H4Z" fill="#343a37" stroke="#b3a477" stroke-width="2"/><path d="M13 43V25a11 11 0 0 1 22 0v18Z" fill="#101e20" stroke="#869b90" stroke-width="2"/><path d="M4 28h9M4 36h9m22-8h9m-9 8h9M8 13l8 6M40 13l-8 6M24 5v9" stroke="#8d9589" stroke-width="1.5"/><path d="M24 19c7 7 7 13 0 17-7-4-7-10 0-17Z" fill="#9be4cb" stroke="#497f76"/><path d="M24 25c3 4 3 7 0 9-3-2-3-5 0-9Z" fill="#d1fff2"/></svg>';
+function canEnterCatacombs(){return canEnterAshCrypt()}
 function showDungeonMenu(){
- const level=town&&heroName?townProgress().level:0, available=canEnterAshCrypt();
- const status=level<10?'Подземелья открываются на 10 уровне.':scene==='ash-crypt'?'Ты уже в Склепе Пепла.':available?'Склеп Пепла открыт.':'Для входа вернись в город.';
- content.innerHTML='<div class="gameMenuView"><button class="dungeonBack" type="button">‹ Меню</button><div class="dungeonHeading">'+dungeonGateIcon+'<h2>Подземелья</h2></div><p class="dungeonRule">С 10 уровня · Возрождение боссов: 20 мин.</p><p class="dungeonStatus">'+status+'</p><div class="dungeonList">'+dungeonNames.map((name,i)=>i===0?'<button class="dungeonRow dungeonAvailable" id="enterAshCrypt" type="button" '+(available?'':'disabled')+'>'+dungeonGateIcon+'<div><strong>'+name+'</strong><small>Ур. 10 · '+(available?'Войти':scene==='ash-crypt'?'Ты здесь':'Вход закрыт')+'</small></div></button>':'<div class="dungeonRow">'+dungeonGateIcon+'<div><strong>'+name+'</strong><small>Ур. 10 · В разработке</small></div></div>').join('')+'</div></div>';
+ const level=town&&heroName?townProgress().level:0, available=canEnterAshCrypt(), current=scene==='ash-crypt'?0:scene==='forgotten-catacombs'?1:-1;
+ const status=level<10?'Подземелья открываются на 10 уровне.':current>=0?'Ты находишься в подземелье.':available?'Выбери подземелье.':'Для входа вернись в город.';
+ content.innerHTML='<div class="gameMenuView"><button class="dungeonBack" type="button">‹ Меню</button><div class="dungeonHeading">'+dungeonGateIcon+'<h2>Подземелья</h2></div><p class="dungeonRule">С 10 уровня · Возрождение боссов: 20 мин.</p><p class="dungeonStatus">'+status+'</p><div class="dungeonList">'+dungeonNames.map((name,i)=>{
+  if(i<2){const icon=i===1?catacombGateIcon:dungeonGateIcon,id=i===1?'enterCatacombs':'enterAshCrypt';return '<button class="dungeonRow dungeonAvailable'+(i===1?' catacombAvailable':'')+'" id="'+id+'" type="button" '+(available?'':'disabled')+'>'+icon+'<div><strong>'+name+'</strong><small>Ур. 10 · '+(current===i?'Ты здесь':available?'Войти':'Вход закрыт')+'</small></div></button>'}
+  return '<div class="dungeonRow">'+dungeonGateIcon+'<div><strong>'+name+'</strong><small>Ур. 10 · В разработке</small></div></div>'
+ }).join('')+'</div></div>';
  content.querySelector('.dungeonBack').onclick=gameMenu;
  content.querySelector('#enterAshCrypt').onclick=enterAshCrypt;
+ content.querySelector('#enterCatacombs').onclick=enterCatacombs;
+}
+function enterCatacombs(){
+ if(!canEnterCatacombs())return;
+ if(info.open)info.close();
+ keepTown();sceneTo('forgotten-catacombs');world.classList.remove('temple');world.classList.add('forgotten-catacombs');
+ miniBossActive=wolfHuntActive=wolfTrailTransition=false;
+ chapter.textContent='Забытые катакомбы';hero.textContent=heroName+' · Ур. '+townProgress().level;
+ const st=stats();life=maxHP=st.hp;mp=st.mp;enemy=0;maxBoss=1;turn=burn=ward=charge=0;used=[];foe.textContent='';target.hidden=true;hud();
+ say('Забытые катакомбы','Под древними сводами тлеют призрачные огни. Погребальный зал открыт для исследования.');
+ play(65,.9,.08,'sine');
+ button('Вернуться в город',()=>{home()},'Покинуть подземелье');
 }
 let cryptBossActive=false,cryptCurse=0,cryptAttackStarted=-10,cryptAttackKind=0;
 const cryptBossArt=new Image();cryptBossArt.src='morvein.webp?v=1';
@@ -362,6 +379,25 @@ function ashCryptAtmosphere(){
   c.save();c.translate(x,y);c.scale(1,ry/rx);
   const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,'rgba(158,171,179,.12)');g.addColorStop(1,'rgba(154,170,176,0)');
   c.fillStyle=g;c.fillRect(-rx,-rx,2*rx,2*rx);c.restore();
+ }
+ c.restore();
+}
+function catacombAtmosphere(){
+ c.save();
+ for(let i=0;i<6;i++){
+  const x=W*(.08+i*.17)+Math.sin(t*.18+i*1.7)*W*.12,y=H*(.70+(i%3)*.035),rx=W*.22,ry=H*.060;
+  c.save();c.translate(x,y);c.scale(1,ry/rx);
+  const fog=c.createRadialGradient(0,0,0,0,0,rx);fog.addColorStop(0,'rgba(121,189,172,.115)');fog.addColorStop(1,'rgba(121,189,172,0)');
+  c.fillStyle=fog;c.fillRect(-rx,-rx,2*rx,2*rx);c.restore();
+ }
+ c.restore();
+}
+function catacombWisps(){
+ c.save();c.globalCompositeOperation='lighter';
+ for(let i=0;i<24;i++){
+  const phase=(i*.618+t*(.022+i%3*.005))%1,x=W*((i*.382)%1)+Math.sin(t*.45+i)*W*.014,y=H*(.85-phase*.55);
+  c.globalAlpha=.10+.24*Math.sin(phase*Math.PI);c.fillStyle=i%3?'#8bdac6':'#d0eee1';
+  c.beginPath();c.arc(x,y,Math.max(.6,Math.min(1.8,W*.0014))*(.7+i%3*.2),0,Math.PI*2);c.fill();
  }
  c.restore();
 }
@@ -533,6 +569,8 @@ function render(){
  c.globalCompositeOperation='lighter'
  glow(blade.x,blade.y,S*.09,amber)}
  c.restore()
+ }else if(scene==='forgotten-catacombs'){
+ catacombAtmosphere();if(mage)pyro(W*.5,1,false);else mortal();catacombWisps();
  }else if(scene==='ash-crypt'){
  ashCryptAtmosphere();
  if(mage)pyro(L,1,false);else mortal();
@@ -547,7 +585,7 @@ function render(){
  }
  }
  c.globalCompositeOperation='lighter'
- for(let i=0;i<(scene==='ash-crypt'?0:60);i++){
+ for(let i=0;i<(['ash-crypt','forgotten-catacombs'].includes(scene)?0:60);i++){
  let k=(i*.618+t*(i%3+1)*.033)%1;c.globalAlpha=.19+.18*Math.cos(i*23+t*3)
  glow((i*.3187%1)*W+Math.sin(t+i)*16,H*(.8-.67*k),2+i%5,epic?'#ff6616':'#8cffe7')
  }

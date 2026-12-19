@@ -150,6 +150,15 @@ main.ash-crypt #actions button{background:linear-gradient(110deg,#211b1b,#483026
 .gameMenuView button.dungeonAvailable:not(:disabled):hover{border-color:#f6d38a;filter:brightness(1.2)}
 @media(max-width:760px) and (orientation:portrait){main.ash-crypt:before{background-size:auto 100%;background-position:55% center}main.ash-crypt section{bottom:6%}main.ash-crypt #actions button{flex:0 1 230px}}
 
+/* Forgotten Catacombs: original cold underground burial hall. */
+main.forgotten-catacombs:before{background:#111d1d url('forgotten-catacombs.webp?v=1') center center/cover no-repeat;filter:none}
+main.forgotten-catacombs:after{background:linear-gradient(180deg,#060d10d9,#060d1038 19%,transparent 38%,transparent 65%,#08141644 83%,#070d13eb 100%);z-index:0}
+main.forgotten-catacombs #caption{color:#c9ecdd;text-shadow:0 3px 12px #000,0 0 24px #234b45}
+main.forgotten-catacombs #hint{color:#d2e1d9}
+main.forgotten-catacombs #actions button{background:linear-gradient(110deg,#192b28,#304942,#162522);border-color:#8ba894;min-width:min(220px,72vw)}
+.gameMenuView button.catacombAvailable{background:linear-gradient(110deg,#31433b,#15242b 78%);border-color:#83a492}
+@media(max-width:760px) and (orientation:portrait){main.forgotten-catacombs:before{background-size:auto 100%;background-position:50% center}main.forgotten-catacombs section{bottom:6%}main.forgotten-catacombs #actions button{flex:0 1 230px}}
+ 
 /* Original account entrance, integrated with the current story game. */
 #accountGate{position:fixed;inset:0;z-index:1000;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(90deg,#05070cd9,#090b1670,#05070cce),url('moon-gate.png') center/cover no-repeat;color:#f5e3c0}
 #accountGate[hidden]{display:none!important}
@@ -175,4 +184,4 @@ body.account-open #world{visibility:hidden}
 <section><h1 id="caption">Последний наследник</h1><div id="hint">Загрузка арены…</div><div id="actions"></div></section>
 <div id="veil" hidden></div></main>
 <div id="accountGate" role="region" aria-label="Аккаунт AshRealm" hidden><div id="accountCard"></div></div><dialog id="info"><button id="closeInfo">×</button><div id="content"></div></dialog>
-<script src="rig.js"></script><script src="residents.js?v=2"></script><script src="rewards.js?v=1"></script><script src="city.js?v=66"></script><script src="caer-veyl.js?v=2"></script><script src="profile.js?v=15"></script><script src="inventory.js?v=53"></script><script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script><script src="wolf3d.js?v=6"></script><script src="accounts.js?v=1"></script><script src="heirs.js?v=56"></script></body></html>
+<script src="rig.js"></script><script src="residents.js?v=2"></script><script src="rewards.js?v=1"></script><script src="city.js?v=66"></script><script src="caer-veyl.js?v=2"></script><script src="profile.js?v=15"></script><script src="inventory.js?v=53"></script><script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script><script src="wolf3d.js?v=6"></script><script src="accounts.js?v=1"></script><script src="heirs.js?v=57"></script></body></html>
