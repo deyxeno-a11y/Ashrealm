@@ -190,3 +190,7 @@
 /* Keep the armor centered after enlargement; never crop the shoulders or hem. */
 .gambeson-art{display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;overflow:hidden!important}
 .gambeson-art img{display:block!important;position:relative!important;inset:auto!important;margin:auto!important;width:120%!important;height:120%!important;max-width:none!important;max-height:none!important;flex:0 0 auto!important;object-fit:contain!important;object-position:50% 50%!important;transform:none!important}
+
+/* Precisely anchor the rendered armor at the center of each icon square. */
+.item-art.gambeson-art{position:relative!important;display:block!important;width:100%!important;height:100%!important;overflow:hidden!important}
+.item-art.gambeson-art>img{position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;display:block!important;margin:0!important;width:120%!important;height:120%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;transform:translate(-50%,-50%)!important;flex:none!important}
