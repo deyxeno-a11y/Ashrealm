@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id),classes={mage,archer,warrior};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
 const cards=[...document.querySelectorAll('.card')];
-let selected='mage',creating=true,user=null,battle=null,busy=false,pending=null,last='',active='',timer;
+let selected='mage',creating=true,user=null,battle=null,busy=false,pending=null,last='',active='',timer,serverReady=false;
 const key='ash.arena.session.v1';
 const rememberedKey='ash.arena.remembered.v1';
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
@@ -22,10 +22,15 @@ function animate(t){
  portraits.forEach((draw,i)=>draw(t/1000,selected===cards[i].dataset.key));
  requestAnimationFrame(animate)
 }
-const messages={exists:'Ник занят. Войди в аккаунт или выбери другой ник.',invalid:'Проверь ник и пароль.',format:'Проверь ник и длину пароля.',auth:'Сессия закончилась. Войди снова.',wait:'Слишком много попыток. Подожди две минуты.',conflict:'Прогресс изменился в другой вкладке. Обнови страницу.'};
+const messages={backend:'Сервер персонажей не настроен. Требуется проверить миграцию базы данных.',network:'Не удалось подключиться к серверу. Прогресс на устройстве сохранён.',exists:'Ник занят. Войди в аккаунт или выбери другой ник.',invalid:'Проверь ник и пароль.',format:'Проверь ник и длину пароля.',auth:'Сессия закончилась. Войди снова.',wait:'Слишком много попыток. Подожди две минуты.',conflict:'Прогресс изменился в другой вкладке. Обнови страницу.'};
 async function rpc(fn,body,keepalive=false){
  const response=await fetch(ACCOUNT_RPC+fn,{method:'POST',headers:{apikey:ACCOUNT_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive,signal:AbortSignal.timeout(14000)});
- if(!response.ok)throw Error('network');
+ if(!response.ok){
+  const details=await response.json().catch(()=>null);
+  if(response.status===404||details?.code==='PGRST202')throw Error('backend');
+  if(response.status===401||response.status===403)throw Error('backend');
+  throw Error('network');
+ }
  const result=await response.json();
  if(result.error)throw Error(result.error);
  return result
@@ -41,7 +46,9 @@ function choose(k){
   b.querySelector('small').textContent=user?h?'Ур. '+(h.level||1)+' · ◆ '+(h.gold||0):'Новый герой':''
  }
  $('spec').textContent=specs[k];
- $('play').textContent=hasHero(k)?'Играть за '+labels[k]:'Создать '+labels[k].toLowerCase()+'а';
+ $('play').textContent=hasHero(k)?'Продолжить игру':'Создать героя';
+ $('play').title=serverReady?'':'Для игры требуется подключение к серверу';
+ $('play').disabled=busy||!serverReady;
  $('submit').textContent=creating?'Создать героя':'Войти';
  if(user)rememberAccount()
 }
@@ -61,11 +68,13 @@ function profile(){
  $('who').setAttribute('aria-label',user?'Аккаунт '+user.name+'. Нажми, чтобы выбрать героя':'');
  $('accountHeroes').hidden=!user;
  $('accountHeroes').textContent=user?'Выбрать персонажа':'';
+ $('who').title='Аккаунт '+(user?.name||'')+' — выбери героя на карточках выше';
  choose(selected)
 }
 function lock(value){
  busy=value;
- document.querySelectorAll('#hall button,#hall input').forEach(el=>el.disabled=value)
+ document.querySelectorAll('#hall button,#hall input').forEach(el=>el.disabled=value);
+ if(!value&&user)choose(selected)
 }
 function problem(e){return messages[e.message]||'Сервер недоступен. Попробуй ещё раз.'}
 function openFight(){
@@ -101,18 +110,18 @@ async function leave(){
  document.title='AshRealm · Выбор героя';profile();requestAnimationFrame(animate)
 }
 async function play(){
- if(!user||busy)return;
+ if(!user||busy||!serverReady)return;
  active=selected;lock(true);$('message').textContent='';
  try{
   Object.assign(user,await session('read'));
-  rememberAccount();
+  serverReady=true;rememberAccount();
   const cached=read(localKey());
   if(cached?.rev===user.rev)Object.assign(user,await session('save',cached.state));
   write(localKey(),null);
   rememberAccount();openFight()
  }catch(e){
   $('message').textContent=problem(e);
-  if(e.message==='auth'){user=null;write(key,null);profile();mode(false)}else $('retry').hidden=false;
+  if(e.message==='auth'){serverReady=false;user=null;write(key,null);profile();mode(false)}else{serverReady=false;$('retry').hidden=false;profile()}
  }finally{lock(false)}
 }
 cards.forEach(b=>b.onclick=()=>choose(b.dataset.key));
@@ -120,7 +129,7 @@ $('enter').onclick=()=>mode(false);$('register').onclick=()=>mode(true);
 $('play').onclick=play;
 $('who').onclick=()=>{if(!user)return;$('message').textContent='Выбери класс выше и нажми «Играть».';document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'});};
 $('accountHeroes').onclick=()=>$('who').click();
-$('retry').onclick=async()=>{if(!user||busy)return;lock(true);$('message').textContent='Проверяем соединение…';try{Object.assign(user,await session('read'));rememberAccount();profile();$('message').textContent='Соединение восстановлено.';$('retry').hidden=true}catch(e){$('message').textContent=problem(e);$('retry').hidden=e.message==='auth'}finally{lock(false)}};
+$('retry').onclick=async()=>{if(!user||busy)return;lock(true);$('message').textContent='Проверяем соединение…';try{Object.assign(user,await session('read'));serverReady=true;rememberAccount();profile();$('message').textContent='Соединение восстановлено.';$('retry').hidden=true}catch(e){serverReady=false;$('message').textContent=problem(e);$('retry').hidden=e.message==='auth';profile()}finally{lock(false)}};
 $('credentials').onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const nick=$('nick').value.trim(),pw=$('pass').value;
@@ -129,7 +138,7 @@ $('credentials').onsubmit=async e=>{
  lock(true);$('message').textContent='Подключение…';
  try{
   user=await rpc('arena_enter',{p_name:nick,p_password:pw,p_create:creating,p_class:selected});
-  $('pass').value='';$('message').textContent='';rememberAccount();profile();
+  serverReady=true;$('pass').value='';$('message').textContent='';rememberAccount();profile();
   if(creating)openFight()
  }catch(e){$('message').textContent=problem(e)}finally{lock(false)}
 };
@@ -161,16 +170,16 @@ if(cached?.token&&cached?.name){
  lock(true);
  try{
   Object.assign(user,await session('read'));
-  rememberAccount();
+  serverReady=true;rememberAccount();
   $('message').textContent='';$('retry').hidden=true;
   profile();
  }catch(e){
   if(e.message==='auth'){
-   write(key,null);user=null;profile();mode(false);
+   serverReady=false;write(key,null);user=null;profile();mode(false);
    $('message').textContent='Срок входа истёк. Войди один раз, чтобы продолжить.';
   }else{
    // A temporary server outage must never erase a valid remembered session.
-   $('message').textContent='Сервер временно недоступен. Аккаунт сохранён — попробуй продолжить позже.';
+   serverReady=false;$('message').textContent=problem(e)+' Нажми «Повторить подключение».';
    profile();$('retry').hidden=false;
   }
  }finally{lock(false)}
