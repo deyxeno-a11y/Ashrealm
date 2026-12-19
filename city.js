@@ -84,8 +84,25 @@ function starterQuestTalk(npc){
  });
  return true;
 }
+// Chapter II: story-led novice training after the complete starter outfit.
+const noviceQuests=[
+ {npc:'Храм',who:'Селена',title:'Голос под пеплом',text:'«Ты вернулся с дороги, но тень оставила след в твоей магии. Я слышу его даже здесь. Не бойся: сила без наставника опасна, но её можно научиться слышать».',reward:'40 опыта · 30 золота',xp:40,gold:30},
+ {npc:'Кузница',who:'Бран',title:'Проводник искры',text:'«Посох ученика — только начало. Пепел в древесине откликается на твой огонь. Проверь рукоять и научись удерживать искру, не обжигая ладони».',reward:'40 опыта · 30 золота',xp:40,gold:30},
+ {npc:'Таверна',who:'Мира',title:'История первого круга',text:'«Когда-то в Вальдхейме учеников проверяли не по происхождению, а по выдержке. Тот, кто не умеет слушать, не сможет управлять пламенем. Селена знает, где искать старый круг».',reward:'40 опыта · 30 золота',xp:40,gold:30},
+ {npc:'Храм',who:'Селена',title:'Клятва пробуждённого',text:'«Ты пока не маг. Но ты уже сделал выбор: защищать, а не разрушать. Прими первую клятву ученика. Следующее испытание будет за стенами, когда круг вновь откроется».',reward:'60 опыта · 50 золота',xp:60,gold:50}
+];
+function noviceQuestTalk(npc){
+ if(town.quest<17||town.quest>=21)return false;
+ const q=town.quest,step=noviceQuests[q-17];
+ if(!step||step.npc!==npc)return false;
+ panel(step.who+' · '+step.title,step.text+'<br><br><div class="questReward"><div class="questRewardInfo"><span>НАГРАДА ЗА ЗАДАНИЕ</span><strong>'+step.reward+'</strong></div></div>','Продолжить',()=>{
+  if(town.quest!==q)return;
+  town.gold+=step.gold;town.xp+=step.xp;town.quest=q+1;keepTown();home();
+ });
+ return true;
+}
 function tavern(){
- if(introTalk('Таверна')||starterQuestTalk('Таверна'))return;
+ if(introTalk('Таверна')||starterQuestTalk('Таверна')||noviceQuestTalk('Таверна'))return;
  if(town.quest===2){panel('Мира · Искра в пепле','«После получения посоха открылся древний переход. Найди портал у северных ворот и победи Стража алтаря».');return}
  if(town.quest<5){panel('Мира · Таверна','«Сначала поговори с тем, кто указан в задании. У каждого жителя найдётся что-то полезное».');return}
  if(town.quest===6){
@@ -103,11 +120,11 @@ function gate(){
 }
 function shop(armor){
  const place=armor?'Рынок':'Кузница';
- if(introTalk(place)||starterQuestTalk(place))return;
+ if(introTalk(place)||starterQuestTalk(place)||noviceQuestTalk(place))return;
  if(armor){panel('Лейла · Торговая площадь','«Пока ты собираешь дорожный комплект, лучшие вещи я приберегу для следующей главы. Следуй текущему заданию».');return}
  panel('Бран · Кузница','«Янтарный посох и старые предложения сняты с продажи. Теперь мы работаем с тем, что ты находишь в путешествии. Когда соберёшь обрезки кожи или ремешки по заданию, возвращайся — изготовим снаряжение».');
 }
-function temple(){if(introTalk('Храм')||starterQuestTalk('Храм'))return;panel('Храм памяти',mage?'Огненное копьё поджигает цель. Метеорит взрывает метку и наносит двойной урон. Пламя феникса восстанавливает 48 здоровья.':'Удар и парирование дают по единице ярости. Парирование полностью блокирует атаку. Раскол расходует две единицы ярости.',null)}
+function temple(){if(introTalk('Храм')||starterQuestTalk('Храм')||noviceQuestTalk('Храм'))return;panel('Храм памяти',mage?'Огненное копьё поджигает цель. Метеорит взрывает метку и наносит двойной урон. Пламя феникса восстанавливает 48 здоровья.':'Удар и парирование дают по единице ярости. Парирование полностью блокирует атаку. Раскол расходует две единицы ярости.',null)}
 function home(){
  // Explicit one-time reset for the current character on this browser.
  if(new URLSearchParams(location.search).get('resetProgress')==='1'){
@@ -133,9 +150,9 @@ function home(){
   alert.querySelectorAll('button')[1].onclick=()=>bag(best.id);
  }
  let q=town.quest
- const active=q===2?null:(introQuests[q]||(q>=7&&q<17?starterQuests[q-7]:null)),nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
+ const active=q===2?null:(introQuests[q]||(q>=7&&q<17?starterQuests[q-7]:q>=17&&q<21?noviceQuests[q-17]:null)),nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
  function add(label,fn,parent=d){let b=document.createElement('button');b.innerHTML=label;b.onclick=()=>{play(488,.2);fn()};parent.append(b);return b}
- add(active?active.title+'<small>Поговори: '+active.who+' · '+active.npc+'</small>':q===2?'Искра в пепле<small>Портал у северных ворот · Мини-босс</small>':q===5?'Колокол молчания<small>Победи тень у ворот</small>':q===6?'Колокол молчания<small>Вернись к Мире</small>':'Начальный комплект ✓<small>Все 12 слотов доступны</small>',()=>{panel('Журнал заданий',active?'Цель: '+(active.craft?'изготовь предмет у ':active.material?'получи материалы у ':'поговори с ')+active.who+' ('+active.npc+').'+(active.item!==undefined?questRewardBox(active):'<p>Награда: '+active.reward+'</p>'):q===2?'Цель: войди в портал у северных ворот и победи Стража пепельного алтаря.':q===5?'Цель: победи тень за северными воротами.':q===6?'Цель: вернись к Мире за наградой.':'Вводная цепочка завершена. Новые задания появятся позже.')}).id='task'
+ add(active?active.title+'<small>Поговори: '+active.who+' · '+active.npc+'</small>':q===2?'Искра в пепле<small>Портал у северных ворот · Мини-босс</small>':q===5?'Колокол молчания<small>Победи тень у ворот</small>':q===6?'Колокол молчания<small>Вернись к Мире</small>':q>=21?'Клятва пробуждённого ✓<small>Ожидай открытия первого магического круга</small>':'Начальный комплект ✓<small>Все 12 слотов доступны</small>',()=>{panel('Журнал заданий',active?'Цель: '+(active.craft?'изготовь предмет у ':active.material?'получи материалы у ':'поговори с ')+active.who+' ('+active.npc+').'+(active.item!==undefined?questRewardBox(active):'<p>Награда: '+active.reward+'</p>'):q===2?'Цель: войди в портал у северных ворот и победи Стража пепельного алтаря.':q===5?'Цель: победи тень за северными воротами.':q===6?'Цель: вернись к Мире за наградой.':q>=21?'Первая глава обучения завершена. Следующий этап — испытание магического круга.':'Вводная цепочка завершена. Новые задания появятся позже.')}).id='task'
  for(let [label,x,y,fn,lit] of [['Кузница',14,63,()=>shop(false)],['Таверна',24,36,tavern,nextNpc==='Таверна'],['Врата',50,21,gate,q===5||q===2],['Храм',76,36,temple],['Рынок',86,63,()=>shop(true)]]){
  let [who,role,col]=residents[label];let b=add('<span class="coin">'+cameo(label)+'</span><strong>'+who+'</strong><small>'+label+'</small>',fn);b.style.setProperty("--a",col);b.title=role;b.className='place'+(label===nextNpc?' lit':'');b.style.left=x+'%';b.style.top=y+'%'
  }
