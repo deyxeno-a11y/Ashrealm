@@ -27,7 +27,7 @@ const introQuests=[
 function introTalk(npc){
  const q=town.quest,step=introQuests[q];
  if(!step||step.npc!==npc)return false;
- panel(step.who+' · '+step.title,step.text+questRewardBox(step),'Получить награду',()=>{
+ const openReward=()=>panel(step.who+' · '+step.title,step.text+questRewardBox(step),'Получить награду',()=>{
   if(town.quest!==q)return;
   if(step.item!==undefined){
    if(!town.pack.includes(step.item)&&town.pack.length>=60){panel('Инвентарь заполнен','Освободи одну ячейку, чтобы забрать награду.',null);return}
@@ -36,6 +36,9 @@ function introTalk(npc){
   town.gold+=(step.gold||0);town.quest=q+1;keepTown();home();
   panel(step.who+' · Задание выполнено','Печать задания снята. Твой путь продолжается.'+questRewardBox(step,true),'Продолжить',()=>{});
  });
+ if(step.item===12){
+  panel('Бран · Первое снаряжение','«Подойди ближе, наследник. Слышишь, как поёт металл? Этот посох я вырезал из ясеня, росшего у стен старой столицы.<br><br>В его навершии — осколок голубого кристалла. Он не сделает тебя великим магом за одну ночь, но научит направлять силу, не позволяя ей пожрать тебя».<br><br>«Запомни: оружие становится твоим лишь тогда, когда ты берёшь за него ответственность».','Осмотреть посох',openReward);
+ }else openReward();
  return true;
 }
 function tavern(){
