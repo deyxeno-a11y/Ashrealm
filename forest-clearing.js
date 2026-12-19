@@ -21,6 +21,14 @@ style.textContent=`
 @media(max-width:650px){#forestClearing .forestNodes{inset:29% 3% 27%;gap:5px}#forestClearing .forestNode{width:32%;min-height:80px;padding:7px 3px;font-size:12px}#forestClearing .forestHero{height:34%;bottom:19%;width:38%}#forestClearing .forestBottom{left:3%;right:3%;bottom:2%;padding:7px;gap:7px}#forestClearing .forestBottom p{font-size:11px}#forestClearing .forestBack{padding:7px}#forestClearing .forestTop{top:2%}}
 `;
 style.textContent+=`
+#forestClearing .forestNodes{transition:opacity .22s,transform .22s}
+#forestClearing.farmActive .forestNodes{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(24px)}
+#forestClearing .changeFarm{position:absolute;z-index:5;bottom:15%;left:50%;transform:translateX(-50%);display:none;background:#10241fe8;border:1px solid #d2ad72;padding:10px 18px;color:#ffe3a9}
+#forestClearing.farmActive .changeFarm{display:block}
+#forestClearing .farmEnemy{bottom:26%}
+@media(max-width:650px){#forestClearing .changeFarm{bottom:15%;font-size:13px;padding:8px 12px}}
+`;
+style.textContent+=`
 #forestClearing .forestHero{left:36%;width:35%;background-size:200% 100%;background-position:left center;transition:filter .2s}
 #forestClearing .forestHero.mage{background-position:right center}
 #forestClearing .forestHero.strike{animation:heroStrike .35s ease-out}
@@ -44,7 +52,7 @@ window.enterForestClearing=function(){
  world.classList.remove('city','temple','wolf-glade');
  window.__stopForestFarm?.();document.getElementById('forestClearing')?.remove();
  const root=document.createElement('div');root.id='forestClearing';
- root.innerHTML='<div class="forestHero"></div><div class="farmEnemy" id="farmEnemy" hidden>🐺</div><div class="farmHud"><div id="farmStats">Побед: 0 · Добыча: 0 золота</div><div id="farmTarget">Выбери участок</div><div class="farmControls"><button id="farmAttack" type="button" disabled>Атака</button><button id="farmAuto" type="button" disabled>Автофарм</button></div></div><div class="forestTop"><div><div class="forestSubtitle">ФАРМ-ЗОНА · ВАЛЬДХЕЙМ</div><h2>Лесная опушка</h2><div class="forestSubtitle">Лесная поляна · Уровень 10+</div></div><button class="forestBack" type="button" data-return>↩ В город</button></div><div class="forestNodes"><button class="forestNode" data-node="0"><span class="forestEmblem">🌿</span>Цветущая поляна<small>Сбор ресурсов · ур. 10+</small></button><button class="forestNode" data-node="1"><span class="forestEmblem">🐺</span>Волчьи угодья<small>Охота · ур. 10+</small></button><button class="forestNode" data-node="2"><span class="forestEmblem">🌲</span>Лесная чаща<small>Элита · ур. 12+</small></button></div><div class="forestBottom"><p id="forestDescription">Первая фарм-зона за северными воротами Вальдхейма. Выбери участок леса. Выбери участок и начни охоту. За победы начисляются опыт и золото.</p><button type="button" data-return>В город</button></div>';
+ root.innerHTML='<div class="forestHero"></div><div class="farmEnemy" id="farmEnemy" hidden>🐺</div><div class="farmHud"><div id="farmStats">Побед: 0 · Добыча: 0 золота</div><div id="farmTarget">Выбери участок</div><div class="farmControls"><button id="farmAttack" type="button" disabled>Атака</button><button id="farmAuto" type="button" disabled>Автофарм</button></div></div><div class="forestTop"><div><div class="forestSubtitle">ФАРМ-ЗОНА · ВАЛЬДХЕЙМ</div><h2>Лесная опушка</h2><div class="forestSubtitle">Лесная поляна · Уровень 10+</div></div><button class="forestBack" type="button" data-return>↩ В город</button></div><div class="forestNodes"><button class="forestNode" data-node="0"><span class="forestEmblem">🌿</span>Цветущая поляна<small>Сбор ресурсов · ур. 10+</small></button><button class="forestNode" data-node="1"><span class="forestEmblem">🐺</span>Волчьи угодья<small>Охота · ур. 10+</small></button><button class="forestNode" data-node="2"><span class="forestEmblem">🌲</span>Лесная чаща<small>Элита · ур. 12+</small></button></div><button class="changeFarm" type="button">☷ Сменить участок</button><div class="forestBottom"><p id="forestDescription">Первая фарм-зона за северными воротами Вальдхейма. Выбери участок леса. Выбери участок и начни охоту. За победы начисляются опыт и золото.</p><button type="button" data-return>В город</button></div>';
  world.append(root);
  const heroSprite=root.querySelector('.forestHero');if(typeof mage!=='undefined'&&mage)heroSprite.classList.add('mage');
  const nodes=[
@@ -54,6 +62,7 @@ window.enterForestClearing=function(){
  ];
  let selected=-1,hp=0,kills=0,earned=0,auto=false,timer=null,lastAttack=0;
  const enemy=root.querySelector('#farmEnemy'),statsEl=root.querySelector('#farmStats'),targetEl=root.querySelector('#farmTarget'),attackBtn=root.querySelector('#farmAttack'),autoBtn=root.querySelector('#farmAuto'),description=root.querySelector('#forestDescription');
+ root.querySelector('.changeFarm').onclick=()=>{stop();root.classList.remove('farmActive');enemy.hidden=true;attackBtn.disabled=true;autoBtn.disabled=true;selected=-1;targetEl.textContent='Выбери участок';description.textContent='Выбери новый участок леса для фарма.'};
  const stop=()=>{auto=false;clearInterval(timer);timer=null;autoBtn.textContent='Автофарм'};
  window.__stopForestFarm=stop;
  const leave=()=>{stop();root.remove();world.classList.add('city');home()};
@@ -73,7 +82,7 @@ window.enterForestClearing=function(){
  root.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{
   const index=Number(b.dataset.node),n=nodes[index];
   if(townProgress().level<n.level){description.textContent='Для этого участка нужен '+n.level+' уровень.';return}
-  stop();selected=index;hp=n.hp;lastAttack=0;attackBtn.disabled=false;autoBtn.disabled=false;
+  stop();root.classList.add('farmActive');selected=index;hp=n.hp;lastAttack=0;attackBtn.disabled=false;autoBtn.disabled=false;
   root.querySelectorAll('[data-node]').forEach(el=>el.classList.remove('selected'));b.classList.add('selected');
   description.textContent='Участок: '+n.name+'. Атакуй вручную или включи автофарм. За победу: '+n.gold+' золота и '+n.xp+' опыта.';
   refresh();
