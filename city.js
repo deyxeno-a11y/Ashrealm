@@ -159,15 +159,102 @@ function fireSanctum(){
  d.querySelector('#fireBag').onclick=()=>bag();
  d.querySelector('#fireReturn').onclick=()=>{world.classList.remove('fire-sanctum');town.fireReturn=true;keepTown();home()};
 }
+
+function installAscensionPresentation(){
+ if(document.getElementById('ashAscensionStyle'))return;
+ const s=document.createElement('style');s.id='ashAscensionStyle';
+ s.textContent=`
+ #ashAscension{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;isolation:isolate;text-align:center;color:#ffe9c7;background:radial-gradient(ellipse at 50% 39%,#a33e1b38,transparent 56%),linear-gradient(180deg,#10090eeb 0%,#190c0c9c 40%,#10070bed 100%),url(arena.webp) center/cover no-repeat}
+ #ashAscension::backdrop{background:#080508}
+ #ashAscension .ashCeremony{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,18px);padding:max(20px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));position:relative;overflow:hidden}
+ #ashAscension .ashCeremony:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 34%,#fff0ac 0%,#ff7a2b88 22%,transparent 65%);opacity:0;animation:ashCeremonyFlash 2.5s ease-out both}
+ #ashAscension .ashCeremonyEyebrow{font:600 11px/1.35 Arial,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#f4bf88;text-shadow:0 0 16px #ff8a34;animation:ashCeremonyReveal .7s .12s both}
+ #ashAscension .ashRitualHeading{font:clamp(28px,7.7vw,52px)/1.1 Georgia,serif;letter-spacing:.01em;margin:0;max-width:720px;color:#fff1c9;text-shadow:0 2px 8px #3e1408,0 0 25px #ff9b47;animation:ashCeremonyReveal .85s .75s both}
+ #ashAscension .ashCircleStage{position:relative;flex:none;width:min(78vw,36vh,320px);aspect-ratio:1;display:grid;place-items:center;margin:0 auto}
+ #ashAscension .ashCircleStage:before{content:'';position:absolute;inset:-22%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ff8c3229,transparent 65%);animation:ashCircleBreathe 3s 1s ease-in-out infinite}
+ #ashAscension canvas.ashCircleCanvas{position:relative;inset:auto;display:block;width:100%;height:100%;z-index:1;pointer-events:none}
+ #ashAscension .ashRitualResult{display:flex;flex-direction:column;align-items:center;gap:6px;animation:ashCeremonyReveal .8s 1.65s both}
+ #ashAscension .ashRitualResult>span{font:600 10px/1.3 Arial,sans-serif;letter-spacing:.25em;color:#edb778;text-transform:uppercase}
+ #ashAscension .ashRitualTitle{font:clamp(30px,8vw,48px)/1.06 Georgia,serif;color:#ffe6a7;text-shadow:0 0 25px #ff972a99,0 2px 4px #000;letter-spacing:.035em}
+ #ashAscension .ashRitualDivider{width:min(65vw,260px);height:1px;margin:5px 0;background:linear-gradient(90deg,transparent,#d9a258,#fff4ba,#d9a258,transparent)}
+ #ashAscension .ashRitualMessage{max-width:350px;color:#e8c8a7;font:clamp(14px,3.7vw,18px)/1.45 Georgia,serif;margin:0;text-shadow:0 2px 6px #000}
+ #ashAscension .ashContinue{position:relative;float:none;display:block;width:min(86vw,330px);min-height:45px;margin:clamp(6px,1.5vh,14px) 0 0;padding:12px 18px;color:#fff0cc;border:1px solid #e5b476;border-radius:7px;background:linear-gradient(#77401e,#442019);box-shadow:inset 0 1px #ffe8b455,0 0 22px #ff9b3144;font:18px Georgia,serif;animation:ashCeremonyReveal .6s 2.1s both}
+ #ashAscension .ashContinue:focus-visible{outline:2px solid #ffe8ad;outline-offset:4px}
+ #ashAscension .ashCircleFallback{display:none;font:600 84px Georgia;color:#ffcf75;text-shadow:0 0 25px #ff7a25}
+ #ashAscension.noCanvas .ashCircleFallback{display:block}#ashAscension.noCanvas canvas{display:none}
+ @keyframes ashCeremonyReveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes ashCeremonyFlash{0%,100%{opacity:0}26%{opacity:.75}54%{opacity:.16}}
+ @keyframes ashCircleBreathe{0%,100%{opacity:.7;transform:scale(.94)}50%{opacity:1;transform:scale(1.1)}}
+ @media(max-height:530px){#ashAscension .ashCeremony{gap:7px;padding:12px}#ashAscension .ashCircleStage{width:min(38vh,210px)}#ashAscension .ashRitualHeading{font-size:25px}#ashAscension .ashRitualTitle{font-size:26px}#ashAscension .ashContinue{margin-top:4px;padding:8px}}
+ @media(prefers-reduced-motion:reduce){#ashAscension *{animation:none!important}#ashAscension .ashCeremony:before{display:none}}
+ `;document.head.append(s)
+}
+function ashCircleArt(canvas){
+ const ctx=canvas.getContext('2d');if(!ctx)return null;
+ const size=360,center=180;canvas.width=720;canvas.height=720;
+ const particles=Array.from({length:58},(_,i)=>({a:i*2.39996,r:45+Math.random()*125,v:12+Math.random()*32,phase:Math.random(),s:.6+Math.random()*2}));
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let id=0,stopped=false,start=performance.now();
+ function circle(r,color,width=1){ctx.beginPath();ctx.arc(center,center,r,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+ function flame(x,y,scale,inner){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  const grad=ctx.createLinearGradient(0,-76,0,59);
+  grad.addColorStop(0,inner?'#fff9d5':'#fff2ae');grad.addColorStop(.38,inner?'#fff6b3':'#ffc064');grad.addColorStop(1,inner?'#ffcf56':'#c3320c');
+  ctx.fillStyle=grad;ctx.shadowColor=inner?'#ffdd66':'#ff6f20';ctx.shadowBlur=inner?13:24;
+  ctx.beginPath();ctx.moveTo(0,-77);ctx.bezierCurveTo(15,-40,48,-24,38,10);ctx.bezierCurveTo(33,37,17,54,0,58);ctx.bezierCurveTo(-39,50,-54,20,-35,-13);ctx.bezierCurveTo(-24,-28,-19,-43,-20,-54);ctx.bezierCurveTo(-5,-42,-1,-25,7,-20);ctx.bezierCurveTo(18,-42,4,-54,0,-77);ctx.closePath();ctx.fill();ctx.restore();
+ }
+ function paint(now){
+  if(stopped)return;
+  const t=reduced?3.5:(now-start)/1000;
+  const q=Math.min(1,t/1.65),ease=1-Math.pow(1-q,3),rot=t*.15;
+  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,size,size);
+  const halo=ctx.createRadialGradient(center,center,10,center,center,176);halo.addColorStop(0,'rgba(255,150,48,.37)');halo.addColorStop(.43,'rgba(221,75,21,.17)');halo.addColorStop(1,'rgba(130,32,10,0)');ctx.fillStyle=halo;ctx.fillRect(0,0,size,size);
+  ctx.save();ctx.translate(center,center);ctx.scale(.65+.35*ease,.65+.35*ease);ctx.translate(-center,-center);ctx.globalAlpha=ease;
+  ctx.shadowColor='#ff9c42';ctx.shadowBlur=12;
+  circle(151,'#f8c778',1.5);circle(145,'#aa653e',.8);circle(126,'#ffcf80',2);circle(119,'#b4794c',.7);circle(85,'#ec9950',1.3);
+  ctx.shadowBlur=5;
+  for(let j=0;j<72;j++){const a=j*Math.PI/36+rot*.45,outer=150,inner=j%6===0?137:143;ctx.beginPath();ctx.moveTo(center+Math.cos(a)*inner,center+Math.sin(a)*inner);ctx.lineTo(center+Math.cos(a)*outer,center+Math.sin(a)*outer);ctx.strokeStyle=j%6===0?'#ffe4b1':'#ac724c';ctx.lineWidth=j%6===0?1.7:.75;ctx.stroke()}
+  ctx.save();ctx.translate(center,center);ctx.rotate(-rot);
+  for(let j=0;j<12;j++){
+   ctx.save();ctx.rotate(j*Math.PI/6);ctx.translate(0,-108);
+   ctx.strokeStyle=j%3===0?'#ffdb91':'#e9a35d';ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(-5,-6);ctx.lineTo(0,-10);ctx.lineTo(5,-6);ctx.lineTo(0,4);ctx.closePath();ctx.moveTo(-6,7);ctx.lineTo(6,7);ctx.moveTo(0,-10);ctx.lineTo(0,10);ctx.stroke();ctx.restore()
+  }
+  ctx.restore();
+  ctx.save();ctx.translate(center,center);ctx.rotate(rot*.6);
+  ctx.strokeStyle='#f1bd6d';ctx.lineWidth=1;ctx.beginPath();for(let j=0;j<=6;j++){const a=j*Math.PI/3-Math.PI/2;const x=Math.cos(a)*107,y=Math.sin(a)*107;j===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
+  for(let j=0;j<6;j++){const a=j*Math.PI/3;ctx.beginPath();ctx.arc(Math.cos(a)*87,Math.sin(a)*87,2.6,0,Math.PI*2);ctx.fillStyle='#fff0af';ctx.fill()}ctx.restore();
+  ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const pul=.5+.5*Math.sin(t*2.2);
+  for(const p of particles){const f=(t*.21+p.phase)%1,rad=p.r*(.68+f*.58),a=p.a+t*.19;const x=center+Math.cos(a)*rad,y=center+Math.sin(a)*rad-35*f;ctx.globalAlpha=(1-f)*ease*.8;ctx.fillStyle='#ffc46d';ctx.shadowColor='#ff741f';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,p.s*(.6+.5*pul),0,Math.PI*2);ctx.fill()}
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=Math.min(1,t/.8);flame(center,center-6,(.91+.035*Math.sin(t*3))*(.65+.35*ease),false);flame(center,center+14,.45,true);ctx.restore();
+  if(!reduced)id=requestAnimationFrame(paint);
+ }
+ paint(start);return ()=>{stopped=true;cancelAnimationFrame(id)}
+}
+function showAshAscension(replay=false){
+ if(document.getElementById('ashAscension'))return;
+ if(info.open)info.close();
+ installAscensionPresentation();
+ const modal=document.createElement('dialog');modal.id='ashAscension';modal.setAttribute('aria-labelledby','ashRitualHeading');
+ modal.innerHTML='<div class="ashCeremony"><div class="ashCeremonyEyebrow">'+(replay?'Память о клятве':'Клятва принята')+'</div><h1 class="ashRitualHeading" id="ashRitualHeading">Первый круг<br>пробуждён</h1><div class="ashCircleStage"><canvas class="ashCircleCanvas" aria-hidden="true"></canvas><span class="ashCircleFallback" aria-hidden="true">I</span></div><div class="ashRitualResult"><span>'+(replay?'Твоё звание':'Новое звание')+'</span><strong class="ashRitualTitle">Ученик пепла</strong><div class="ashRitualDivider"></div><p class="ashRitualMessage">Первое Пламя признало тебя.<br>Впереди — испытание живым огнём.</p></div><button class="ashContinue" type="button">Продолжить</button></div>';
+ document.body.append(modal);modal.showModal();
+ const stop=ashCircleArt(modal.querySelector('canvas'));if(!stop)modal.classList.add('noCanvas');
+ const timers=[];if(!replay){play(98,1.2,.055,'triangle');timers.push(setTimeout(()=>{if(modal.open){play(392,.8,.045);play(523,.95,.035);play(659,1.1,.03)}},1000))}
+ modal.querySelector('.ashContinue').onclick=()=>modal.close();
+ modal.addEventListener('close',()=>{if(stop)stop();timers.forEach(clearTimeout);modal.remove();fireSanctum()},{once:true});
+}
+
 function fireOathTalk(){
  const intro='«Я Аэлира, хранительница Первого Пламени. Ты носишь искру, но ещё не умеешь слышать её голос. Здесь, за пределами Вальдхейма, огонь не подчиняется приказам. Он отвечает лишь тем, кто способен дать слово и сдержать его».';
  const oath='«Назови свою клятву, Пробуждённый. Не ради силы, не ради славы — ради тех, чей свет погаснет, если ты отвернёшься».<br><br><strong>Клятва пепла:</strong> «Я сохраню огонь, когда мир погрузится во тьму. Я не обращу его против невинных. Я пройду через пепел и не отступлю».';
- if(town.quest>=22){panel('Аэлира · Пепельная клятва','«Клятва услышана. Первый круг признал тебя. Отныне ты — Ученик пепла. Впереди испытание владения пламенем».');return}
+ if(town.quest>=22){panel('Аэлира · Пепельная клятва','«Клятва услышана. Первый круг признал тебя. Отныне ты — Ученик пепла. Впереди испытание владения пламенем».','Вспомнить церемонию',()=>showAshAscension(true));return}
  panel('Аэлира · Хранительница Пламени',intro,'Слушать',()=>{
   panel('Аэлира · Первый круг',oath,'Принести клятву',()=>{
    if(town.quest!==21)return;
    town.quest=22;town.ashOath=true;town.fireReturn=false;keepTown();
-   panel('Аэлира · Возвышение','<div class="ashAscendMark">✦</div><strong>Первый магический круг пробуждён.</strong><br><br>Ты получил звание <strong>«Ученик пепла»</strong>.<br><br>Это лишь начало пути. Следующее испытание научит тебя управлять живым пламенем.','Продолжить',()=>fireSanctum());
+   showAshAscension();
   });
  });
 }
