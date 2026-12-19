@@ -72,8 +72,8 @@ window.enterForestClearing=function(){
  world.append(root);
  const heroSprite=root.querySelector('.forestHero');if(typeof mage!=='undefined'&&mage)heroSprite.classList.add('mage');
  const nodes=[
- {name:'Лесной волчонок',enemy:'forest-wolf.svg',hp:45,gold:2,xp:3,level:10},
- {name:'Матёрый волк',enemy:'forest-wolf.svg',hp:75,gold:5,xp:6,level:10},
+ {name:'Лесной волчонок',enemy:'forest-wolf.svg?v=darkwolf2',hp:45,gold:2,xp:3,level:10},
+ {name:'Матёрый волк',enemy:'forest-wolf.svg?v=darkwolf2',hp:75,gold:5,xp:6,level:10},
  {name:'Лесной медведь',enemy:'forest-bear.svg',hp:145,gold:12,xp:12,level:12}
  ];
  let selected=-1,hp=0,kills=0,earned=0,auto=false,timer=null,lastAttack=0;
