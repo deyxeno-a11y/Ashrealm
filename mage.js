@@ -87,7 +87,7 @@ let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[12,28,22];
 const hero={x:0,y:0};
 function start(clear=false){
  if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*(level<10?.18:.10)));
- wave++;left=level<10?8+Math.min(wave,12):18+Math.min(wave*2,32);nextWave=0;
+ wave++;left=Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
  if(wave%3===0){spawn(true,true);say('Владыка стаи')}
  for(let i=0,n=Math.min(left,level<10?5:15);i<n;i++){spawn(false,true);left--}
  spawnAt=time+.32
@@ -113,7 +113,7 @@ function damage(m,n,col,skill=false){
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
  xp+=m.boss?75:10;
- if(xp>=level*95){xp-=level*95;level++;hp=Math.min(statsNow().health,hp+75);say('Уровень '+level+' · Новый противник!');burst(0,0,'#ffda82',45);spawn(false,true)}
+ if(xp>=level*95){xp-=level*95;level++;hp=Math.min(statsNow().health,hp+75);say('Уровень '+level+' · Новый противник!');burst(0,0,'#ffda82',45)}
 }
 function closest(p,list=mobs){let best=null,d=Infinity;for(const m of list)if(m.hp>0&&dist(p,m)<d){best=m;d=dist(p,m)}return best}
 function releaseSkill(i,tip,target){
@@ -151,8 +151,8 @@ function step(dt){
   $('notice').textContent='';banner=0;start();return
  }
  const vit=statsNow();mp=Math.min(vit.mana,mp+dt*vit.mana*.025);if(hp>0&&hp<=vit.health*.8&&time>=hpPotAt&&usePotion(nickname,'mage',loadout,'hpPotion')){hp=Math.min(vit.health,hp+Math.round(vit.health*.25));hpPotAt=time+8}if(mp<=vit.mana*.8&&time>=mpPotAt&&usePotion(nickname,'mage',loadout,'mpPotion')){mp=Math.min(vit.mana,mp+vit.mana*.30);mpPotAt=time+8}
- if(left&&time>=spawnAt){spawn();left--;spawnAt=time+(level<10?.65:.29)}
- if(!left&&!mobs.length){if(!nextWave)nextWave=time+1.1;if(time>=nextWave)start(true)}
+ if(left&&time>=spawnAt&&mobs.length<(level<10?8:16)){spawn();left--;spawnAt=time+(level<10?.65:.45)}
+ if(!left&&!mobs.length){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
  for(const m of mobs){
  if(m.frozen>time||m.swing)continue;
  if(m.type==='phantom'&&time>m.teleportAt){m.teleportAt=time+4+R(2);effect('blast',m.x,m.y,.32,'#b78bff',{r:30});const a=R(tau);m.x+=Math.cos(a)*105;m.y+=Math.sin(a)*85;effect('blast',m.x,m.y,.4,'#b78bff',{r:35})}
