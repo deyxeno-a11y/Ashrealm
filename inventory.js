@@ -66,7 +66,7 @@ function symbolFor(i,id){
  if(id===13){
   // Real Gambeson FBX thumbnail, generated once in-browser from the uploaded mesh.
   requestGambesonThumbnail();
-  return '<span class="item-art gambeson-art" aria-label="Стёганая куртка странника"><img class="gambeson-thumbnail" src="'+(window.ashrealmGambesonThumbnail||'gambeson_Gambeson_BaseColor.png')+'" alt="Стёганая куртка" loading="lazy"></span>';
+  return '<span class="item-art gambeson-art" aria-label="Стёганая куртка странника"><img class="gambeson-thumbnail" src="'+(window.ashrealmGambesonThumbnail||'')+'" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="gambeson-loading">◈</span></span>';
  }
  if(id===12){
   return '<span class="item-art apprentice-staff-art" aria-label="Посох ученика"><svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="staffWood" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#4b2c23"/><stop offset=".45" stop-color="#c38a53"/><stop offset="1" stop-color="#563126"/></linearGradient><radialGradient id="staffCrystal"><stop stop-color="#fffde0"/><stop offset=".38" stop-color="#a8ecff"/><stop offset=".8" stop-color="#388fd3"/><stop offset="1" stop-color="#193f8e"/></radialGradient></defs><g transform="rotate(23 50 60)"><path d="M47 37 Q44 66 47 111 L53 116 Q56 66 53 37Z" fill="url(#staffWood)" stroke="#efc28a" stroke-width="2"/><path d="M47 78 L54 80 M47 86 L54 88 M48 94 L54 96" stroke="#f3d397" stroke-width="2"/><path d="M48 42 Q30 31 35 16 Q39 8 44 14 Q39 25 50 29 Q61 25 56 14 Q64 7 67 18 Q70 33 53 43" fill="#b8874e" stroke="#f4d19b" stroke-width="2.4"/><path d="M50 6 L63 23 L50 43 L37 23Z" fill="url(#staffCrystal)" stroke="#c6f5ff" stroke-width="2.5"/><path d="M50 6 L50 43 L37 23Z" fill="#d9fbff" opacity=".42"/><path d="M50 6 L63 23 L50 43" fill="none" stroke="#f7ffff" stroke-width="1.5"/><circle cx="50" cy="23" r="3.2" fill="#fff"/><path d="M25 19 L28 12 L31 19 L38 22 L31 25 L28 32 L25 25 L18 22Z M70 44 L72 39 L74 44 L79 46 L74 48 L72 53 L70 48 L65 46Z" fill="#ffe5a0"/></g></svg></span>';
@@ -158,6 +158,6 @@ function requestGambesonThumbnail(){
   const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});renderer.setSize(384,384);renderer.setPixelRatio(1);renderer.outputEncoding=THREE.sRGBEncoding;
   renderer.render(scene,camera);
   window.ashrealmGambesonThumbnail=renderer.domElement.toDataURL('image/png');renderer.dispose();
-  document.querySelectorAll('.gambeson-thumbnail').forEach(img=>{img.src=window.ashrealmGambesonThumbnail});
+  document.querySelectorAll('.gambeson-thumbnail').forEach(img=>{img.src=window.ashrealmGambesonThumbnail;img.style.display='block';const mark=img.parentElement.querySelector('.gambeson-loading');if(mark)mark.remove()});
  })().catch(err=>console.warn('Gambeson 3D preview unavailable:',err));
 }
