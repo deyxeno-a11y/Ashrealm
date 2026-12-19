@@ -1,9 +1,9 @@
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory} from './attributes.js';
-import mage from './mage.js';
-import archer from './archer.js';
-import warrior from './warrior.js';
+import mage from './mage.js?v=20261219-enemies3';
+import archer from './archer.js?v=20261219-enemies3';
+import warrior from './warrior.js?v=20261219-enemies3';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
