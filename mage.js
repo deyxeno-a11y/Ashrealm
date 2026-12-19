@@ -1,5 +1,5 @@
 import {deathMenu} from './death.js?v=1';
-import {gear,gearStats,dropGear,addPotion,usePotion} from './equipment.js?v=23';
+import {gear,gearStats,dropGear,addPotion,usePotion} from './equipment.js?v=24';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=mana1';
@@ -108,7 +108,7 @@ function damage(m,n,col,skill=false){
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
- kills++;dropGear(nickname,'mage',loadout,level,attributes('mage',level,bonus),combatPower,wave);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
+ kills++;dropGear(nickname,'mage',loadout,level,attributes('mage',level,bonus),combatPower,wave,m.boss);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
  burst(m.x,m.y,col,m.boss?65:12);effect('blast',m.x,m.y,.34,col,{r:m.boss?138:38});
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
@@ -430,7 +430,7 @@ function draw(){
 }
 let uiAt=0;
 function ui(){
- updateVitals({...statsNow(),currentMana:mp},xp,hp);let p=$('potionCounts');if(!p){p=document.createElement('div');p.id='potionCounts';p.style.cssText='font:11px system-ui;color:#e5d4bc';$('mana').after(p)}p.textContent='♥ '+(loadout.items.find(a=>a.icon==='hpPotion')?.count||0)+'  ·  ◆ '+(loadout.items.find(a=>a.icon==='mpPotion')?.count||0);
+ updateVitals({...statsNow(),currentMana:mp},xp,hp);let p=$('potionCounts');if(!p){p=document.createElement('div');p.id='potionCounts';p.style.cssText='font:11px system-ui;color:#e5d4bc';$('mana').after(p)}p.textContent='♥ '+(loadout.items.find(a=>a.icon==='hpPotion')?.count||0)+'/10  ·  ◆ '+(loadout.items.find(a=>a.icon==='mpPotion')?.count||0)+'/10';
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(statsNow()).toLocaleString('ru-RU')+'</strong><br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
  $('wave').innerHTML=(paused?'ПАУЗА':wave%3?'ВОЛНА '+wave:'БОСС · '+wave)+'<div>'+(time-lastKill<1.6&&streak>=3?'Серия ×'+streak:'Осталось '+(left+mobs.length))+'</div>';
@@ -461,7 +461,7 @@ function loop(now){
  const num=(key,min=0)=>Number.isFinite(state[key])?Math.max(min,state[key]):min;
  level=num('level',1);xp=num('xp');bonus=num('bonus');kills=num('kills');gold=num('gold');wave=num('wave',1)-1;
  hp=Math.min(statsNow().health,num('hp',1));
- if(!Number.isFinite(state.hp))hp=statsNow().health;mp=statsNow().mana; if(!loadout.potionStarter){loadout.potionStarter=true;addPotion(nickname,'mage',loadout,'hpPotion',20);addPotion(nickname,'mage',loadout,'mpPotion',20)}
+ if(!Number.isFinite(state.hp))hp=statsNow().health;mp=statsNow().mana; if(!loadout.potionStarter){loadout.potionStarter=true;addPotion(nickname,'mage',loadout,'hpPotion',10);addPotion(nickname,'mage',loadout,'mpPotion',10)}
  $('details').onclick=()=>showSheet({...statsNow(),currentMana:mp},xp,hp);
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
