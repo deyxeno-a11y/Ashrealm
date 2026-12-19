@@ -22,17 +22,18 @@ function animate(t){
  portraits.forEach((draw,i)=>draw(t/1000,selected===cards[i].dataset.key));
  requestAnimationFrame(animate)
 }
-const messages={backend:'Сервер персонажей не настроен. Требуется проверить миграцию базы данных.',network:'Не удалось подключиться к серверу. Прогресс на устройстве сохранён.',exists:'Ник занят. Войди в аккаунт или выбери другой ник.',invalid:'Проверь ник и пароль.',format:'Проверь ник и длину пароля.',auth:'Сессия закончилась. Войди снова.',wait:'Слишком много попыток. Подожди две минуты.',conflict:'Прогресс изменился в другой вкладке. Обнови страницу.'};
+const messages={backend:'Сервер персонажей не настроен. Требуется проверить миграцию базы данных.',network:'Не удалось подключиться к серверу. Прогресс на устройстве сохранён.',exists:'Аккаунт уже существует. Переключись на вкладку «Вход».',invalid:'Неверный ник или пароль. Если персонаж создан в старой версии AshRealm, его сохранение не удалено — новая арена использует отдельный вход.',format:'Проверь ник и длину пароля.',auth:'Сессия закончилась. Войди снова.',wait:'Слишком много попыток. Подожди две минуты.',conflict:'Прогресс изменился в другой вкладке. Обнови страницу.'};
 async function rpc(fn,body,keepalive=false){
  const response=await fetch(ACCOUNT_RPC+fn,{method:'POST',headers:{apikey:ACCOUNT_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive,signal:AbortSignal.timeout(14000)});
  if(!response.ok){
   const details=await response.json().catch(()=>null);
   if(response.status===404||details?.code==='PGRST202')throw Error('backend');
   if(response.status===401||response.status===403)throw Error('backend');
+  if(details?.message)console.warn('AshRealm account RPC:',fn,response.status,details.message);
   throw Error('network');
  }
  const result=await response.json();
- if(result.error)throw Error(result.error);
+ if(result?.error)throw Error(result.error);
  return result
 }
 function session(op,state=null){
@@ -140,7 +141,10 @@ $('credentials').onsubmit=async e=>{
   user=await rpc('arena_enter',{p_name:nick,p_password:pw,p_create:creating,p_class:selected});
   serverReady=true;$('pass').value='';$('message').textContent='';rememberAccount();profile();
   if(creating)openFight()
- }catch(e){$('message').textContent=problem(e)}finally{lock(false)}
+ }catch(e){
+  $('message').textContent=problem(e);
+  if(e.message==='exists'){mode(false);$('message').textContent=problem(e)}
+ }finally{lock(false)}
 };
 $('logout').onclick=async()=>{
  if(!user||busy)return;lock(true);
@@ -157,7 +161,7 @@ $('inspect').onclick=()=>{
 };
 $('dismiss').onclick=()=>$('sheet').close();
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
-mode(true);requestAnimationFrame(animate);
+mode(false);requestAnimationFrame(animate);
 const remembered=read(rememberedKey);
 if(remembered?.name)$('nick').value=remembered.name;
 const cached=read(key);
