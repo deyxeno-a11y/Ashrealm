@@ -184,3 +184,9 @@
  #info .questDialog .questRewardIcons .item-art{font-size:46px!important}
  #info .questDialog .questRewardInfo strong{font-size:19px!important}
 }
+
+/* Consistent illustrated cloak item icon */
+.item-art.cloak-art{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;line-height:1!important}
+.item-art.cloak-art svg{display:block!important;width:82%!important;height:88%!important;max-width:90px!important;max-height:95px!important;overflow:visible!important;filter:drop-shadow(0 4px 4px #0009)}
+#info .questDialog .questRewardIcons .item-art.cloak-art{width:100%!important;height:100%!important}
+#info .questDialog .questRewardIcons .item-art.cloak-art svg{width:84%!important;height:88%!important}
