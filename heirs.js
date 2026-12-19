@@ -34,7 +34,7 @@ function hud(){
 
 }
 function sceneTo(name){
- world.classList.remove('city','caer-veyl','fire-sanctum','ash-crypt','forgotten-catacombs');cryptBossActive=false;wolfTrailTransition=false;document.querySelectorAll('.forest-travel').forEach(el=>el.remove());streets.hidden=true;document.getElementById('district')?.remove()
+ world.classList.remove('city','caer-veyl','fire-sanctum','ash-crypt','forgotten-catacombs');cryptBossActive=false;catacombBossActive=false;catacombBarrier=false;wolfTrailTransition=false;document.querySelectorAll('.forest-travel').forEach(el=>el.remove());streets.hidden=true;document.getElementById('district')?.remove()
  scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;battleAuto=false;actions.replaceChildren()
  attack=hit=foeHit=shake=swipe=-10;vfx=[];shield=0
  let early=['horde','boss'].includes(scene)
@@ -158,6 +158,7 @@ function showAshEcho(){
  });
 }
 function moves(){
+ if(scene==='forgotten-catacombs'&&catacombBossActive){catacombMoves();return}
  if(scene==='ash-crypt'&&cryptBossActive){cryptMoves();return}
  actions.replaceChildren();hud();lock=false
  let st=stats()
@@ -215,7 +216,7 @@ function moves(){
  }
 }
 function act(i,danger){
- const cryptFight=scene==='ash-crypt'&&cryptBossActive, attackKind=turn%3;
+ const cryptFight=scene==='ash-crypt'&&cryptBossActive, catFight=scene==='forgotten-catacombs'&&catacombBossActive, attackKind=catFight?catacombKind():turn%3;
  let st=stats(),windup=.62*100/st.speed
  mp=Math.min(st.mp,mp+(i===0?20:mage?-35:i===2?-20:0))
  lock=true;skill=i;next=t+windup
@@ -225,25 +226,28 @@ function act(i,danger){
  if(amount)amount=missed?0:Math.round((amount+st.boost)*(critical?st.mult/100:1))
  if(!mage&&i===1)shield=t+1.6
  later(windup,()=>{
- attack=t;next=Infinity;enemy=Math.max(0,enemy-amount)
+ attack=t;next=Infinity;if(catFight)amount=catacombAbsorb(amount);enemy=Math.max(0,enemy-amount)
  if(mage){
  if(i===2){life=Math.min(maxHP,life+48);ward=turn+3}
  if(i!==2&&!missed)burn=i===0
  }else charge=i===2?0:Math.min(2,charge+1)
  turn++
- if(missed)say('Промах',cryptFight?'Морвейн уклонился':'Тень ускользнула')
+ if(missed)say('Промах',catFight?'Ксарвен уклонился':cryptFight?'Морвейн уклонился':'Тень ускользнула')
  if(critical)say('Критический удар','Урон · '+amount)
  if(amount)strikeFX(R,amount,mage?'#ff6821':amber)
  hud()
  if(!enemy){later(.95,moves);return}
- const responseDelay=cryptFight&&cryptPhase()?.76/1.3:.76;
+ const responseDelay=catFight?.92:cryptFight&&cryptPhase()?.76/1.3:.76;
+ if(catFight){catacombAttackStarted=t;catacombAttackKind=attackKind;play([92,242,135,72,52][attackKind],.65,.08,'triangle')}
  if(cryptFight){cryptAttackStarted=t;cryptAttackKind=attackKind;play(attackKind===0?96:attackKind===1?190:65,.5,.11,'triangle')}
- shot=wolfHuntActive?Infinity:t+responseDelay;wolfBiteAt=wolfHuntActive?t-.76:-10
+ shot=wolfHuntActive||catFight?Infinity:t+responseDelay;wolfBiteAt=wolfHuntActive?t-.76:-10
  later(responseDelay,()=>{
  shot=Infinity
+ const beforeLife=life;
  if((mage||i!==1)&&Math.random()*100<st.dodge)say('Уклонение','Урон не получен')
  else if(mage||i!==1){life=Math.max(0,life-danger);hit=t;strikeFX(L,danger,'#e23a13');if(cryptFight){cryptCurse=Math.max(0,cryptCurse-1);if(attackKind===1)cryptCurse=2}}
  else{say('Удар отражён','Ярость · '+charge+' / 2');play(860)}
+ if(catFight)catacombResponse(attackKind,beforeLife-life);
  hud();later(.55,moves)
  })
  })
@@ -279,10 +283,7 @@ function enterCatacombs(){
  keepTown();sceneTo('forgotten-catacombs');world.classList.remove('temple');world.classList.add('forgotten-catacombs');
  miniBossActive=wolfHuntActive=wolfTrailTransition=false;
  chapter.textContent='Забытые катакомбы';hero.textContent=heroName+' · Ур. '+townProgress().level;
- const st=stats();life=maxHP=st.hp;mp=st.mp;enemy=0;maxBoss=1;turn=burn=ward=charge=0;used=[];foe.textContent='';target.hidden=true;hud();
- say('Забытые катакомбы','Под древними сводами тлеют призрачные огни. Погребальный зал открыт для исследования.');
- play(65,.9,.08,'sine');
- button('Вернуться в город',()=>{home()},'Покинуть подземелье');
+ play(65,.9,.08,'sine');catacombLobby();
 }
 let cryptBossActive=false,cryptCurse=0,cryptAttackStarted=-10,cryptAttackKind=0;
 const cryptBossArt=new Image();cryptBossArt.src='morvein.webp?v=1';
@@ -543,7 +544,7 @@ function demon(x,s,idx){
 }
 function mortal(){
  let f=next<Infinity?ease(1-(next-t)/.34):1-ease((t-attack)/.55)
- let center=['hunt','select'].includes(scene)?L:W*.5
+ let center=['hunt','select','forgotten-catacombs'].includes(scene)?L:W*.5
  let x=center+f*(R-L)*.41-S*.04*(1-ease((t-hit)/.32)),s=Math.min(S*.91,W*.4)
  shadow(x,s*.56);c.save();c.translate(x,Y);c.rotate(.018*Math.sin(t*2.45)+.1*f)
  c.drawImage(cast,0,340,740,600,-.5*s,-s,1.233*s,s)
@@ -570,7 +571,7 @@ function render(){
  glow(blade.x,blade.y,S*.09,amber)}
  c.restore()
  }else if(scene==='forgotten-catacombs'){
- catacombAtmosphere();if(mage)pyro(W*.5,1,false);else mortal();catacombWisps();
+ catacombAtmosphere();if(mage)pyro(L,1,false);else mortal();drawKsarven(R,Math.min(S,W*.39));if(catacombBossActive&&burn&&enemy)emberRing(R,Y-S*.42,S*.19);catacombWisps();
  }else if(scene==='ash-crypt'){
  ashCryptAtmosphere();
  if(mage)pyro(L,1,false);else mortal();
