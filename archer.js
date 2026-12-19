@@ -1,7 +1,7 @@
 import {attributes,hit,showSheet,updateVitals} from './attributes.js';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
-<header><div><small id="level">AshRealm</small><h1>Следопыт</h1><div id="vitals"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
+<header><div><small id="level">AshRealm</small><h1>Следопыт</h1><div id="vitals"></div><div id="mana" aria-label="Бесконечная мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
 <div id="wave"></div><div id="loot"></div><div id="notice"></div>
 <footer><button class="on" id="auto">Авто ✓</button>
 <button class="skill" title="9 стрел широким веером" style="--c:#7ce4b4"><b><svg width="30" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 27V4m-4 5 4-5 4 5M16 27 3 10m0 6v-6l6 1M16 27 29 10m-6 1 6-1v6"/></svg></b>Веер стрел<i></i><em></em></button>

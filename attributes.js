@@ -9,7 +9,7 @@ export function attributes(id,level=1,bonus=0,rage=false){
  const speed=(1+Math.min(.25,steps*.005))/(rage?.68:1);
  return {
   name:base.name,level,base:base.hit,rage,
-  health:1000+steps*75,defense:20+steps*2,
+  health:1000+steps*75,mana:Infinity,defense:20+steps*2,
   attack:base.hit*(1+steps*.15+bonus)*(rage?1.5:1),
   speed,rate:speed/base.cycle,chance:.18,multiplier:1.7
  }
@@ -19,12 +19,14 @@ export function hit(stats,power,roll){
  return {crit,value:Math.round(power/stats.base*stats.attack*(crit?stats.multiplier:1))}
 }
 const $=id=>document.getElementById(id);
+const manaText=stats=>stats.mana===Infinity?'∞':String(stats.mana);
 export function showSheet(stats,xp=0){
  const dialog=$('sheet');
  $('sheetTitle').textContent=stats.name+' · Ур. '+stats.level;
  $('sheetXP').textContent='Опыт  '+xp+' / '+stats.level*95+(stats.rage?'   ·   Берсерк':'');
  const rows=[
   ['Здоровье',stats.health+' / '+stats.health],
+  ['Мана',manaText(stats)],
   ['Атака',Math.round(stats.attack)],
   ['Защита',stats.defense],
   ['Шанс крита',Math.round(stats.chance*100)+'%'],
@@ -37,5 +39,6 @@ export function showSheet(stats,xp=0){
 }
 export function updateVitals(stats,xp){
  $('vitals').textContent='♥ '+stats.health+' / '+stats.health;
+ $('mana').textContent='Мана '+manaText(stats);
  if($('sheet').open)showSheet(stats,xp)
 }

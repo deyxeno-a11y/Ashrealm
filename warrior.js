@@ -1,7 +1,7 @@
 import {attributes,hit,showSheet,updateVitals} from './attributes.js';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
-<header><div><small id="level">AshRealm</small><h1>Воин</h1><div id="vitals"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
+<header><div><small id="level">AshRealm</small><h1>Воин</h1><div id="vitals"></div><div id="mana" aria-label="Бесконечная мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
 <div id="wave"></div><div id="loot"></div><div id="notice"></div>
 <footer><button class="on" id="auto">Авто ✓</button>
 <button class="skill" title="Четыре удара вокруг воина" style="--c:#ffd283"><b>⚔</b>Вихрь<i></i><em></em></button>

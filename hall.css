@@ -44,7 +44,9 @@ form,#profile{display:grid;max-width:360px;margin:12px auto 0;padding:0 12px;gri
 #spec{margin-bottom:6px}
 #inspect,#details{background:#101923;color:#ffe1ad;padding:4px 9px;min-height:28px;font-size:12px}
 #inspect{margin-bottom:9px}
-#vitals{width:min(220px,38vw);font:600 11px/16px system-ui;text-align:center;color:white;border:1px solid #d68963;border-radius:4px 4px 0 0;background:linear-gradient(#bd4144,#812028)}
+#vitals,#mana{width:min(220px,38vw);font:600 11px/16px system-ui;text-align:center;color:white;border:1px solid #d68963;border-radius:4px 4px 0 0;background:linear-gradient(#bd4144,#812028)}
+#mana{border-color:#629be5;border-top:0;border-radius:0;background:linear-gradient(#2464bc,#163974);line-height:14px}
+#sheetRows dd:nth-of-type(2){color:#89c7ff}
 #bar{width:min(220px,38vw)}
 #sync{display:block;margin-top:3px}
 #sheet{width:min(360px,92vw);color:#fce7bd;padding:0;border:1px solid #a98451;border-radius:14px;background:linear-gradient(145deg,#202838,#0b1019 70%);box-shadow:0 14px 60px #000b}
@@ -58,5 +60,5 @@ form,#profile{display:grid;max-width:360px;margin:12px auto 0;padding:0 12px;gri
 #sheetRows dt{color:#dfdfe2}
 #sheetRows dd{text-align:right;font-weight:600;color:#ffd694}
 #sheetRows dd:first-of-type{color:#ff9388}
-@media(max-width:650px){#details,#back{font-size:11px;padding:3px 5px}#wave{top:125px}#loot{top:168px}}
+@media(max-width:650px){#details,#back{font-size:11px;padding:3px 5px}#wave{top:140px}#loot{top:183px}}
 @media(max-height:510px){#wave{top:10px}#sync{display:none}#loot{top:74px}}
