@@ -60,6 +60,11 @@ function shop(armor){
 }
 function temple(){if(introTalk('Храм'))return;panel('Храм памяти',mage?'Огненное копьё поджигает цель. Метеорит взрывает метку и наносит двойной урон. Пламя феникса восстанавливает 48 здоровья.':'Удар и парирование дают по единице ярости. Парирование полностью блокирует атаку. Раскол расходует две единицы ярости.',null)}
 function home(){
+ // Explicit one-time reset for the current character on this browser.
+ if(new URLSearchParams(location.search).get('resetProgress')==='1'){
+  try{localStorage.removeItem('wald.v1.'+heroName)}catch{}
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
+ }
  sceneTo('home');world.classList.add('city')
  town={gold:0,xp:0,weapon:0,armor:0,quest:0}
  try{Object.assign(town,JSON.parse(localStorage.getItem('wald.v1.'+heroName)))}catch{}
