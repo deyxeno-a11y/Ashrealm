@@ -200,11 +200,36 @@ function openHuntingLands(){
  root.innerHTML='<div style="position:relative;min-height:230px;border:1px solid #88764d;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 30% 35%,#45553c,transparent 45%),radial-gradient(ellipse at 75% 70%,#374c40,transparent 45%),linear-gradient(145deg,#142b26,#28382a,#111e1d);padding:16px"><div style="color:#e7d4a2;font-size:11px;letter-spacing:3px">СЕВЕРНЫЕ ЗЕМЛИ</div><h2 style="color:#e7d4a2">Пепельный лес</h2><p>Уровни 10–15</p><p>За стенами Каэр-Вейла лежит древний лес, где пепел Первого Пламени оседает на корнях деревьев.</p><button type="button" id="enterAshForest">Войти в локацию</button></div>';
  root.querySelector('#enterAshForest').onclick=()=>{info.close();renderAshForest()};
 }
+
+const ashForestSpots=[
+ ['Лесная опушка','Молодые волки',10,11,18,72,'#a7c08b'],
+ ['Заросшая тропа','Пепельные волки',11,12,38,48,'#b5b99a'],
+ ['Древняя роща','Лесные духи',12,13,65,29,'#8fc6ad'],
+ ['Мёртвый овраг','Проклятые звери',13,14,79,57,'#c29b82'],
+ ['Логово вожака','Элитные волки',14,15,60,81,'#d8ad72']
+];
+let ashForestArt;
+function paintAshForest(){
+ const a=document.createElement('canvas');a.width=1200;a.height=800;const g=a.getContext('2d');let seed=319;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const bg=g.createLinearGradient(0,0,1200,800);bg.addColorStop(0,'#182b28');bg.addColorStop(.5,'#344c3c');bg.addColorStop(1,'#101e20');g.fillStyle=bg;g.fillRect(0,0,1200,800);
+ for(let i=0;i<1800;i++){const x=rnd()*1200,y=rnd()*800;g.fillStyle=rnd()<.5?'#78916a22':'#09191355';g.beginPath();g.ellipse(x,y,5+rnd()*25,2+rnd()*12,0,0,7);g.fill()}
+ g.beginPath();g.moveTo(0,750);for(const s of ashForestSpots)g.lineTo(s[4]*12,s[5]*8);g.strokeStyle='#17221d';g.lineWidth=35;g.stroke();g.strokeStyle='#8b8760';g.lineWidth=19;g.stroke();g.strokeStyle='#b5a47755';g.lineWidth=5;g.stroke();
+ for(let i=0;i<260;i++){const x=rnd()*1200,y=rnd()*800;if(ashForestSpots.some(s=>Math.hypot(x-s[4]*12,y-s[5]*8)<100))continue;const h=25+rnd()*65;g.fillStyle='#07171066';g.beginPath();g.ellipse(x+10,y+10,h*.5,h*.17,0,0,7);g.fill();g.fillStyle='#302e23';g.fillRect(x-3,y-h*.3,6,h*.4);for(let j=0;j<3;j++){g.fillStyle=['#172d25','#254638','#365746'][j];g.beginPath();g.moveTo(x,y-h+j*h*.2);g.lineTo(x-h*.32,y-h*.35+j*h*.2);g.lineTo(x+h*.32,y-h*.35+j*h*.2);g.fill()}}
+ for(const s of ashForestSpots){const x=s[4]*12,y=s[5]*8;const z=g.createRadialGradient(x,y,5,x,y,90);z.addColorStop(0,s[6]+'55');z.addColorStop(1,'#00000000');g.fillStyle=z;g.fillRect(x-90,y-90,180,180)}
+ return a.toDataURL();
+}
 function renderAshForest(){
  sceneTo('home');world.classList.add('city');world.classList.remove('caer-veyl','fire-sanctum','temple');
  chapter.textContent='Пепельный лес';
  const d=document.createElement('div');d.id='district';world.append(d);
- d.style.cssText='background:radial-gradient(ellipse at 50% 65%,#7a806344,transparent 55%),repeating-linear-gradient(105deg,transparent 0 36px,#101b19aa 40px 49px,transparent 54px 80px),linear-gradient(160deg,#142622,#334b38 48%,#172723);';
- d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота · 💎 '+(town.diamonds??100)+'</span></div><div id="title">Пепельный лес · 10–15 ур.</div><div style="position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(85%,420px);text-align:center;padding:20px;background:#101c19dd;border:1px solid #a18a5b;border-radius:12px;color:#e6d7b5"><small>ОХОТНИЧЬЯ ЛОКАЦИЯ</small><h2>Пепельный лес</h2><p>Тихая опушка среди древних деревьев. В глубине леса слышен вой.</p><p>Охотничьи участки пока закрыты.</p></div><div id="belt"></div>';
+ ashForestArt??=paintAshForest();
+ d.style.cssText='background:#172820 url("'+ashForestArt+'") center/cover no-repeat;';
+ d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота · 💎 '+(town.diamonds??100)+'</span></div><div id="title">Пепельный лес · 10–15 ур.</div><div id="ashSpots" style="position:absolute;inset:14% 3% 17%;"></div><div id="belt"></div>';
+ const area=d.querySelector('#ashSpots');
+ for(const [name,mob,min,max,x,y,color] of ashForestSpots){
+ const b=document.createElement('button');b.type='button';b.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%);width:clamp(78px,19vw,155px);padding:7px 3px;border:1px solid '+color+';border-radius:9px;background:#101b19e8;color:#eee1c4;box-shadow:0 4px 16px #0009;line-height:1.2;white-space:normal;font-size:clamp(10px,1.5vw,14px);';
+ b.innerHTML='<span style="color:'+color+';font-size:18px">✦</span><br><strong>'+name+'</strong><br><small>Ур. '+min+'–'+max+'</small>';
+ b.onclick=()=>{panel('Рейнар · '+name,'<strong>'+mob+'</strong><p>Рекомендуемый уровень: '+min+'–'+max+'</p><p>Охотничий участок подготовлен. Боевая механика и автоохота будут подключены следующим этапом.</p>')};area.append(b);
+ }
  const belt=d.querySelector('#belt');for(const [name,fn] of [['Герой',()=>showHero()],['Инвентарь',()=>bag()],['Каэр-Вейл',()=>home()]]){const b=document.createElement('button');b.textContent=name;b.onclick=fn;belt.append(b)}
 }
