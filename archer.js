@@ -1,7 +1,7 @@
-import {gear,gearStats,dropGear} from './equipment.js?v=7';
+import {gear,gearStats,dropGear} from './equipment.js?v=8';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
-import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power1';
+import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power2';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
 <header><div><small id="level">AshRealm</small><h1>Следопыт</h1><div id="vitals"></div><div id="mana" aria-label="Бесконечная мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
@@ -101,9 +101,9 @@ function effect(type,x,y,d,color,data={}){
 }
 const loadout=gear(nickname,'archer');
 const statsNow=()=>gearStats(attributes('archer',level,bonus,false),loadout);
-function damage(m,n,col){
+function damage(m,n,col,skill=false){
  if(!m||m.hp<=0)return;
- const {crit,value}=hit(statsNow(),n,rand());
+ const {crit,value}=hit(statsNow(),n,rand(),skill);
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
@@ -155,11 +155,11 @@ function advanceArrows(dt){
    const t=Math.max(0,Math.min(1,((m.x-b.x)*dx+(m.y-b.y)*dy)/(len*len||1)));
    if(Math.hypot(m.x-b.x-t*dx,m.y-b.y-t*dy)>(m.boss?34:17)+(pierce?9:0))continue;
    if(pierce){
-    b.hit.add(m);damage(m,215,b.color);burst(m.x,m.y,b.color,10,118)
+    b.hit.add(m);damage(m,215,b.color,true);burst(m.x,m.y,b.color,10,118)
    }else if(t<first){first=t;nearest=m}
   }
   if(nearest){
-   damage(nearest,b.kind===0?95:64,b.color);burst(nearest.x,nearest.y,b.color,6,73);b.range=0
+   damage(nearest,b.kind===0?95:64,b.color,b.kind===0);burst(nearest.x,nearest.y,b.color,6,73);b.range=0
   }
   b.x+=dx;b.y+=dy;b.range-=len
  }
@@ -168,7 +168,7 @@ function advanceArrows(dt){
  for(const e of due){
   if(e.wave!==undefined){launchVolley(e.wave);continue}
   const m=closest(e);
-  if(m&&dist(e,m)<(m.boss?39:25))damage(m,48,colors[1]);
+  if(m&&dist(e,m)<(m.boss?39:25))damage(m,48,colors[1],true);
   burst(e.x,e.y,'#d9ac70',4,52);effect('stuck',e.x,e.y,.42,colors[1])
  }
 }
@@ -302,7 +302,7 @@ let aim=.1,action=null,lastRelease=-2,lastColor='#ffce7c';
 const queue=[],pivot={x:0,y:-18};
 function cast(i){
  if(revive||paused||time<ready[i]||queue.includes(i)||!closest(pivot))return;
- queue.push(i);ready[i]=time+skills[i]
+ queue.push(i);ready[i]=time+skills[i]*(1-statsNow().cooldownReduction)
 }
 function shoot(){
  if(!action&&time>=lastRelease+statsNow().recovery&&(queue.length||auto)){
@@ -473,7 +473,7 @@ function ui(){
  $('notice').textContent=revive?'Поражение · Возрождение через '+Math.ceil(revive-time)+' с':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
- buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/skills[i])*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
+ buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
 if(portrait){
   return (now,selected,cityOptions=null)=>{
