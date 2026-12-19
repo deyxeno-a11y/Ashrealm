@@ -275,7 +275,7 @@ function showAshAscension(replay=false){
 
 function newPathTalk(justFinished=false){
  const points=availableAttributePoints(),reward=justFinished?'<p>Получено: '+lessonXP+' опыта · <strong>Уровень '+townProgress().level+'!</strong></p>':'';
- panel('Аэлира · Новый путь','«Вот и начинается твой новый путь, Ученик пепла. Вальдхейм был лишь первым шагом. За его стенами лежат земли, где свет Первого Пламени почти угас. Тебе предстоит узнать, что скрывается за звонящим колоколом, отыскать следы исчезнувших хранителей и научиться противостоять тьме.<br><br>Но отныне силу будешь выбирать ты. С каждым уровнем ты получишь три очка характеристик. Направь их в интеллект, силу, ловкость, мудрость, проворность или выносливость. Каждый выбор изменит твой путь. Не бойся — у истинного наследника путь только начинается».'+reward+'<p>Свободные очки характеристик: <strong>'+points+'</strong></p>','Распределить очки',()=>{fireSanctum();showHero()});
+ panel('Аэлира · Новый путь','«Вот и начинается твой новый путь, Ученик пепла. Вальдхейм был лишь первым шагом. За его стенами лежат земли, где свет Первого Пламени почти угас. Тебе предстоит узнать, что скрывается за звонящим колоколом, отыскать следы исчезнувших хранителей и научиться противостоять тьме.<br><br>Но отныне силу будешь выбирать ты. За каждый новый уровень ты получишь одно очко характеристик. Позже сможешь получить дополнительные очки с помощью особых эликсиров. Направь их в интеллект, силу, ловкость, мудрость, проворность или выносливость. Каждый выбор изменит твой путь. Не бойся — у истинного наследника путь только начинается».'+reward+'<p>Свободные очки характеристик: <strong>'+points+'</strong></p>','Распределить очки',()=>{fireSanctum();showHero()});
  content.querySelector('.questControls').classList.add('pathControls');
  const other=document.createElement('button');other.type='button';other.textContent='Продолжить путь';other.onclick=()=>{info.close();fireSanctum()};content.querySelector('.questControls').append(other);
  if(!justFinished){const replay=document.createElement('button');replay.type='button';replay.textContent='Вспомнить клятву';replay.onclick=()=>{info.close();showAshAscension(true)};content.querySelector('.questControls').append(replay)}
@@ -403,7 +403,7 @@ function home(){
  town={gold:0,xp:0,weapon:0,armor:0,quest:0}
  try{Object.assign(town,JSON.parse(localStorage.getItem('wald.v1.'+heroName)))}catch{}
  migratePack()
- migrateTownXP();refreshTownProgress();chapter.textContent='Вальдхейм'
+ migrateTownXP();migrateAttributeBudget();refreshTownProgress();chapter.textContent='Вальдхейм'
  life=maxHP=stats().hp;enemy=0;maxBoss=1;hud()
  // Class is shown by character identity; HP text stays compact inside the health bar.
  let d=document.createElement('div');d.id='district';world.append(d)

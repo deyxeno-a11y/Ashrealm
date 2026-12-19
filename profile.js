@@ -21,7 +21,7 @@ function gearKey(i){return i===1?'armor':i===5?'weapon':'item'+i}
 function equipped(i){return town.worn[i]!=null}
 // Primary attributes are allocated per character. Earned points are derived from level,
  // so reconnects, repeat dialogs and old saves cannot duplicate the reward.
-const attributePointsPerLevel=3;
+const attributePointsPerLevel=1;
 const primaryAttributes=[
  {key:'intellect',name:'Интеллект',description:'+1 маг. атака',bonuses:[[3,1]]},
  {key:'strength',name:'Сила',description:'+1 физ. атака',bonuses:[[2,1]]},
@@ -31,16 +31,28 @@ const primaryAttributes=[
  {key:'endurance',name:'Выносливость',description:'+5 здоровья · +1 физ. защита',bonuses:[[0,5],[4,1]]}
 ];
 function primaryAttributeValue(key){return Math.max(0,Math.floor(Number(town.primaryAttributes?.[key])||0))}
-function earnedAttributePoints(){return Math.max(0,townProgress().level-1)*attributePointsPerLevel}
-function availableAttributePoints(){
- const spent=primaryAttributes.reduce((sum,a)=>sum+primaryAttributeValue(a.key),0);
- return Math.max(0,earnedAttributePoints()-spent);
+function levelAttributePoints(){return Math.max(0,townProgress().level-1)*attributePointsPerLevel}
+// Reserved for permanent bonuses from crafted attribute elixirs.
+function elixirAttributePoints(){return Math.max(0,Math.floor(Number(town.elixirAttributePoints)||0))}
+function earnedAttributePoints(){return levelAttributePoints()+elixirAttributePoints()}
+function spentAttributePoints(){return primaryAttributes.reduce((sum,a)=>sum+primaryAttributeValue(a.key),0)}
+function availableAttributePoints(){return Math.max(0,earnedAttributePoints()-spentAttributePoints())}
+function migrateAttributeBudget(){
+ if(town.attributeBudgetVersion===1)return;
+ // Reallocate only characters who already spent more than the new allowance.
+ if(spentAttributePoints()>earnedAttributePoints()){
+  town.primaryAttributes={};
+  town.attributeBudgetReset=true;
+ }
+ town.attributeBudgetVersion=1;
+ keepTown();
 }
 function assignAttribute(key,index){
  if(!primaryAttributes.some(a=>a.key===key)||availableAttributePoints()<1)return false;
  const before=stats().hp;
  town.primaryAttributes??={};
  town.primaryAttributes[key]=primaryAttributeValue(key)+1;
+ delete town.attributeBudgetReset;
  keepTown();
  // Reflect the new maximum HP and combat power immediately.
  if(scene==='home'){maxHP=stats().hp;life=Math.min(maxHP,life+Math.max(0,maxHP-before));hud()}
@@ -49,7 +61,7 @@ function assignAttribute(key,index){
 }
 function primaryAttributePanel(){
  const available=availableAttributePoints();
- return '<section class="primaryAttributes"><div class="primaryHeading"><div><h3>Характеристики</h3><small>+3 очка за уровень</small></div><div class="pointBalance'+(available?' hasPoints':'')+'"><strong>'+available+'</strong><small>Свободно</small></div></div><div class="primaryRows">'+primaryAttributes.map(a=>'<div class="primaryRow"><div><strong>'+a.name+'</strong><small>'+a.description+'</small></div><b>'+primaryAttributeValue(a.key)+'</b><button type="button" data-attribute="'+a.key+'" aria-label="Повысить: '+a.name+'" '+(available?'':'disabled')+'>+</button></div>').join('')+'</div></section>';
+ return '<section class="primaryAttributes"><div class="primaryHeading"><div><h3>Характеристики</h3><small>+1 очко за уровень</small></div><div class="pointBalance'+(available?' hasPoints':'')+'"><strong>'+available+'</strong><small>Свободно</small></div></div>'+(town.attributeBudgetReset?'<p class="attributeBudgetNotice">Баланс изменён: распределите доступные очки заново.</p>':'')+'<div class="primaryRows">'+primaryAttributes.map(a=>'<div class="primaryRow"><div><strong>'+a.name+'</strong><small>'+a.description+'</small></div><b>'+primaryAttributeValue(a.key)+'</b><button type="button" data-attribute="'+a.key+'" aria-label="Повысить: '+a.name+'" '+(available?'':'disabled')+'>+</button></div>').join('')+'</div></section>';
 }
 function stats(worn=town.worn){
  const base=mage?[120,140,12,38,5,15,100,8,150,97,5]:[180,60,44,8,15,5,100,5,150,98,3]
