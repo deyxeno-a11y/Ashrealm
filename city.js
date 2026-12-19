@@ -120,7 +120,7 @@ function home(){
  migratePack()
  hero.textContent=heroName+' · Ур. 1';chapter.textContent='Вальдхейм'
  life=maxHP=stats().hp;enemy=0;maxBoss=1;hud()
- hp.textContent+='  ·  '+classes[+mage]
+ // Class is shown by character identity; HP text stays compact inside the health bar.
  let d=document.createElement('div');d.id='district';world.append(d)
  d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота</span></div><div id="title">Вальдхейм</div><div id="belt"></div><div id="xp"><span style="width:'+town.xp/1.2+'%"></span></div>'
  const upgrades=betterGear();
