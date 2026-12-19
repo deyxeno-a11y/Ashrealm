@@ -137,15 +137,15 @@ let battleAuto=false;
 let ashStoryPending=false;
 let miniBossActive=false;
 function miniBossTrial(){miniBossActive=true;trial()}
-let wolfHuntActive=false,wolfBiteAt=-10;
-function wolfTrial(){if(town.quest!==13)return;wolfHuntActive=true;trial()}
+let wolfHuntActive=false,wolfBiteAt=-10,wolfTrailStep=0,wolfTrailTransition=false;
+function wolfTrial(){if(town.quest!==13)return;wolfHuntActive=true;wolfTrailStep=Math.min(2,(town.questMaterials||{}).leather||0);trial()}
 function trial(){
- battleAuto=false;wolfBiteAt=-10;
+ battleAuto=false;wolfBiteAt=-10;wolfTrailTransition=false;
  if(town.quest!==2)miniBossActive=false;
  mp=stats().mp
  sceneTo('hunt');turn=burn=charge=ward=0;used=[]
  life=maxHP=stats().hp;enemy=maxBoss=wolfHuntActive?95:miniBossActive?175:240;foe.textContent=wolfHuntActive?'Молодой волк':miniBossActive?'Страж пепельного алтаря':'Тень Пожирателя'
- world.classList.toggle('ash-shrine',miniBossActive);world.classList.toggle('shadow-road',!miniBossActive&&!wolfHuntActive);world.classList.toggle('wolf-glade',wolfHuntActive)
+ world.classList.toggle('ash-shrine',miniBossActive);world.classList.toggle('shadow-road',!miniBossActive&&!wolfHuntActive);world.classList.toggle('wolf-glade',wolfHuntActive);world.dataset.forestStep=wolfHuntActive?String(wolfTrailStep):''
  moves()
 }
 function showAshEcho(){
@@ -163,11 +163,23 @@ function moves(){
  battleAuto=false;
  if(life&&!wolfHuntActive){town.gold+=10;keepTown()}
  if(life&&wolfHuntActive&&town.quest===13){town.questMaterials=town.questMaterials||{};town.questMaterials.leather=Math.min(3,(town.questMaterials.leather||0)+1);town.xp+=12;keepTown()}
- if(life&&miniBossActive&&town.quest===2){town.quest=3;town.gold+=20;town.xp+=30;town.ashEchoSeen=false;ashStoryPending=true;keepTown()}
+ if(life&&wolfHuntActive&&town.quest===13){
+   const collected=town.questMaterials.leather;
+   if(collected<3){
+    wolfTrailTransition=true;
+    say('Волк повержен · кожа '+collected+' / 3','Героиня бежит дальше по лесной тропе…');
+    const travel=document.createElement('div');travel.className='forest-travel';
+    travel.innerHTML='<div class="forest-travel-hero"></div><div class="forest-travel-label">Лесная тропа · участок '+(collected+1)+' / 3</div>';
+    world.appendChild(travel);
+    setTimeout(()=>{if(travel.isConnected)travel.remove();if(wolfTrailTransition&&wolfHuntActive&&town.quest===13){wolfTrailStep=collected;trial()}},2200);
+    return;
+   }
+  }
+  if(life&&miniBossActive&&town.quest===2){town.quest=3;town.gold+=20;town.xp+=30;town.ashEchoSeen=false;ashStoryPending=true;keepTown()}
  if(life&&town.quest===5){town.quest=6;keepTown()}
  say(wolfHuntActive?(life?'Молодой волк повержен · +1 обрезок кожи':'Волк одолел тебя') :miniBossActive?(life?'Страж алтаря повержен':'Страж алтаря победил'):(life?'Тень рассеялась':'Тень победила'),wolfHuntActive?(life?'Кожа добыта: '+((town.questMaterials||{}).leather||0)+' / 3 · +12 опыта.':'Вернись на опушку и попробуй снова.') :miniBossActive?(life?'Пепельная печать погасла. Портал возвращения открыт. Награда: 20 золота и 30 опыта.':'Сила алтаря отбрасывает тебя назад. Попробуй ещё раз.'):'Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота':''))
  if(!life)button('Повторить бой',wolfHuntActive?wolfTrial:miniBossActive?miniBossTrial:trial);
- if(life&&wolfHuntActive&&town.quest===13&&(town.questMaterials.leather||0)<3)button('Следующий волк',wolfTrial);
+ 
  button('В Вальдхейм',()=>{miniBossActive=false;wolfHuntActive=false;home();if(ashStoryPending){ashStoryPending=false;showAshEcho()}});return
  }
  let danger=Math.round(turn%3===2?74*100/(100+st.def):26*100/(100+st.res))
