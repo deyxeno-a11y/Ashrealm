@@ -1,7 +1,7 @@
 import {gear,gearStats,dropGear} from './equipment.js?v=18';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
-import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power2';
+import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=equipped2';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
 <header><div><small id="level">AshRealm</small><h1>Воин</h1><div id="vitals"></div><div id="mana" aria-label="Бесконечная мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
@@ -79,15 +79,15 @@ function spawn(boss=false,initial=false){
  const type=boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
  const variant=boss?enemyLevel:type===featured?enemyLevel:1+Math.floor(R(enemyLevel));
  const healthFactor={hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
- const hp=(boss?1050:65+R(50))*(1+wave*.105)*healthFactor*(1+(variant-1)*.035);
+ const hp=(boss?1050:65+R(50))*(1+wave*.105)*healthFactor*(1+(variant-1)*.035)*(level<10?(boss?.62:.78):1);
  mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
 let hp=0,revive=0;
 function start(clear=false){
  if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*.10));
- wave++;left=18+Math.min(wave*2,32);nextWave=0;
+ wave++;left=level<10?8+Math.min(wave,12):18+Math.min(wave*2,32);nextWave=0;
  if(wave%3===0){spawn(true,true);say('Владыка стаи')}
- for(let i=0;i<15;i++){spawn(false,true);left--}
+ for(let i=0,n=Math.min(left,level<10?5:15);i<n;i++){spawn(false,true);left--}
  spawnAt=time+.32
 }
 function burst(x,y,color,n=16,power=150){
@@ -118,6 +118,7 @@ const hero={x:0,y:0},queue=[];
 let aim=.15,stride=0,running=false,rage=0,action=null,locked=null,combo=1,manual=null;
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 function cast(i){
+ if(level<10&&i!==0)return;
  if(revive||paused||ready[i]>time||queue.includes(i))return;
  if(i===2){
   rage=time+5;ready[i]=time+skills[i]*(1-statsNow().cooldownReduction);burst(hero.x,hero.y,'#ff3b22',28);
@@ -149,7 +150,7 @@ function splitEarth(a){
 }
 function fight(dt){
  running=false;
- if(auto&&mobs.length&&time>=ready[2])cast(2);
+ if(level>=10&&auto&&mobs.length&&time>=ready[2])cast(2);
  if(manual&&manual.hp<=0)manual=null;
  if(action){
   const b=action,p=(time-b.t)/b.d;
@@ -188,7 +189,7 @@ function fight(dt){
  let i=queue.length?queue.shift():-1;
  if(auto&&i<0){
   if(ready[0]<=time&&mobs.filter(m=>dist(hero,m)<110).length>=2)i=0;
-  else if(ready[1]<=time)i=1;
+  else if(level>=10&&ready[1]<=time)i=1;
   else if(ready[0]<=time)i=0
  }
  if(i>=0)ready[i]=time+skills[i]*(1-statsNow().cooldownReduction);
@@ -200,7 +201,7 @@ function boundHero(){
  hero.x=clamp(hero.x,-mx,mx);hero.y=clamp(hero.y,-my,my)
 }
 function receive(){
- const loss=attacks(mobs,hero,time,wave,statsNow().defense);
+ const loss=attacks(mobs,hero,time,wave,statsNow().defense)*(level<10?.72:1);
  if(!loss)return;
  hp=Math.max(0,hp-loss);shake=Math.max(shake,3);
  effect('text',hero.x,hero.y-42,.84,'#ff5252',{value:'−'+loss,crit:true});
@@ -219,7 +220,7 @@ function step(dt){
   mobs=[];fx=[];sparks=[];hero.x=hero.y=0;ready.fill(time);
   $('notice').textContent='';banner=0;start();return
  }
- if(left&&time>=spawnAt){spawn();left--;spawnAt=time+.29}
+ if(left&&time>=spawnAt){spawn();left--;spawnAt=time+(level<10?.65:.29)}
  if(!left&&!mobs.length){if(!nextWave)nextWave=time+1.1;if(time>=nextWave)start(true)}
  for(const m of mobs){
   if(m.swing)continue;
@@ -468,7 +469,7 @@ function ui(){
  $('notice').textContent=revive?'Поражение · Возрождение через '+Math.ceil(revive-time)+' с':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
- buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.classList.toggle('on',i===2&&rage>time||queue.includes(i));b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=i===2&&rage>time?'+'+Math.ceil(rage-time):v?v.toFixed(1):''})
+ buttons.forEach((b,i)=>{b.hidden=level<10&&i>0;b.style.display=b.hidden?'none':'';b.disabled=b.hidden;let v=Math.max(0,ready[i]-time);b.classList.toggle('on',i===2&&rage>time||queue.includes(i));b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=i===2&&rage>time?'+'+Math.ceil(rage-time):v?v.toFixed(1):''})
 }
 if(portrait){
   return (now,selected,cityOptions=null)=>{
