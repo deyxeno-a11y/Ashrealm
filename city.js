@@ -1,4 +1,5 @@
 let town
+const goldCoinIcon="<span class=\"goldCoin\" role=\"img\" aria-label=\"Золотая монета\"><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"goldCoinMetal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff2b6\"/><stop offset=\".38\" stop-color=\"#dba54a\"/><stop offset=\".7\" stop-color=\"#986020\"/><stop offset=\"1\" stop-color=\"#f3ce78\"/></linearGradient></defs><circle cx=\"24\" cy=\"24\" r=\"21\" fill=\"#724319\" stroke=\"#f7d88c\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"24\" r=\"18\" fill=\"url(#goldCoinMetal)\" stroke=\"#a36c2c\" stroke-width=\"1.5\"/><circle cx=\"24\" cy=\"24\" r=\"14\" fill=\"none\" stroke=\"#fff0b1\" stroke-width=\"1.5\"/><path d=\"M24 11L27.8 19.8 37 24 27.8 28.2 24 37 20.2 28.2 11 24 20.2 19.8Z\" fill=\"#7b4b1c\" stroke=\"#ffe6a0\" stroke-width=\"1.2\"/><circle cx=\"24\" cy=\"24\" r=\"3\" fill=\"#ffe8a1\"/></svg></span>";
 function keepTown(){try{localStorage.setItem('wald.v1.'+heroName,JSON.stringify(town))}catch{chapter.textContent='Без сохранения'}}
 function panel(title,body,label,fn){
  const place=Object.keys(residents).find(p=>title.includes(residents[p][0])||title.includes(p))||'Таверна'
@@ -9,7 +10,7 @@ function panel(title,body,label,fn){
 }
 function questRewardArt(step){
  const item=step.item===undefined?'':symbolFor(itemData(step.item).slot,step.item);
- const gold=step.gold?'<span class="questRewardCoin" aria-label="Золото">◈</span>':'';
+ const gold=step.gold?'<span class="questRewardCoin" aria-label="Золото">'+goldCoinIcon+'</span>':'';
  return '<span class="questRewardIcons">'+item+gold+'</span>';
 }
 function questRewardBox(step,claimed=false){
@@ -73,7 +74,7 @@ function home(){
  life=maxHP=stats().hp;enemy=0;maxBoss=1;hud()
  hp.textContent+='  ·  '+classes[+mage]
  let d=document.createElement('div');d.id='district';world.append(d)
- d.innerHTML='<div id="purse">◈　'+town.gold+' золота</div><div id="title">Вальдхейм</div><div id="belt"></div><div id="xp"><span style="width:'+town.xp/1.2+'%"></span></div>'
+ d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота</span></div><div id="title">Вальдхейм</div><div id="belt"></div><div id="xp"><span style="width:'+town.xp/1.2+'%"></span></div>'
  let q=town.quest
  const active=introQuests[q],nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
  function add(label,fn,parent=d){let b=document.createElement('button');b.innerHTML=label;b.onclick=()=>{play(488,.2);fn()};parent.append(b);return b}
