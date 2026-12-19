@@ -38,7 +38,7 @@ function sceneTo(name){
  scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;battleAuto=false;actions.replaceChildren()
  attack=hit=foeHit=shake=swipe=-10;vfx=[];shield=0
  let early=['horde','boss'].includes(scene)
- world.classList.toggle('temple',!early);world.classList.remove('ash-shrine','shadow-road');skip.hidden=!early;heart.hidden=true;target.hidden=!early&&name!=='hunt'
+ world.classList.toggle('temple',!early);world.classList.remove('ash-shrine','shadow-road','wolf-glade');skip.hidden=!early;heart.hidden=true;target.hidden=!early&&name!=='hunt'
  veil.hidden=true;veil.classList.remove('show');veil.replaceChildren()
 }
 function begin(){
@@ -347,6 +347,35 @@ function shadow(x,w){
  c.save();c.translate(x,Y);c.scale(1,.12)
  let g=c.createRadialGradient(0,0,0,0,0,w);g.addColorStop(0,'#010106f5');g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(-w,-w,2*w,2*w);c.restore()
 }
+function drawYoungWolf(x,s){
+ if(!enemy&&t-foeHit>1)return;
+ const fade=enemy?1:1-ease(t-foeHit),hurt=1-ease((t-foeHit)/.35),lunge=1-ease((t-hit)/.48);
+ c.save();c.globalAlpha=fade;x-=s*.23*lunge;c.translate(x,Y);c.scale(s/290,s/290);c.translate(0,Math.sin(t*3)*2);c.rotate(-hurt*.07);
+ shadow(0,145);
+ const fur=c.createLinearGradient(-140,-185,130,-35);fur.addColorStop(0,'#b6ada0');fur.addColorStop(.3,'#77776d');fur.addColorStop(.7,'#3b4545');fur.addColorStop(1,'#222d30');
+ function shape(path,fill,stroke='#20292b',width=4){c.beginPath();path();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke()}}
+ // Tail sways independently of the body.
+ c.save();c.translate(98,-114);c.rotate(Math.sin(t*3)*.13);
+ shape(()=>{c.moveTo(0,0);c.quadraticCurveTo(56,-23,74,-76);c.quadraticCurveTo(100,-38,79,-10);c.quadraticCurveTo(52,26,0,25);c.closePath()},fur);c.restore();
+ // Back legs and paws.
+ for(const [px,py] of [[73,-94],[35,-99]]){shape(()=>{c.moveTo(px-14,py);c.lineTo(px+15,py+8);c.lineTo(px+9,-49);c.lineTo(px+25,-17);c.lineTo(px+16,-3);c.lineTo(px-6,-5);c.lineTo(px-17,-43);c.closePath()},'#495050');}
+ // Low, muscular torso with shaggy silhouette.
+ shape(()=>{c.moveTo(-112,-115);c.lineTo(-91,-149);c.lineTo(-65,-161);c.lineTo(-39,-171);c.lineTo(-11,-159);c.lineTo(17,-163);c.lineTo(47,-148);c.lineTo(84,-139);c.lineTo(105,-111);c.lineTo(91,-82);c.lineTo(48,-75);c.lineTo(14,-86);c.lineTo(-30,-78);c.lineTo(-68,-93);c.closePath()},fur);
+ // Front legs, distinct paw silhouettes.
+ for(const [dx,dy] of [[-78,0],[-32,5]]){shape(()=>{c.moveTo(dx-18,-111+dy);c.lineTo(dx+13,-103+dy);c.lineTo(dx+8,-62);c.lineTo(dx-3,-29);c.lineTo(dx+11,-8);c.lineTo(dx+5,-1);c.lineTo(dx-30,-1);c.lineTo(dx-33,-10);c.lineTo(dx-19,-34);c.closePath()},fur);for(let j=0;j<3;j++){c.strokeStyle='#b8a998';c.lineWidth=2;c.beginPath();c.moveTo(dx-23+j*9,-3);c.lineTo(dx-24+j*9,-11);c.stroke()}}
+ // Neck ruff and alert triangular ears.
+ shape(()=>{c.moveTo(-105,-120);c.lineTo(-132,-147);c.lineTo(-143,-169);c.lineTo(-153,-151);c.lineTo(-173,-162);c.lineTo(-168,-136);c.lineTo(-191,-127);c.lineTo(-177,-107);c.lineTo(-190,-91);c.lineTo(-164,-82);c.lineTo(-155,-64);c.lineTo(-135,-80);c.lineTo(-113,-82);c.closePath()},'#74786e');
+ shape(()=>{c.moveTo(-159,-143);c.lineTo(-179,-208);c.lineTo(-142,-185);c.lineTo(-123,-205);c.lineTo(-115,-166);c.closePath()},'#74796f');
+ shape(()=>{c.moveTo(-160,-164);c.lineTo(-172,-195);c.lineTo(-149,-179);c.lineTo(-129,-195);c.lineTo(-124,-170);c.closePath()},'#a08c81',null);
+ // Long muzzle, cheek fur, nose and teeth.
+ shape(()=>{c.moveTo(-161,-148);c.lineTo(-194,-140);c.lineTo(-213,-122);c.lineTo(-198,-113);c.lineTo(-172,-111);c.lineTo(-149,-99);c.lineTo(-124,-119);c.closePath()},'#a4a398');
+ shape(()=>{c.moveTo(-197,-119);c.lineTo(-217,-124);c.lineTo(-209,-134);c.lineTo(-196,-136);c.closePath()},'#202628');
+ c.strokeStyle='#3d3532';c.lineWidth=3;c.beginPath();c.moveTo(-202,-112);c.lineTo(-177,-108);c.stroke();
+ shape(()=>{c.moveTo(-164,-152);c.lineTo(-153,-158);c.lineTo(-141,-149);c.lineTo(-156,-143);c.closePath()},'#c4a76d',null);
+ c.fillStyle='#171d1b';c.beginPath();c.arc(-154,-150,3.5,0,Math.PI*2);c.fill();
+ c.strokeStyle='#c3b7a1';c.lineWidth=2;for(let j=0;j<5;j++){c.beginPath();c.moveTo(-105+j*15,-155);c.lineTo(-94+j*15,-163);c.stroke()}
+ c.restore();
+}
 function demon(x,s,idx){
  let hurt=1-ease((t-foeHit)/.4),rush=1-ease((t-hit)/.56)
  if(!enemy&&t-foeHit>1)return
@@ -400,7 +429,7 @@ function render(){
  }else if(scene!=='dark'){
  if(mage)pyro(scene==='hunt'?L:W*.5);else mortal()
  if(scene==='hunt'){
- demon(R,S*(miniBossActive?1.04:.85),2)
+ if(wolfHuntActive)drawYoungWolf(R,S*.93);else demon(R,S*(miniBossActive?1.04:.85),2)
  if(mage&&burn&&enemy)emberRing(R,Y-S*.42,S*.21)
  if(!mage&&shield>t)emberRing(L,Y-S*.45,S*.44)
  }
