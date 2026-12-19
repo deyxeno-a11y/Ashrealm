@@ -127,7 +127,7 @@ function home(){
  if(upgrades.length){
   const best=upgrades[0],gain=stats({...town.worn,[best.slot]:best.id}).power-stats().power;
   const alert=document.createElement('div');alert.id='gearUpgradeAlert';
-  alert.innerHTML='<div class="gearUpgradeText"><strong>↑ Снаряжение лучше!</strong><span>'+best.name+' · мощь +'+gain+'</span></div><button type="button">Надеть</button><button type="button" aria-label="Открыть инвентарь">Сумка</button>';
+  alert.innerHTML='<div class="gearUpgradeArt" aria-label="'+best.name+'">'+symbolFor(best.slot,best.id)+'</div><div class="gearUpgradeText"><strong>↑ Снаряжение лучше!</strong><span>'+best.name+' · мощь +'+gain+'</span></div><button type="button">Надеть</button><button type="button" aria-label="Открыть инвентарь">Сумка</button>';
   d.append(alert);
   alert.querySelectorAll('button')[0].onclick=()=>equipBetter(best.id);
   alert.querySelectorAll('button')[1].onclick=()=>bag(best.id);
