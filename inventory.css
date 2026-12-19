@@ -183,3 +183,7 @@
 /* Gambeson: simple centered layout, no oversized image or absolute positioning. */
 .item-art.gambeson-art{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
 .item-art.gambeson-art img{display:block!important;position:static!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;object-fit:contain!important;object-position:center!important;transform:translateY(7%) scale(1.22)!important;transform-origin:50% 50%!important;flex:0 0 auto!important}
+
+/* Traveler ring icon, same dark square and sizing as starter armor. */
+.item-art.starter-ring-art{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;overflow:hidden!important}
+.item-art.starter-ring-art img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important}
