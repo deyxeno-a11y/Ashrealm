@@ -347,6 +347,58 @@ function demon(m){
   dot(-3,-12,2.5,'#f8baff');dot(3,-12,2.5,'#f8baff');
   ring(0,2,16,'#b39cff',1,0,time%tau);
  }
+ // Strong readable creature anatomy at combat zoom (not a recolor).
+ c.save();
+ if(m.type==='hunter'){
+  // Wolf head, two pointed ears, broad muzzle, four distinct paws.
+  poly([-20,-11,-16,-34,-5,-22,5,-22,16,-34,20,-11,15,6,-15,6], '#4e3541');
+  poly([-17,-14,-15,-28,-7,-18], '#d08c8b');poly([7,-18,15,-28,17,-14], '#d08c8b');
+  poly([-13,-9,0,-16,13,-9,10,3,0,14,-10,3], '#a16b70');
+  poly([-7,0,0,15,7,0], '#ead0bd');poly([-4,8,0,13,4,8], '#201923');
+  dot(-9,-8,3,'#ffe78a');dot(9,-8,3,'#ffe78a');
+  for(const side of [-1,1]){poly([side*12,11,side*20,13+gait*side,side*21,23+gait*side,side*9,23], '#47303b');line([side*13,22,side*21,23], '#d6b2a1',2)}
+ }else if(m.type==='guardian'){
+  // Blocky stone head and separate giant stone fists.
+  poly([-14,-28,13,-28,19,-15,14,-2,-13,-2,-19,-15], '#6c7880');
+  poly([-12,-25,10,-25,14,-16,-11,-16], '#b3b9b2');
+  poly([-11,-13,-3,-12,-5,-7,-13,-8], '#ffd27a');poly([3,-12,11,-13,13,-8,5,-7], '#ffd27a');
+  for(const side of [-1,1]){poly([side*19,-5,side*33,-8,side*36,10+gait*.3,side*23,15+gait*.3], '#626d7a');poly([side*22,8,side*35,5,side*38,20,side*24,24], '#9aa4a7')}
+  poly([-15,0,15,0,18,18,-18,18], '#5c6773');line([-10,6,10,6], '#c0b6a0',2);
+ }else if(m.type==='cultist'){
+  // Human hood with visible face, hanging robe and staff.
+  poly([-15,-27,0,-38,15,-27,16,-7,-16,-7], '#583a6b');
+  poly([-10,-23,0,-31,10,-23,8,-12,-8,-12], '#151022');
+  dot(-4,-19,2,'#f7b6ff');dot(4,-19,2,'#f7b6ff');
+  poly([-15,-5,15,-5,21,28,-21,28], '#392444');
+  line([-10,7,10,7], '#c59a68',3);poly([-4,5,0,12,4,5], '#e8c37e');
+  line([25,24,25,-33], '#b49a73',3);glow(25,-33,12,'#b46cff');ring(25,-33,7,'#e3a9ff',2);
+ }else if(m.type==='frost'){
+  // Ice crystal body with jagged crown and faceted arms.
+  poly([-13,-16,-20,-31,-7,-26,0,-43,7,-26,20,-31,13,-16], '#9beeff');
+  poly([-17,-16,0,-25,17,-16,22,9,0,27,-22,9], '#5bb9d9');
+  poly([-15,-15,0,-25,0,23,-22,9], '#a9edff');
+  poly([0,-25,17,-16,22,9,0,23], '#237dba');
+  for(const side of [-1,1]){poly([side*17,-12,side*35,-22+bob,side*31,11+bob,side*19,14], '#a8f2ff')}
+  dot(-6,-12,2.5,'#ffffff');dot(6,-12,2.5,'#ffffff');
+ }else if(m.type==='necromancer'){
+  // Obvious skull with jaw, teeth and skeletal hands.
+  poly([-12,-26,-8,-34,8,-34,12,-26,10,-14,6,-9,-6,-9,-10,-14], '#e4dfc4');
+  poly([-8,-22,-2,-24,-3,-18,-8,-18], '#182b27');poly([2,-24,8,-22,8,-18,3,-18], '#182b27');
+  dot(-5,-21,2,'#6dffae');dot(5,-21,2,'#6dffae');
+  poly([-3,-17,0,-21,3,-17], '#43594b');
+  for(let j=0;j<4;j++)line([-7+j*4,-12,-7+j*4,-8], '#40564b',1.4);
+  for(const side of [-1,1]){line([side*12,1,side*24,10+bob], '#c5c6ac',3);dot(side*24,10+bob,4,'#d4d9c3')}
+ }else{
+  // Spectral knight: helmet, visor, shoulder plates, trailing cloak.
+  poly([-15,-23,0,-37,15,-23,12,-5,-12,-5], '#8991b9');
+  poly([-12,-21,0,-31,12,-21,8,-14,-8,-14], '#b9bce3');
+  poly([-10,-14,10,-14,8,-8,-8,-8], '#1a1735');
+  dot(-5,-11,2.5,'#ffb7ff');dot(5,-11,2.5,'#ffb7ff');
+  for(const side of [-1,1]){poly([side*12,-18,side*27,-15,side*24,-1,side*11,1], '#686a9c')}
+  poly([-12,0,12,0,15,15,0,26,-15,15], '#373052');
+  line([0,1,0,20], '#aaa4dd',2);
+ }
+ c.restore();
  // Fine material detailing: highlights, engraved armor, animated eyes and particles.
  c.save();
  if(m.type==='hunter'){
