@@ -470,7 +470,16 @@ function draw(){
  if(d.tier){const g=c.createLinearGradient(0,0,0,-78);g.addColorStop(0,col);g.addColorStop(1,col+'00');poly([-3,0,-6,-78,6,-78,3,0],g)}
  poly([0,-9,6,-1,0,6,-6,-1],col);line([-4,-2,0,-7,3,-2],'#fff',1.5);end()}
  for(const f of fx)if(f.type==='crack')renderEffect(f);
- warnings(c,mobs,time);mobs.forEach(demon);if(!revive)warrior();
+ warnings(c,mobs,time);
+ for(const mob of mobs){
+  c.save();
+  try{demon(mob)}
+  catch(error){
+   if(!window.__ashMobError){window.__ashMobError=true;console.error('AshRealm enemy renderer:',error)}
+   c.restore();c.save();
+   c.fillStyle='#e65b79';c.beginPath();c.arc(mob.x,mob.y,16,0,Math.PI*2);c.fill();
+  }finally{c.restore()}
+ }if(!revive)warrior();
  c.globalCompositeOperation='lighter';
  for(const f of fx)if(f.type==='blast')renderEffect(f);
  for(const p of sparks){c.globalAlpha=p.l/p.max;line([p.x,p.y,p.x-p.vx*.043,p.y-p.vy*.043],p.color,2.3)}
