@@ -127,7 +127,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',()=>save());
 $('inspect').onclick=()=>{
  const h=user?.heroes[selected]||{};
- showSheet(attributes(selected,h.level||1,h.bonus||0),h.xp||0)
+ showSheet(attributes(selected,h.level||1,h.bonus||0),h.xp||0,h.hp)
 };
 $('dismiss').onclick=()=>$('sheet').close();
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};

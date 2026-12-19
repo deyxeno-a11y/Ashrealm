@@ -23,12 +23,12 @@ export function hit(stats,power,roll){
 }
 const $=id=>document.getElementById(id);
 const manaText=stats=>stats.mana===Infinity?'∞':String(stats.mana);
-export function showSheet(stats,xp=0){
+export function showSheet(stats,xp=0,hp=stats.health){
  const dialog=$('sheet');
  $('sheetTitle').textContent=stats.name+' · Ур. '+stats.level;
  $('sheetXP').textContent='Опыт  '+xp+' / '+stats.level*95+(stats.rage?'   ·   Берсерк':'');
  const rows=[
-  ['Здоровье',stats.health+' / '+stats.health],
+  ['Здоровье',hp+' / '+stats.health],
   ['Мана',manaText(stats)],
   ['Атака',Math.round(stats.attack)],
   ['Защита',stats.defense],
@@ -40,8 +40,9 @@ export function showSheet(stats,xp=0){
  if($('sheetRows').innerHTML!==html)$('sheetRows').innerHTML=html;
  if(!dialog.open)dialog.showModal()
 }
-export function updateVitals(stats,xp){
- $('vitals').textContent='♥ '+stats.health+' / '+stats.health;
+export function updateVitals(stats,xp,hp=stats.health){
+ $('vitals').textContent='♥ '+hp+' / '+stats.health;
  $('mana').textContent='Мана '+manaText(stats);
- if($('sheet').open)showSheet(stats,xp)
+ $('vitals').style.background='linear-gradient(90deg,#b42a39 '+(100*hp/stats.health)+'%,#341723 0%)';
+ if($('sheet').open)showSheet(stats,xp,hp)
 }

@@ -1,3 +1,4 @@
+import {attacks,attackingPose,warnings} from './melee.js';
 import {attributes,hit,showSheet,updateVitals} from './attributes.js';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
@@ -69,9 +70,12 @@ function say(s){$('notice').textContent=s;banner=time+1.65}
 function spawn(boss=false,initial=false){
  const a=R(tau),r=initial?135+R(150):Math.min(385,Math.min(W/S*.46/Math.max(.01,Math.abs(Math.cos(a))),H/S*.39/Math.max(.01,Math.abs(Math.sin(a))))+R(50));
  const hp=(boss?1050:65+R(50))*(1+wave*.105);
- mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,phase:R(tau),v:boss?19:24+R(19),flash:0})
+ mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,phase:R(tau),v:boss?58:66+R(35),flash:0})
 }
-function start(){
+let hp=0,revive=0;
+const hero={x:0,y:0};
+function start(clear=false){
+ if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*.10));
  wave++;left=18+Math.min(wave*2,32);nextWave=0;
  if(wave%3===0){spawn(true,true);say('Владыка стаи')}
  for(let i=0;i<15;i++){spawn(false,true);left--}
@@ -97,7 +101,7 @@ function damage(m,n,col){
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
  xp+=m.boss?75:10;
- if(xp>=level*95){xp-=level*95;level++;say('Уровень '+level+'  ·  Урон +15%');burst(0,0,'#ffda82',45)}
+ if(xp>=level*95){xp-=level*95;level++;hp=Math.min(statsNow().health,hp+75);say('Уровень '+level+'  ·  Урон +15%');burst(0,0,'#ffda82',45)}
 }
 function closest(p,list=mobs){let best=null,d=Infinity;for(const m of list)if(m.hp>0&&dist(p,m)<d){best=m;d=dist(p,m)}return best}
 function projectile(tip,angle,kind){
@@ -157,17 +161,36 @@ function advanceArrows(dt){
   burst(e.x,e.y,'#d9ac70',4,52);effect('stuck',e.x,e.y,.42,colors[1])
  }
 }
+function receive(){
+ const loss=attacks(mobs,hero,time,wave,statsNow().defense);
+ if(!loss)return;
+ hp=Math.max(0,hp-loss);shake=Math.max(shake,3);
+ effect('text',hero.x,hero.y-42,.84,'#ff5252',{value:'−'+loss,crit:true});
+ burst(hero.x,hero.y,'#ff5439',12,120);
+ if(!hp){
+  revive=time+5;action=null;queue.length=0;streak=0;lastKill=-10;
+  events=[];bolts=[];
+  for(const m of mobs)m.swing=null
+ }
+}
 function step(dt){
  time+=dt;shake*=Math.exp(-dt*10);
+ if(revive){
+  if(time<revive){fx=fx.filter(f=>time<f.t+f.d);sparks=[];return}
+  revive=0;hp=statsNow().health;wave=Math.max(0,wave-2);
+  mobs=[];fx=[];sparks=[];hero.x=hero.y=0;ready.fill(time);
+  $('notice').textContent='';banner=0;start();return
+ }
  if(left&&time>=spawnAt){spawn();left--;spawnAt=time+.29}
- if(!left&&!mobs.length){if(!nextWave)nextWave=time+1.1;if(time>=nextWave)start()}
+ if(!left&&!mobs.length){if(!nextWave)nextWave=time+1.1;if(time>=nextWave)start(true)}
  for(const m of mobs){
- const d=dist(m),v=(d>(m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
+ if(m.swing)continue;const d=dist(m),v=(d>(m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
  m.x-=v*Math.cos(a)+dt*side*Math.sin(a);m.y-=v*Math.sin(a)-dt*side*Math.cos(a)
  }
  if(auto)for(let i=0;i<3;i++)cast(i);
  shoot();
  advanceArrows(dt);
+ receive();
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
  sparks=sparks.filter(p=>p.l>0);
@@ -179,7 +202,7 @@ function step(dt){
  drops=drops.filter(d=>!d.dead)
 }
 function demon(m){
- const boss=m.boss;at(m.x,m.y,0,boss?2.35:1);
+ const boss=m.boss;at(m.x,m.y);attackingPose(c,m,time);if(boss)c.scale(2.35,2.35);
  glow(0,6,25,'#03030bed');c.translate(0,Math.sin(time*4+m.phase)*3-5);
  const color=m.flash>time?'#ffffff':boss?'#ff9249':'#ff3466';
  glow(0,0,26,color+'42');
@@ -199,7 +222,7 @@ function demon(m){
 let aim=.1,action=null,lastRelease=-2,lastColor='#ffce7c';
 const queue=[],pivot={x:0,y:-18};
 function cast(i){
- if(paused||time<ready[i]||queue.includes(i)||!closest(pivot))return;
+ if(revive||paused||time<ready[i]||queue.includes(i)||!closest(pivot))return;
  queue.push(i);ready[i]=time+skills[i]
 }
 function shoot(){
@@ -337,7 +360,7 @@ function draw(){
  for(const d of drops){at(d.x,d.y);const col=rarity[d.tier];glow(0,0,17,col+'99');
  if(d.tier){const g=c.createLinearGradient(0,0,0,-78);g.addColorStop(0,col);g.addColorStop(1,col+'00');poly([-3,0,-6,-78,6,-78,3,0],g)}
  poly([0,-9,6,-1,0,6,-6,-1],col);line([-4,-2,0,-7,3,-2],'#fff',1.5);end()}
- mobs.forEach(demon);ranger();
+ warnings(c,mobs,time);mobs.forEach(demon);if(!revive)ranger();
  c.globalCompositeOperation='lighter';
  for(const b of bolts){
   if(b.kind===2){
@@ -354,11 +377,11 @@ function draw(){
 }
 let uiAt=0;
 function ui(){
- updateVitals(statsNow(),xp);
+ updateVitals(statsNow(),xp,hp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong>◆ '+gold+'</strong> золота<br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
  $('wave').innerHTML=(paused?'ПАУЗА':wave%3?'ВОЛНА '+wave:'БОСС · '+wave)+'<div>'+(time-lastKill<1.6&&streak>=3?'Серия ×'+streak:'Осталось '+(left+mobs.length))+'</div>';
- $('notice').textContent=time>banner?'':$('notice').textContent;
+ $('notice').textContent=revive?'Поражение · Возрождение через '+Math.ceil(revive-time)+' с':time>banner?'':$('notice').textContent;
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
  buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/skills[i])*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
@@ -383,9 +406,11 @@ function loop(now){
  let frame;
  const num=(key,min=0)=>Number.isFinite(state[key])?Math.max(min,state[key]):min;
  level=num('level',1);xp=num('xp');bonus=num('bonus');kills=num('kills');gold=num('gold');wave=num('wave',1)-1;
- $('details').onclick=()=>showSheet(statsNow(),xp);
+ hp=Math.min(statsNow().health,num('hp',1));
+ if(!Number.isFinite(state.hp))hp=statsNow().health;
+ $('details').onclick=()=>showSheet(statsNow(),xp,hp);
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
  resize();start();ui();frame=requestAnimationFrame(loop);
- return {snapshot:()=>({level,xp,bonus,kills,gold,wave}),stop(){cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
+ return {snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
 }
