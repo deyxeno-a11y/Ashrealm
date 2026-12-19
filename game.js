@@ -1,4 +1,4 @@
-import {equipment,icon} from './equipment.js?v=1';
+import {equipment,icon} from './equipment.js?v=2';
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory} from './attributes.js';
