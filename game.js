@@ -112,9 +112,9 @@ function startIntro(){
  active=selected;
  if(localStorage.getItem(introSeen())==='yes'){openFight();return}
  $('hall').hidden=true;$('prologue').hidden=false;monitor.style.display='none';
- let step=0,alive=true,raf=0;
+ let step=0,alive=true,raf=0,started=performance.now(),stepAt=started;const sceneDuration=7200;
  const canvas=$('prologueCanvas'),ctx=canvas.getContext('2d',{alpha:false});
- function setStep(n){step=n;$('prologueText').textContent=prologueLines[n];$('prologueStep').textContent=String(n+1).padStart(2,'0')+' / 04';$('prologueNext').textContent=n===3?'Войти в святилище ›':'Продолжить ›'}
+ function setStep(n){step=n;stepAt=performance.now();$('prologueText').textContent=prologueLines[n];$('prologueStep').textContent=String(n+1).padStart(2,'0')+' / 04';$('prologueNext').textContent=n===3?'Войти в святилище ›':'Следующий кадр ›';$('prologueText').style.opacity='0';$('prologueText').style.transform='translateY(10px)';requestAnimationFrame(()=>{if(!alive)return;$('prologueText').style.opacity='1';$('prologueText').style.transform='translateY(0)'})}
  function finish(){
   if(!alive)return;alive=false;cancelAnimationFrame(raf);intro=null;
   localStorage.setItem(introSeen(),'yes');$('prologue').hidden=true;openFight()
@@ -125,6 +125,7 @@ function startIntro(){
  setStep(0);
  function draw(ms){
   if(!alive)return;
+  if(ms-stepAt>=sceneDuration){if(step<prologueLines.length-1)setStep(step+1);else{finish();return}}
   const d=Math.min(devicePixelRatio||1,1.6),w=canvas.clientWidth,h=canvas.clientHeight;
   if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
   ctx.setTransform(d,0,0,d,0,0);
@@ -132,7 +133,13 @@ function startIntro(){
   ctx.fillStyle='#061b2c';ctx.fillRect(0,0,w,h);
   const sky=ctx.createRadialGradient(X,Y-110,10,X,Y,Math.max(w,h)*.8);
   sky.addColorStop(0,'#3a8eb6');sky.addColorStop(.34,'#174562');sky.addColorStop(1,'#030d1c');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-  ctx.save();ctx.translate(X,Y);ctx.scale(unit,unit);
+  ctx.save();
+  // Film-like slow push-in and camera drift across the vast sanctuary.
+  const shot=step===0?0:step===1?1:step===2?2:3;
+  const progress=Math.min(1,(ms-stepAt)/sceneDuration);
+  const zoom=1+shot*.09+progress*.045;
+  ctx.translate(X+Math.sin(t*.31)*5,Y+shot*15+Math.sin(t*.2)*3);
+  ctx.scale(unit*zoom,unit*zoom);
   const poly=(pts,fill)=>{ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
   const stroke=(pts,color,width)=>{ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
   // Cathedral ruins in atmospheric perspective.
@@ -148,13 +155,23 @@ function startIntro(){
   // Back wall and luminous portal.
   poly([-145,-230,145,-230,160,125,-160,125],'#10293d');
   for(let i=0;i<9;i++){let x=-142+i*36;stroke([x,-230,x+12,125],'#35556a',1.5)}
-  const aura=ctx.createRadialGradient(0,-28,4,0,-28,150);
+  const pulse=1+.08*Math.sin(t*2.2);
+  const aura=ctx.createRadialGradient(0,-28,4,0,-28,150*pulse);
   aura.addColorStop(0,'#c6ffff');aura.addColorStop(.2,'#65e5ffcc');aura.addColorStop(.55,'#217ab188');aura.addColorStop(1,'#15557700');
   ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,-28,150,0,Math.PI*2);ctx.fill();
   for(let i=0;i<6;i++){ctx.save();ctx.translate(0,-28);ctx.rotate(t*(i%2?.13:-.09)+i*.85);ctx.beginPath();ctx.ellipse(0,0,75+i*6,54+i*4,.3,0,Math.PI*2);ctx.strokeStyle=i%2?'#80e7ff66':'#c1f7ff88';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
   const orb=ctx.createRadialGradient(-20,-48,8,0,-28,75);
   orb.addColorStop(0,'#f0ffff');orb.addColorStop(.22,'#a8f7ff');orb.addColorStop(.5,'#1e8fcb');orb.addColorStop(.82,'#0a3c71');orb.addColorStop(1,'#06142e');
-  ctx.fillStyle=orb;ctx.beginPath();ctx.arc(0,-28,70,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=orb;ctx.beginPath();ctx.arc(0,-28,70*pulse,0,Math.PI*2);ctx.fill();
+  // Animated arcs of lightning, radiating from the cracked seal.
+  ctx.save();ctx.globalCompositeOperation='screen';
+  for(let k=0;k<7;k++){
+   const angle=k*Math.PI*2/7+t*.11;
+   ctx.beginPath();let x=Math.cos(angle)*62,y=-28+Math.sin(angle)*62;ctx.moveTo(x,y);
+   for(let j=1;j<=7;j++){let rr=62+j*9,aa=angle+Math.sin(t*4+k*9+j*3)*.09;ctx.lineTo(Math.cos(aa)*rr, -28+Math.sin(aa)*rr)}
+   ctx.strokeStyle=k%2?'#a8f6ff99':'#48bfffaa';ctx.lineWidth=1.5+Math.sin(t*8+k)*.6;ctx.shadowBlur=15;ctx.shadowColor='#5cddff';ctx.stroke();
+  }
+  ctx.restore();
   ctx.save();ctx.beginPath();ctx.arc(0,-28,69,0,Math.PI*2);ctx.clip();
   for(let i=0;i<17;i++){let yy=-90+i*8;stroke([-90+Math.sin(i*9+t*.3)*45,yy,90+Math.cos(i*7+t*.3)*35,yy+Math.sin(i)*30],'#c4faff88',i%3+1)}
   ctx.restore();
