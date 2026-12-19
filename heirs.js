@@ -137,10 +137,10 @@ let battleAuto=false;
 let ashStoryPending=false;
 let miniBossActive=false;
 function miniBossTrial(){miniBossActive=true;trial()}
-let wolfHuntActive=false;
+let wolfHuntActive=false,wolfBiteAt=-10;
 function wolfTrial(){if(town.quest!==13)return;wolfHuntActive=true;trial()}
 function trial(){
- battleAuto=false;
+ battleAuto=false;wolfBiteAt=-10;
  if(town.quest!==2)miniBossActive=false;
  mp=stats().mp
  sceneTo('hunt');turn=burn=charge=ward=0;used=[]
@@ -218,7 +218,7 @@ function act(i,danger){
  if(amount)strikeFX(R,amount,mage?'#ff6821':amber)
  hud()
  if(!enemy){later(.95,moves);return}
- shot=t+.76
+ shot=t+.76;wolfBiteAt=wolfHuntActive?t:-10
  later(.76,()=>{
  shot=Infinity
  if((mage||i!==1)&&Math.random()*100<st.dodge)say('Уклонение','Урон не получен')
@@ -456,7 +456,7 @@ function loop(now){
  if(!document.hidden&&!info.open){
  let until=t+dt
  while(events.some(e=>e.at<=until)){events.sort((a,b)=>a.at-b.at);let event=events.shift();t=event.at;event.call()}
- t=until;clock=t;render();if(window.renderWolf3D)window.renderWolf3D(scene==='hunt'&&wolfHuntActive,R,Y,S*.93,t,t-foeHit<.3,enemy>0)
+ t=until;clock=t;render();if(window.renderWolf3D)window.renderWolf3D(scene==='hunt'&&wolfHuntActive,R,Y,S*.93,t,t-foeHit<.3,enemy>0,wolfHuntActive?t-wolfBiteAt:-1)
  }
  requestAnimationFrame(loop)
 }
