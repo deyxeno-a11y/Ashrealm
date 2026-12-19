@@ -28,11 +28,29 @@
 <div id="profile" hidden><div id="who"></div><button class="primary" id="play">Начать бой</button><button id="logout">Выйти из аккаунта</button></div>
 <div id="message" role="status" aria-live="polite"></div>
 </div></main>
-<dialog id="sheet" aria-labelledby="sheetTitle"><article>
-<button type="button" aria-label="Закрыть" id="dismiss">×</button>
-<small>Характеристики</small><h2 id="sheetTitle"></h2><div id="sheetXP"></div>
-<dl id="sheetRows"></dl>
-<p>Скорость указана для обычных атак. Защита снижает входящий урон. За прохождение волны восстанавливается 10% здоровья.</p>
+<dialog id="sheet" class="character-window" aria-labelledby="sheetTitle"><article class="character-panel">
+<div class="character-top"><div><small class="character-eyebrow">ASH ✦ REALM / ГЕРОЙ</small><h2 id="sheetTitle"></h2><p id="sheetXP"></p></div><button type="button" aria-label="Закрыть окно персонажа" id="dismiss">×</button></div>
+<div class="character-layout">
+<section class="character-stage" aria-label="Портрет героя и экипировка">
+<div class="character-stage-heading"><span id="characterName"></span><span id="characterLevel"></span></div>
+<div class="character-doll">
+<div class="character-slots character-slots-left">
+<button class="gear-slot" type="button" title="Шлем — пока не доступен"><span>♜</span><small>Шлем</small></button>
+<button class="gear-slot" type="button" title="Нагрудник — пока не доступен"><span>⬡</span><small>Доспех</small></button>
+<button class="gear-slot" type="button" title="Перчатки — пока не доступны"><span>♧</span><small>Перчатки</small></button>
+<button class="gear-slot" type="button" title="Обувь — пока не доступна"><span>♢</span><small>Обувь</small></button>
+</div>
+<div class="character-portrait-frame"><div class="portrait-halo"></div><canvas id="characterPortrait" width="420" height="380" aria-label="Игровой портрет выбранного героя"></canvas><div class="portrait-caption">ГЕРОЙ ASHREALM</div></div>
+<div class="character-slots character-slots-right">
+<button class="gear-slot" type="button" title="Оружие — пока не доступно"><span>⚔</span><small>Оружие</small></button>
+<button class="gear-slot" type="button" title="Ожерелье — пока не доступно"><span>◇</span><small>Амулет</small></button>
+<button class="gear-slot" type="button" title="Кольцо — пока не доступно"><span>◈</span><small>Кольцо I</small></button>
+<button class="gear-slot" type="button" title="Кольцо — пока не доступно"><span>◈</span><small>Кольцо II</small></button>
+</div></div>
+<div class="character-gear-note">Ячейки экипировки · скоро</div>
+</section>
+<section class="character-sheet"><div class="character-sheet-head"><small>БОЕВЫЕ ПАРАМЕТРЫ</small><div>Боевая мощь <strong id="characterPower"></strong></div></div><dl id="sheetRows"></dl><p class="character-sheet-note">Защита снижает входящий урон. После волны восстанавливается 10% здоровья.</p></section>
+</div>
 </article></dialog>
 <section id="arena" hidden></section>
 <script type="module" src="./game.js"></script>
