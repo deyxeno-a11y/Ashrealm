@@ -1,1 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360"><defs><linearGradient id="fur" x2=".7" y2="1"><stop stop-color="#a1a99b"/><stop offset=".5" stop-color="#58645e"/><stop offset="1" stop-color="#252d2c"/></linearGradient><linearGradient id="dark" x2="0" y2="1"><stop stop-color="#515d5a"/><stop offset="1" stop-color="#171d20"/></linearGradient><radialGradient id="eye"><stop stop-color="#ffe5a0"/><stop offset="1" stop-color="#ba7628"/></radialGradient></defs><ellipse cx="258" cy="321" rx="198" ry="19" fill="#07120f" opacity=".55"/><path d="M350 168Q447 111 476 77Q484 126 445 165L379 208Z" fill="#353f3c" stroke="#202927" stroke-width="7"/><path d="M135 196Q150 158 200 143L322 135Q370 148 390 195L363 240L171 244Z" fill="url(#fur)" stroke="#202927" stroke-width="7"/><path d="M166 220L154 313L111 318L115 299L128 204M213 220L220 313L180 316L178 293L180 223M327 218L340 314L302 319L295 291L284 224M369 212L398 311L360 317L348 290L339 212" fill="url(#dark)" stroke="#202927" stroke-width="8" stroke-linejoin="round"/><path d="M150 150L119 90L102 153L80 170L102 206L155 232L212 201L212 155Z" fill="url(#fur)" stroke="#202927" stroke-width="8"/><path d="M107 155L93 79L148 124L163 67L186 153" fill="#65736a" stroke="#202927" stroke-width="8"/><path d="M114 143L105 108L138 140M150 130L161 96L172 147" fill="#bba995"/><path d="M93 192L47 206L35 222L99 237L145 220L159 196Z" fill="#a8aaa0" stroke="#303735" stroke-width="7"/><path d="M39 220L102 230L116 243L70 247Z" fill="#292f30"/><path d="M47 207L33 215L44 226L59 218Z" fill="#1b2224"/><path d="M112 174L139 171L127 185L110 184Z" fill="url(#eye)"/><path d="M115 175L124 178L119 183Z" fill="#111715"/><path d="M175 165L215 150L198 187L225 200L183 211L204 226L150 218" fill="#b8bbb0" opacity=".8"/><path d="M240 153L260 136L279 154L301 134L317 158L340 148L353 177" fill="none" stroke="#c6c7b6" stroke-width="12" opacity=".45"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560">
+<defs>
+<linearGradient id="coat" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#c2b7a0"/><stop offset=".28" stop-color="#777d7b"/><stop offset=".6" stop-color="#3c454c"/><stop offset="1" stop-color="#171d28"/></linearGradient>
+<linearGradient id="mane" x1=".2" y1="0" x2=".85" y2="1"><stop stop-color="#e2d2ae"/><stop offset=".28" stop-color="#8c9695"/><stop offset=".67" stop-color="#303944"/><stop offset="1" stop-color="#111820"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#aab2a7"/><stop offset=".55" stop-color="#626b70"/><stop offset="1" stop-color="#222a32"/></linearGradient>
+<linearGradient id="leg" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#646d71"/><stop offset=".55" stop-color="#343e46"/><stop offset="1" stop-color="#111923"/></linearGradient>
+<radialGradient id="eye"><stop stop-color="#fff0a9"/><stop offset=".38" stop-color="#e5a850"/><stop offset="1" stop-color="#7d3c1d"/></radialGradient>
+<radialGradient id="rim"><stop stop-color="#d9c7a1" stop-opacity=".26"/><stop offset="1" stop-color="#d9c7a1" stop-opacity="0"/></radialGradient>
+<filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+<filter id="glow"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<ellipse cx="356" cy="506" rx="278" ry="24" fill="#04080b" opacity=".55" filter="url(#shadow)"/>
+<ellipse cx="365" cy="302" rx="300" ry="260" fill="url(#rim)"/>
+<!-- Tail, raised and thickly furred -->
+<path d="M510 298Q585 263 611 198Q631 164 667 159L649 194L685 179Q659 218 659 247L686 236Q658 280 628 297L646 306Q591 339 538 353Z" fill="#26303a" stroke="#101720" stroke-width="7"/>
+<path d="M541 297Q602 253 630 205L625 256L657 236Q626 297 556 323" fill="#89908a" opacity=".48"/>
+<!-- Rear legs -->
+<path d="M488 335Q548 346 551 394L564 469L595 485L602 502Q558 516 522 503L502 473L473 417L433 378Z" fill="url(#leg)" stroke="#141b24" stroke-width="8"/>
+<path d="M427 361Q476 381 476 422L483 476L513 489L515 508Q461 520 435 502L426 474L392 413Z" fill="url(#leg)" stroke="#18202a" stroke-width="7"/>
+<!-- Massive barrel and shoulder -->
+<path d="M215 256Q291 200 419 224Q508 235 543 297L526 352Q470 403 376 400L263 395L198 354Z" fill="url(#coat)" stroke="#18202a" stroke-width="9"/>
+<!-- back ridge jagged fur -->
+<path d="M228 261L238 222L262 244L278 204L300 227L328 191L344 218L372 204L392 227L421 218L443 245Q339 216 228 284Z" fill="#555e61"/>
+<!-- Foreleg rear -->
+<path d="M322 355Q350 372 359 419L366 479L399 492L404 509Q344 522 318 502L313 470L286 406Z" fill="url(#leg)" stroke="#17202b" stroke-width="8"/>
+<!-- Mane silhouette, layered sharp tufts -->
+<path d="M206 183L183 216L165 202L166 247L136 246L159 286L128 300L161 324L143 350L181 356L176 393L216 381L225 422L263 398L282 434L311 391L342 399L338 358L375 340L348 307L367 275L331 256L335 224L297 220L287 188L256 203L238 173Z" fill="url(#mane)" stroke="#1a222b" stroke-width="9" stroke-linejoin="round"/>
+<!-- Fur etched over mane -->
+<g fill="none" stroke-linecap="round">
+<path d="M206 210L201 271L174 248M235 196L230 285L198 335M268 218L260 309L239 379M300 247L287 335L272 396M327 275L305 348M177 296L219 313L194 365" stroke="#d6cbb0" stroke-width="5" opacity=".58"/>
+<path d="M198 240L189 299M240 229L221 352M276 258L260 376M310 278L292 357M164 316L205 342" stroke="#202a35" stroke-width="8" opacity=".7"/>
+</g>
+<!-- front leg powerful -->
+<path d="M248 344Q295 357 301 408L298 469L333 489L338 509Q272 525 243 503L236 477L219 418L203 382Z" fill="url(#leg)" stroke="#17202a" stroke-width="9"/>
+<path d="M255 399Q271 439 266 476" fill="none" stroke="#a9afa4" stroke-width="6" opacity=".45"/>
+<!-- ears -->
+<path d="M111 202L86 99Q81 81 98 90L172 147L194 206Z" fill="#3a4148" stroke="#121b24" stroke-width="9"/>
+<path d="M115 172L99 114L155 157Z" fill="#aa847d" opacity=".78"/>
+<path d="M212 157L239 70Q247 54 259 79L279 174Z" fill="#3c444b" stroke="#121b24" stroke-width="9"/>
+<path d="M228 150L248 94L259 156Z" fill="#ad8178" opacity=".8"/>
+<!-- Head and cheeks: looking LEFT toward the mage -->
+<path d="M105 183Q139 137 209 147Q268 157 290 213L273 263L245 282L218 308L177 300L150 282L94 276L50 264L37 243L65 221Z" fill="url(#face)" stroke="#171e27" stroke-width="9" stroke-linejoin="round"/>
+<path d="M172 224L151 247L169 265L137 260L164 287L193 280L211 309L225 271L257 270L241 237Z" fill="#d1c7ae" opacity=".63"/>
+<path d="M64 229L112 219L160 229L150 245L91 255L52 251Z" fill="#aab0a4" opacity=".75"/>
+<!-- Eyebrow and eyes -->
+<path d="M84 202Q132 185 175 206L153 219L104 219Z" fill="#222c33"/>
+<path d="M104 215Q129 204 150 215Q128 234 106 225Z" fill="#141b22"/>
+<path d="M117 216Q129 209 138 216Q135 227 123 226Z" fill="url(#eye)"/>
+<path d="M128 213L129 227" stroke="#0a0b0d" stroke-width="5"/>
+<circle cx="124" cy="215" r="3" fill="#fff2d3"/>
+<path d="M224 207Q242 202 256 213" fill="none" stroke="#222b33" stroke-width="7"/>
+<!-- muzzle and jaw -->
+<path d="M45 249Q67 254 111 251L149 265L184 273L162 293L112 298L64 286L32 267Z" fill="#b7b5a8" stroke="#222a32" stroke-width="7"/>
+<path d="M53 282Q91 303 143 296L167 287Q136 320 94 315L63 305Z" fill="#22252a"/>
+<path d="M63 291Q100 305 142 292" fill="none" stroke="#aa6154" stroke-width="6"/>
+<path d="M35 245Q48 234 66 244L71 258L54 271L34 260Z" fill="#14191f"/>
+<path d="M42 248L52 244" stroke="#c4c8b7" stroke-width="3" opacity=".8"/>
+<!-- visible fangs -->
+<path d="M79 284L88 301L96 285M132 290L140 307L149 286" fill="#f5e8d1" stroke="#766f65" stroke-width="2"/>
+<!-- individual fur details -->
+<g fill="none" stroke-linecap="round">
+<path d="M318 256Q392 247 466 284M350 277Q430 276 496 309M371 310Q442 319 504 331M360 340Q415 364 483 355" stroke="#a5aca4" stroke-width="4" opacity=".32"/>
+<path d="M318 289Q388 290 462 315M339 323Q411 337 475 341M374 372Q441 387 495 363" stroke="#141b24" stroke-width="6" opacity=".43"/>
+<path d="M136 174L167 185M173 165L196 177M78 229L100 226M170 245L187 260" stroke="#e4d7bd" stroke-width="4" opacity=".65"/>
+</g>
+<!-- paw toes and dark claws -->
+<g stroke="#0b1118" stroke-width="5" stroke-linecap="round" fill="none">
+<path d="M248 501L241 511M268 506L263 515M290 509L288 516M323 508L320 516M359 506L356 515M382 506L382 515M455 505L452 515M478 508L476 516M536 501L531 511M562 504L559 514"/>
+</g>
+<!-- faint magical forest rim lighting -->
+<path d="M88 102L113 159M241 83L220 149M282 205Q380 178 477 252M538 295Q610 263 653 192" fill="none" stroke="#e7cf9d" stroke-width="4" opacity=".42"/>
+</svg>
