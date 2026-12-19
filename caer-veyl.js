@@ -155,6 +155,12 @@ function openBotMarket(){
   if(notice)el('p',notice);
   const list=el('div','');list.style.cssText='max-height:36vh;overflow:auto;display:grid;gap:6px';
   function row(id,detail){const x=itemData(id),box=el('div','',list);box.style.cssText='display:flex;align-items:center;gap:8px;border:1px solid #a88a5966;padding:6px;border-radius:7px';const art=el('span','',box);art.style.cssText='width:38px;height:38px;flex:0 0 38px';art.innerHTML=symbolFor(x.slot,id);const desc=el('div','',box);desc.style.flex='1';el('strong',x.name,desc);el('div',detail,desc);return box}
+  function confirmTrade(title,details,action){
+   const overlay=el('div','');overlay.style.cssText='position:fixed;inset:0;z-index:999;background:#05080de8;display:grid;place-items:center;padding:16px';
+   const card=el('div','',overlay);card.style.cssText='width:min(100%,340px);padding:18px;border:1px solid #c4a36a;border-radius:12px;background:#182128;display:grid;gap:10px;box-shadow:0 12px 50px #000';
+   el('strong',title,card);for(const line of details)el('div',line,card);
+   const buttons=el('div','',card);btn('Отмена',()=>overlay.remove(),buttons);btn('Подтвердить',()=>{overlay.remove();action()},buttons);
+  }
   function refresh(msg){notice=msg;keepTown();render()}
   if(tab==='buy'){
    const search=el('input','');search.placeholder='Поиск предмета';search.value=query;search.style.width='100%';root.insertBefore(search,list);search.onchange=()=>{query=search.value;render()};
@@ -163,12 +169,12 @@ function openBotMarket(){
    btn(sort==='asc'?'Цена ↑':'Цена ↓',()=>{sort=sort==='asc'?'desc':'asc';render()},controls);
    const bots=['Рейвен','Мираэль','Торн','Вельд'];
    const offers=Array.from({length:24},(_,id)=>({id,price:Math.max(10,Math.ceil(itemData(id).cost/2))})).filter(l=>!m.bought.includes(l.id)&&!town.pack.includes(l.id)&&!m.lots.some(a=>a.id===l.id)&&itemData(l.id).name.toLowerCase().includes(query.toLowerCase())&&(rarity==='all'||String(itemData(l.id).rarity)===rarity)).sort((a,b)=>sort==='asc'?a.price-b.price:b.price-a.price);
-   for(const l of offers){const b=row(l.id,bots[l.id%4]+' · 💎 '+l.price);btn('Купить',()=>{if(town.diamonds<l.price||town.pack.length>=60||town.pack.includes(l.id)||m.bought.includes(l.id))return refresh('Недостаточно алмазов или места.');town.diamonds-=l.price;town.pack.push(l.id);m.bought.push(l.id);refresh('Предмет куплен.');},b)}
+   for(const l of offers){const b=row(l.id,bots[l.id%4]+' · 💎 '+l.price);btn('Купить',()=>{if(town.diamonds<l.price||town.pack.length>=60||town.pack.includes(l.id)||m.bought.includes(l.id))return refresh('Недостаточно алмазов или места.');confirmTrade('Подтверждение покупки',[itemData(l.id).name,'Стоимость: 💎 '+l.price,'Остаток: 💎 '+(town.diamonds-l.price)],()=>{if(town.diamonds<l.price||town.pack.length>=60||town.pack.includes(l.id)||m.bought.includes(l.id))return refresh('Покупка недоступна.');town.diamonds-=l.price;town.pack.push(l.id);m.bought.push(l.id);refresh('Предмет куплен.');});},b)}
    if(!offers.length)el('p','Нет подходящих лотов.',list);
   }else if(tab==='sell'){
    for(const id of town.pack.filter(id=>town.worn[itemData(id).slot]!==id)){
     const b=row(id,'Цена в алмазах');const p=el('input','',b);p.type='number';p.min='10';p.max='100000';p.value=String(Math.max(10,Math.ceil(itemData(id).cost/2)));p.style.width='65px';
-    btn('Выставить',()=>{const price=Number(p.value),fee=Math.ceil(price*.02);if(!Number.isSafeInteger(price)||price<10||price>100000||town.gold<fee||!town.pack.includes(id)||town.worn[itemData(id).slot]===id)return refresh('Проверь цену, золото и экипировку.');town.gold-=fee;town.pack=town.pack.filter(x=>x!==id);m.lots.push({id,price,until:Date.now()+60000});refresh('Лот выставлен. Сбор: '+fee+' золота.');},b);
+    btn('Выставить',()=>{const price=Number(p.value),fee=Math.ceil(price*.02);if(!Number.isSafeInteger(price)||price<10||price>100000||town.gold<fee||!town.pack.includes(id)||town.worn[itemData(id).slot]===id)return refresh('Проверь цену, золото и экипировку.');confirmTrade('Подтверждение выставления',[itemData(id).name,'Цена: 💎 '+price,'Комиссия продажи: 💎 '+(price-Math.floor(price*.95)),'Вы получите: 💎 '+Math.floor(price*.95),'Сбор за выставление: 🪙 '+fee,'Остаток золота: 🪙 '+(town.gold-fee)],()=>{if(town.gold<fee||!town.pack.includes(id)||town.worn[itemData(id).slot]===id)return refresh('Выставление недоступно.');town.gold-=fee;town.pack=town.pack.filter(x=>x!==id);m.lots.push({id,price,until:Date.now()+60000});refresh('Лот выставлен. Сбор: '+fee+' золота.');});},b);
    }
    if(!list.children.length)el('p','Нет свободных предметов.',list);
   }else{
