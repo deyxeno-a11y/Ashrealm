@@ -27,3 +27,14 @@ export function icon(item,cls){
  }
  c.shadowBlur=0;c.shadowOffsetY=0;line([3,12,3,3,12,3],'#a7b3c0');line([52,3,61,3,61,12],'#a7b3c0');line([61,52,61,61,52,61],'#a7b3c0');line([12,61,3,61,3,52],'#a7b3c0');return canvas;
 }
+
+const storageKey=(nick,id)=>'ash.equipment.v1.'+String(nick).toLowerCase()+'.'+id;
+export function gear(nick,id){try{const v=JSON.parse(localStorage.getItem(storageKey(nick,id)));if(v&&Array.isArray(v.items)&&v.worn)return v}catch{}return {items:equipment(id).map((a,i)=>({...a,uid:a.id+'-starter',quality:1})),worn:{}}}
+export function storeGear(nick,id,g){try{localStorage.setItem(storageKey(nick,id),JSON.stringify(g))}catch{}}
+export function gearStats(stats,g){const out={...stats};for(const a of Object.values(g.worn)){const q=a.quality||1;if(a.icon==='staff'||a.icon==='bow'||a.icon==='sword')out.attack+=q*5*(stats.rage?1.5:1);else if(a.icon==='ring'||a.icon==='neck')out.attack+=q*2*(stats.rage?1.5:1);else{out.health+=q*12;out.defense+=q*2}}return out}
+export function equip(nick,id,g,a){g.worn[a.slot]=a;storeGear(nick,id,g)}
+export function delta(stats,g,a,power){return power(gearStats(stats,{worn:{...g.worn,[a.slot]:a}}))-power(gearStats(stats,g))}
+export function dropGear(nick,id,g,level,stats,power){if(Math.random()>.08||g.items.length>=120)return;const a={...equipment(id)[Math.floor(Math.random()*7)],quality:Math.max(1,Math.ceil(level/3)+Math.floor(Math.random()*3)),uid:Date.now()+'-'+Math.random()};g.items.push(a);storeGear(nick,id,g);if(delta(stats,g,a,power)<=0)return;
+ let toast=document.getElementById('gearToast');if(!toast){toast=document.createElement('aside');toast.id='gearToast';toast.style.cssText='position:fixed;left:12px;bottom:100px;z-index:1000;display:flex;align-items:center;gap:8px;max-width:min(280px,75vw);padding:7px;background:#101b29ed;border:1px solid #a68b55;border-radius:7px;color:#f3e5c9;font:12px system-ui';document.body.append(toast)}
+ const art=icon(a,id);art.style.cssText='width:42px!important;height:42px!important;flex:none';const info=document.createElement('div');const title=document.createElement('div');title.textContent=a.name;const gain=document.createElement('div');gain.style.color='#83e6a1';gain.textContent='Лучше экипировки · БМ +'+delta(stats,g,a,power);const btn=document.createElement('button');btn.textContent='Надеть';btn.style.cssText='font:11px system-ui;padding:5px 7px;color:#f6e1b3;background:#394b39;border:1px solid #80976a;border-radius:4px';btn.onclick=()=>{equip(nick,id,g,a);toast.remove()};info.append(title,gain,btn);toast.replaceChildren(art,info);clearTimeout(toast._timer);toast._timer=setTimeout(()=>toast.remove(),10000);
+}
