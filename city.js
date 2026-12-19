@@ -24,7 +24,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  el('cityTalk').onclick=()=>approach(guide,'guide');
  el('cityGate').onclick=()=>approach(gate,'gate');
  el('cityDialogClose').onclick=closeDialogue;
- function closeDialogue(){dialogue=null;el('cityDialog').hidden=true}
+ function closeDialogue(){el('trialChain')?.remove();dialogue=null;el('cityDialog').hidden=true}
  function walkable(x,y){
   y=clamp(y,355,810);
   const m=(y-355)/455;
@@ -41,6 +41,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   dialogue=kind;
   if(kind==='guide'){
    metGuide=true;
+   el('trialChain')?.remove();
    el('cityDialogName').textContent='Элира · Хранительница';
    el('cityDialogText').textContent='Добро пожаловать в Эшгард, '+nickname+'. Ты в безопасности. Древняя Печать ослабла, но пока её свет защищает город. Осмотрись, а когда будешь готов, врата откроют путь к испытаниям.';
    el('cityDialogAction').textContent='К порталу ›';
@@ -48,7 +49,12 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    el('cityObjective').textContent='Осмотрись или отправляйся к порталу';
   }else{
    el('cityDialogName').textContent='Врата испытаний';
-   el('cityDialogText').textContent='За вратами начинается испытание героя. Ты можешь остаться в городе или отправиться на арену.';
+   el('cityDialogText').textContent='Путь испытаний · повышай уровень героя, чтобы открывать следующие ступени.';
+   el('trialChain')?.remove();
+   const chain=document.createElement('div');chain.id='trialChain';chain.style.cssText='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0;max-height:32vh;overflow:auto;padding:4px';
+   const level=state.level||1;
+   for(let n=1;n<=45;n++){const node=document.createElement('div');const open=n<=level;node.style.cssText='padding:9px 2px;text-align:center;border-radius:6px;font:600 13px system-ui;border:1px solid '+(n===level?'#eac580':open?'#4b9b89':'#536170')+';background:'+(n===level?'#59482d':open?'#153b39':'#101b29')+';color:'+(open?'#f5dfae':'#8594a5');node.textContent=(n===level?'◆ ':open?'✓ ':'🔒 ')+n;node.title='Уровень героя '+n;chain.append(node)}
+   el('cityDialogAction').before(chain);
    el('cityDialogAction').textContent='Начать бой';
    el('cityDialogAction').onclick=onFight;
   }
