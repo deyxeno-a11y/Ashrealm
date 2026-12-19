@@ -39,7 +39,7 @@ function showHero(index=5){
  const s=stats()
  field('#playerName').textContent=heroName+' · '+classes[+mage]
  field('#might').innerHTML='<small>Боевая мощь</small>✦ '+s.power
- field('.attributes').innerHTML='<div class="lvl">Уровень 1 <small>'+town.xp+' / 120 опыта</small></div><div class="progress"><i style="width:'+town.xp/1.2+'%"></i></div>'+labels.map((l,i)=>'<div class="stat"><span>'+l+'</span><b>'+(s.values[i]>s.base[i]?'<em>+'+(s.values[i]-s.base[i])+unit(i)+'</em> ':'')+s.values[i]+unit(i)+'</b></div>').join('')+'<button id="switchClass">Сменить класс</button>'
+ field('.attributes').innerHTML='<div class="lvl">Уровень 1 <small>'+town.xp+' / 120 опыта</small></div><div class="progress"><i style="width:'+town.xp/1.2+'%"></i></div>'+labels.map((l,i)=>({l,i})).filter(({i})=>!(mage&&i===2)).map(({l,i})=>'<div class="stat"><span>'+l+'</span><b>'+(s.values[i]>s.base[i]?'<em>+'+(s.values[i]-s.base[i])+unit(i)+'</em> ':'')+s.values[i]+unit(i)+'</b></div>').join('')+'<button id="switchClass">Сменить класс</button>'
  field('#switchClass').onclick=()=>{sheet.close();wake()}
  let slots=field('.slots');slots.replaceChildren()
  slotNames.forEach((name,i)=>{
