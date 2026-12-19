@@ -1,4 +1,5 @@
-import {gear,gearStats,dropGear} from './equipment.js?v=18';
+import {deathMenu} from './death.js?v=1';
+import {gear,gearStats,dropGear} from './equipment.js?v=21';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=equipped2';
@@ -85,7 +86,7 @@ function spawn(boss=false,initial=false){
 let hp=0,revive=0;
 const hero={x:0,y:0};
 function start(clear=false){
- if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*.10));
+ if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*(level<10?.18:.10)));
  wave++;left=level<10?8+Math.min(wave,12):18+Math.min(wave*2,32);nextWave=0;
  if(wave%3===0){spawn(true,true);say('Владыка стаи')}
  for(let i=0,n=Math.min(left,level<10?5:15);i<n;i++){spawn(false,true);left--}
@@ -132,11 +133,11 @@ function releaseSkill(i,tip,target){
 function receive(){
  const loss=attacks(mobs,hero,time,wave,statsNow().defense)*(level<10?.72:1);
  if(!loss)return;
- hp=Math.max(0,hp-loss);shake=Math.max(shake,3);
+ hp=Math.max(0,hp-Math.round(loss));shake=Math.max(shake,3);
  effect('text',hero.x,hero.y-42,.84,'#ff5252',{value:'−'+loss,crit:true});
  burst(hero.x,hero.y,'#ff5439',12,120);
  if(!hp){
-  revive=time+5;action=null;queue.length=0;streak=0;lastKill=-10;
+  revive=time+5;document.getElementById('sheet')?.close();deathMenu(5,wave);action=null;queue.length=0;streak=0;lastKill=-10;
   events=[];bolts=[];
   for(const m of mobs)m.swing=null
  }
@@ -144,8 +145,8 @@ function receive(){
 function step(dt){
  time+=dt;shake*=Math.exp(-dt*10);
  if(revive){
-  if(time<revive){fx=fx.filter(f=>time<f.t+f.d);sparks=[];return}
-  revive=0;hp=statsNow().health;wave=Math.max(0,wave-2);
+  if(time<revive){deathMenu(revive-time,wave);fx=fx.filter(f=>time<f.t+f.d);sparks=[];return}
+  revive=0;deathMenu(0,wave);hp=statsNow().health;wave=Math.max(0,wave-2);
   mobs=[];fx=[];sparks=[];hero.x=hero.y=0;ready.fill(time);
   $('notice').textContent='';banner=0;start();return
  }
@@ -432,7 +433,7 @@ function ui(){
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(statsNow()).toLocaleString('ru-RU')+'</strong><br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
  $('wave').innerHTML=(paused?'ПАУЗА':wave%3?'ВОЛНА '+wave:'БОСС · '+wave)+'<div>'+(time-lastKill<1.6&&streak>=3?'Серия ×'+streak:'Осталось '+(left+mobs.length))+'</div>';
- $('notice').textContent=revive?'Поражение · Возрождение через '+Math.ceil(revive-time)+' с':time>banner?'':$('notice').textContent;
+ $('notice').textContent=revive?'':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
  buttons.forEach((b,i)=>{b.hidden=level<10&&i>0;b.style.display=b.hidden?'none':'';b.disabled=b.hidden;let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
@@ -464,5 +465,5 @@ function loop(now){
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
  resize();start();ui();frame=requestAnimationFrame(loop);
- return {snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('gearToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
+ return {snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){deathMenu(0,wave);document.getElementById('gearToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
 }
