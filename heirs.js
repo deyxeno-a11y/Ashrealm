@@ -38,7 +38,7 @@ function sceneTo(name){
  scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;battleAuto=false;actions.replaceChildren()
  attack=hit=foeHit=shake=swipe=-10;vfx=[];shield=0
  let early=['horde','boss'].includes(scene)
- world.classList.toggle('temple',!early);world.classList.remove('ash-shrine');skip.hidden=!early;heart.hidden=true;target.hidden=!early&&name!=='hunt'
+ world.classList.toggle('temple',!early);world.classList.remove('ash-shrine','shadow-road');skip.hidden=!early;heart.hidden=true;target.hidden=!early&&name!=='hunt'
  veil.hidden=true;veil.classList.remove('show');veil.replaceChildren()
 }
 function begin(){
@@ -143,7 +143,7 @@ function trial(){
  mp=stats().mp
  sceneTo('hunt');turn=burn=charge=ward=0;used=[]
  life=maxHP=stats().hp;enemy=maxBoss=miniBossActive?175:240;foe.textContent=miniBossActive?'Страж пепельного алтаря':'Тень Пожирателя'
- world.classList.toggle('ash-shrine',miniBossActive)
+ world.classList.toggle('ash-shrine',miniBossActive);world.classList.toggle('shadow-road',!miniBossActive)
  moves()
 }
 function showAshEcho(){
@@ -167,7 +167,7 @@ function moves(){
  button('В Вальдхейм',()=>{miniBossActive=false;home();if(ashStoryPending){ashStoryPending=false;showAshEcho()}});return
  }
  let danger=Math.round(turn%3===2?74*100/(100+st.def):26*100/(100+st.res))
- say('Тень готовит '+(danger===74?'тяжёлый удар':'удар')+' · '+danger,mage?(burn?'Цель горит. Метеорит нанесёт двойной урон.':'Подожги цель копьём и взорви метку метеоритом.'):'Ярость · '+charge+' / 2. Парирование блокирует удар и даёт ярость.')
+ say((miniBossActive?'Страж алтаря':'Тень Пожирателя')+' готовит ' +(danger===74?'тяжёлый удар':'удар')+' · '+danger,mage?(burn?'Цель горит. Метеорит нанесёт двойной урон.':'Подожги цель копьём и взорви метку метеоритом.'):'Ярость · '+charge+' / 2. Парирование блокирует удар и даёт ярость.')
  const autoBtn=button(battleAuto?'⚔ Автобой: ВКЛ':'⚔ Автобой: ВЫКЛ',()=>{battleAuto=!battleAuto;moves()},battleAuto?'Нажми, чтобы управлять вручную':'Нажми для автоматического применения умений');
  autoBtn.classList.add('battle-auto-toggle');
  autoBtn.dataset.active=battleAuto?'true':'false';
@@ -350,8 +350,19 @@ function demon(x,s,idx){
  x+=s*.09*hurt-(x-L)*.38*rush
  shadow(x,s*.6);c.translate(x,Y);c.rotate(.025*Math.sin(2.2*t+idx)+.09*hurt-.09*rush)
  let h=s*(1+.012*Math.sin(3*t+idx))
- c.drawImage(cast,747,0,925,941,-s*.49,-h,s*.98,h)
- c.globalCompositeOperation='lighter';glow(-s*.17,-h*.59,s*(.12+.03*Math.sin(t*6)),scene==='hunt'?'#aa57ff':'#f6450a')
+ if(scene==='hunt'&&!miniBossActive){
+  // Shadow Eater: translucent, blue-black spectral shape instead of the altar guardian.
+  c.globalAlpha*=.70+.12*Math.sin(t*3);
+  c.filter='grayscale(1) brightness(.40) sepia(1) hue-rotate(165deg) saturate(3)';
+  c.drawImage(cast,747,0,925,941,-s*.49,-h,s*.98,h);
+  c.filter='none';
+  c.globalCompositeOperation='lighter';
+  glow(-s*.17,-h*.59,s*(.19+.035*Math.sin(t*5)),'#40c8ed');
+  for(let j=0;j<5;j++){let px=s*(Math.sin(t*1.7+j*2.3)*.3),py=-h*(.2+j*.13);glow(px,py,s*.035,'#5c6bff')}
+ }else{
+  c.drawImage(cast,747,0,925,941,-s*.49,-h,s*.98,h);
+  c.globalCompositeOperation='lighter';glow(-s*.17,-h*.59,s*(.12+.03*Math.sin(t*6)),scene==='hunt'?'#ff9a40':'#f6450a');
+ }
  c.restore()
 }
 function mortal(){
@@ -385,7 +396,7 @@ function render(){
  }else if(scene!=='dark'){
  if(mage)pyro(scene==='hunt'?L:W*.5);else mortal()
  if(scene==='hunt'){
- demon(R,S*(miniBossActive?1.04:.75),2)
+ demon(R,S*(miniBossActive?1.04:.85),2)
  if(mage&&burn&&enemy)emberRing(R,Y-S*.42,S*.21)
  if(!mage&&shield>t)emberRing(L,Y-S*.45,S*.44)
  }
