@@ -112,7 +112,7 @@ function fireSanctum(){
  world.classList.add('fire-sanctum');world.classList.remove('city');
  chapter.textContent='Круг Пепельной Клятвы';
  const d=document.querySelector('#district');if(!d)return;
- d.innerHTML='<div class="fireRealmHeader"><span>ГЛАВА II · КРУГ ПЕПЕЛЬНОЙ КЛЯТВЫ</span><strong>Святилище Первого Пламени</strong></div><div class="fireRealmLore">Ты прошёл через огонь и пепел. Теперь пламя ждёт твоего ответа.</div><button class="fireOathNpc" type="button"><span class="fireOathHalo">✦</span><span class="fireOathPortrait">♜</span><strong>Аэлира</strong><small>Хранительница Первого Пламени</small><em>✦ Поговорить</em></button><div class="fireRealmFooter"><button type="button" id="fireHero">Герой</button><button type="button" id="fireBag">Инвентарь</button><button type="button" id="fireReturn">Вальдхейм</button></div>';
+ d.innerHTML='<div class="fireRealmHeader"><span>ГЛАВА II · КРУГ ПЕПЕЛЬНОЙ КЛЯТВЫ</span><strong>Святилище Первого Пламени</strong></div><div class="fireRealmLore">Ты прошёл через огонь и пепел. Теперь пламя ждёт твоего ответа.</div><button class="fireOathNpc" type="button"><span class="fireOathHalo">✦</span><span class="fireOathPortrait">'+cameo('Храм')+'</span><strong>Аэлира</strong><small>Хранительница Первого Пламени</small><em>✦ Поговорить</em></button><div class="fireRealmFooter"><button type="button" id="fireHero">Герой</button><button type="button" id="fireBag">Инвентарь</button><button type="button" id="fireReturn">Вальдхейм</button></div>';
  d.querySelector('.fireOathNpc').onclick=fireOathTalk;
  d.querySelector('#fireHero').onclick=()=>showHero();
  d.querySelector('#fireBag').onclick=()=>bag();
