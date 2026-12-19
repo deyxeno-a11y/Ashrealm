@@ -174,3 +174,7 @@
 /* Apprentice staff illustration shared across inventory and quest rewards */
 .item-art.apprentice-staff-art{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important}
 .item-art.apprentice-staff-art svg{display:block!important;width:85%!important;height:95%!important;max-height:110px!important;filter:drop-shadow(0 3px 6px #0009)}
+
+/* Shared starter linen armor illustration */
+.item-art.linen-armor-art{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important}
+.item-art.linen-armor-art svg{display:block!important;width:89%!important;height:94%!important;max-height:112px!important;filter:drop-shadow(0 4px 5px #000a)}
