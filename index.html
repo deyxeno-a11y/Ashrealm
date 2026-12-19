@@ -33,6 +33,7 @@
 @media(max-width:520px) and (orientation:portrait){.alchemyLayout{grid-template-columns:1fr}.alchemyInventory{max-height:28dvh;grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-height:480px) and (orientation:landscape){.alchemyWindow{padding:7px}.alchemyHead h2{font-size:18px}.alchemyInventory{max-height:49dvh}.alchemyInfo{font-size:10px;margin:3px 0}.alchemySection{padding:5px}.alchemyOdd{padding:1px 0}.alchemySlots{margin-bottom:4px}}
 .alchemyHead h2{display:none}.alchemyHead{justify-content:flex-end;border-bottom:0;padding-bottom:0;margin-bottom:-3px}
+.gear-slot[data-equip-slot]{position:relative;min-height:48px;padding:3px;gap:2px}.gear-slot[data-equip-slot] canvas{width:38px!important;height:38px!important}.gear-slot[data-equip-slot] small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.equippedQuality{position:absolute;top:2px;right:3px;font:700 9px system-ui;color:#a7f2cc;background:#10251e;border-radius:3px;padding:1px 2px}
 </style></head><body>
 <main id="hall">
 <div class="wrap">
@@ -65,19 +66,18 @@
 <div class="character-stage-heading"><span id="characterName"></span><span id="characterLevel"></span></div>
 <div class="character-doll">
 <div class="character-slots character-slots-left">
-<button class="gear-slot" type="button" title="Шлем — пока не доступен"><span>♜</span><small>Шлем</small></button>
-<button class="gear-slot" type="button" title="Нагрудник — пока не доступен"><span>⬡</span><small>Доспех</small></button>
-<button class="gear-slot" type="button" title="Перчатки — пока не доступны"><span>♧</span><small>Перчатки</small></button>
-<button class="gear-slot" type="button" title="Обувь — пока не доступна"><span>♢</span><small>Обувь</small></button>
-</div>
+<button class="gear-slot" type="button" data-equip-slot="Голова"><span>◇</span><small>Голова</small></button>
+<button class="gear-slot" type="button" data-equip-slot="Тело"><span>◇</span><small>Тело</small></button>
+<button class="gear-slot" type="button" data-equip-slot="Руки"><span>◇</span><small>Руки</small></button>
+<button class="gear-slot" type="button" data-equip-slot="Ноги"><span>◇</span><small>Ноги</small></button>
+<button class="gear-slot" type="button" data-equip-slot="Пояс"><span>◇</span><small>Пояс</small></button></div>
 <div class="character-portrait-frame"><div class="portrait-halo"></div><canvas id="characterPortrait" width="420" height="380" aria-label="Игровой портрет выбранного героя"></canvas><div class="portrait-caption">ГЕРОЙ ASHREALM</div></div>
 <div class="character-slots character-slots-right">
-<button class="gear-slot" type="button" title="Оружие — пока не доступно"><span>⚔</span><small>Оружие</small></button>
-<button class="gear-slot" type="button" title="Ожерелье — пока не доступно"><span>◇</span><small>Амулет</small></button>
-<button class="gear-slot" type="button" title="Кольцо — пока не доступно"><span>◈</span><small>Кольцо I</small></button>
-<button class="gear-slot" type="button" title="Кольцо — пока не доступно"><span>◈</span><small>Кольцо II</small></button>
-</div></div>
-<div class="character-gear-note">Ячейки экипировки · скоро</div>
+<button class="gear-slot" type="button" data-equip-slot="Оружие"><span>◇</span><small>Оружие</small></button>
+<button class="gear-slot" type="button" data-equip-slot="Амулет"><span>◇</span><small>Амулет</small></button>
+<button class="gear-slot" type="button" data-equip-slot="Кольцо"><span>◇</span><small>Кольцо</small></button>
+<button class="gear-slot" type="button" data-equip-slot="Серьги"><span>◇</span><small>Серьги</small></button></div></div>
+<div class="character-gear-note">Надетая экипировка</div>
 </section>
 <section class="character-sheet"><div class="character-sheet-head"><small>БОЕВЫЕ ПАРАМЕТРЫ</small><div>Боевая мощь <strong id="characterPower"></strong></div></div><dl id="sheetRows"></dl><p class="character-sheet-note">Защита снижает входящий урон. После волны восстанавливается 10% здоровья.</p></section>
 </div>
@@ -130,7 +130,7 @@
 <div class="city-hint">Нажми на землю для перемещения или используй WASD</div>
 </div></section>
 <section id="arena" hidden></section>
-<script type="module" src="./game.js?v=20261220-exchangelevel1"></script>
+<script type="module" src="./game.js?v=20261220-equipped1"></script>
 <div id="bagOverlay" hidden><section id="bagWindow" role="dialog" aria-modal="true" aria-labelledby="bagTitle"><div class="bagHead"><div><small>ASH ✦ REALM</small><h2 id="bagTitle">Инвентарь</h2></div><button id="bagClose" type="button" aria-label="Закрыть">×</button></div><div class="bagMeta"><span>Предметы</span><span>0 / 120</span></div><div class="bagContent"><div id="bagGrid" aria-label="120 ячеек инвентаря"></div><aside id="bagItemPanel" hidden></aside></div><footer>Здесь будет храниться добыча и экипировка героя.</footer></section></div>
 <style>
 #city .city-menu{position:relative;z-index:5;pointer-events:auto}#cityBag{pointer-events:auto;touch-action:manipulation;cursor:pointer}#bagWindow{box-sizing:border-box;width:min(760px,94vw);max-height:88dvh;margin:auto;padding:18px;color:#f3e2bd;background:linear-gradient(145deg,#192737,#0a111d);border:1px solid #a88b55;border-radius:12px;box-shadow:0 18px 90px #000c;overflow:auto;z-index:3000}#bagOverlay[hidden]{display:none!important}#bagOverlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#02060ce8;pointer-events:auto;touch-action:pan-y}#bagWindow{position:relative;touch-action:pan-y}#bagWindow footer{position:static}#city .city-hud{z-index:10}.bagHead,.bagMeta{display:flex;align-items:center;justify-content:space-between;gap:12px}.bagHead small{font:10px system-ui;letter-spacing:.2em;color:#b99b64}.bagHead h2{font:28px Georgia;margin:5px 0 12px}.bagHead button{font-size:24px;background:#111d2a;color:#e8d5ac;border:1px solid #746344;border-radius:6px;min-width:40px;min-height:40px}.bagMeta{font:13px system-ui;color:#c3b08a;padding:10px 0;border-top:1px solid #b99b6438}#bagGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}.bagSlot{aspect-ratio:1;background:radial-gradient(ellipse at top,#243346,#101925 80%);border:1px solid #526075;border-radius:5px;box-shadow:inset 0 0 8px #0006;display:grid;place-items:center;color:#526075;font-size:12px}#bagWindow footer{font:12px system-ui;color:#9aa9b8;margin-top:14px}@media(max-width:600px){#bagWindow{padding:12px}#bagGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.city-menu{flex-wrap:wrap;justify-content:flex-end}.city-menu #cityBag{font-size:12px}}
