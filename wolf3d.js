@@ -80,7 +80,7 @@
    build();ready=true;return true;
   }catch(e){console.warn('Wolf WebGL unavailable',e);return false}
  }
- window.renderWolf3D=function(active,x,y,size,time,hit,alive,biteAge=-1){
+ window.renderWolf3D=function(active,x,y,size,time,hit,alive,biteAge=-1,targetX=null){
   if(!init())return false;
   if(canvas.width!==Math.round(innerWidth*renderer.getPixelRatio())||canvas.height!==Math.round(innerHeight*renderer.getPixelRatio())){
    renderer.setSize(innerWidth,innerHeight,false);
@@ -91,15 +91,24 @@
    const sc=size*.24;wolf.scale.setScalar(sc);
    wolf.position.set(x-innerWidth/2,innerHeight/2-y,0);
    wolf.rotation.y=-.12;wolf.rotation.z=hit?-.08:0;
-   const bite=biteAge>=0&&biteAge<.78;
-   const phase=bite?biteAge/.78:0;
-   const surge=bite?Math.sin(Math.PI*phase):0;
-   wolf.position.x-=surge*sc*.38;
-   wolf.position.y+=Math.sin(time*2.8)*sc*.025+surge*sc*.045;
-   head.rotation.z=bite?-.10*Math.sin(Math.PI*phase):Math.sin(time*1.4)*.018;
-   jaw.rotation.z=bite?-.55*Math.sin(Math.PI*Math.min(1,phase*1.35)):0;
+   // Run toward the heroine, bite at impact, then retreat to the starting position.
+   // Attack timeline: 0-.12 crouch, .12-.63 sprint, .63-.82 snap, .82-1.22 retreat.
+   const bite=biteAge>=0&&biteAge<1.25;
+   const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+   const approach=bite?smooth((biteAge-.12)/.51):0;
+   const retreat=bite?smooth((biteAge-.82)/.40):0;
+   const travel=approach*(1-retreat);
+   const distance=targetX==null?sc*2.5:Math.max(0,x-targetX-size*.35);
+   wolf.position.x-=distance*travel;
+   // Sprint uses alternating strides, crouch on takeoff and contact.
+   const sprint=bite&&biteAge>.12&&biteAge<.83;
+   const stride=sprint?Math.sin((biteAge-.12)*31):0;
+   wolf.position.y+=(sprint?Math.abs(stride)*sc*.065:Math.sin(time*2.8)*sc*.018)-sc*.10*Math.sin(Math.PI*approach)*(1-retreat);
+   const snap=bite?Math.sin(Math.PI*smooth((biteAge-.56)/.32)):0;
+   head.rotation.z=bite?-.24*snap:Math.sin(time*1.4)*.018;
+   jaw.rotation.z=bite?-.68*Math.sin(Math.PI*smooth((biteAge-.46)/.36)):0;
    tail.rotation.z=Math.sin(time*3.3)*.18;
-   for(const {pivot,phase:legPhase} of legs)pivot.rotation.z=Math.sin(time*2.6+legPhase*Math.PI)*.045+(bite?Math.sin(phase*Math.PI)*.18*(legPhase<2?1:-1):0);
+   for(const {pivot,phase:legPhase} of legs)pivot.rotation.z=sprint?stride*(legPhase%2===0?1:-1)*.48:Math.sin(time*2.6+legPhase*Math.PI)*.035;
   }
   renderer.render(scene,camera);return true;
  };
