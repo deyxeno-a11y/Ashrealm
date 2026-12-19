@@ -211,6 +211,19 @@ function start(){
  ctx.putImageData(pixels,960,0)
  }
  symbols.push(...fireIcons);setClass(false)
+ // One-time deletion of this browser's character, including quest and equipment data.
+ if(new URLSearchParams(location.search).get('deleteCharacter')==='1'){
+  try{
+   const currentName=JSON.parse(localStorage.getItem(classKey))?.heroName
+    ||JSON.parse(localStorage.getItem(saveKey))?.heroName;
+   if(currentName)localStorage.removeItem('wald.v1.'+currentName);
+   localStorage.removeItem(classKey);
+   localStorage.removeItem(saveKey);
+  }catch{
+   try{localStorage.removeItem(classKey);localStorage.removeItem(saveKey)}catch{}
+  }
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
+ }
  let current
  try{oldName=JSON.parse(localStorage.getItem(saveKey))?.heroName||'';current=JSON.parse(localStorage.getItem(classKey))}catch{}
  draft=current?.heroName||oldName
