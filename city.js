@@ -1,30 +1,31 @@
 let town
 function keepTown(){try{localStorage.setItem('wald.v1.'+heroName,JSON.stringify(town))}catch{chapter.textContent='Без сохранения'}}
 function panel(title,body,label,fn){
- content.innerHTML='<h2>'+title+'</h2><p>'+body+'</p>'
- speaker(title)
- if(label){let el=document.createElement('button');el.id='cityAction';el.textContent=label;el.onclick=()=>{info.close();fn()};content.append(el)}
+ const place=Object.keys(residents).find(p=>title.includes(residents[p][0])||title.includes(p))||'Таверна'
+ const [name,role,color]=residents[place]
+ content.innerHTML='<div class="questDialog" style="--npc-color:'+color+'"><div class="questDialogHead"><div class="questPortrait">'+cameo(place)+'</div><div class="questIdentity"><span class="questOverline">ASHREALM · ВАЛЬДХЕЙМ</span><h2>'+name+'</h2><small>'+role+'</small></div></div><div class="questBody"><span class="questChapter">✦ '+title+'</span><div class="questSpeech">'+body+'</div></div><div class="questControls"></div></div>'
+ if(label){let el=document.createElement('button');el.id='cityAction';el.textContent=label;el.onclick=()=>{info.close();fn?.()};content.querySelector('.questControls').append(el)}
  info.showModal()
 }
 // Introductory quests are claimed once, in order, and saved per character.
 const introQuests=[
- {title:'Пробуждение в Вальдхейме',npc:'Таверна',who:'Мира',text:'«Добро пожаловать в Вальдхейм, наследник. Здесь каждый начинает с малого. Осмотрись, познакомься с жителями и возьми эти монеты на первое время».',reward:'50 золота',gold:50},
- {title:'Первое снаряжение',npc:'Кузница',who:'Бран',text:'«Без оружия за стены города не ходят. Возьми ученический посох. Открой инвентарь, выбери его и нажми „Надеть“».',reward:'Посох ученика',item:12},
- {title:'Защита путника',npc:'Рынок',who:'Лейла',text:'«В дороге нужна не только магия. Эта льняная рубаха защитит тебя от первых ударов. Найдёшь её в инвентаре».',reward:'Льняная рубаха',item:13},
- {title:'Память о прошлом',npc:'Храм',who:'Селена',text:'«Этот перстень принадлежал страннику, пережившему падение столицы. Пусть он поможет тебе вспомнить собственный путь».',reward:'Перстень путника',item:14},
- {title:'Дорога за стенами',npc:'Таверна',who:'Мира',text:'«Ты готов к первому путешествию. Возьми плащ и немного золота. За северными воротами начинается дорога к забытому храму».',reward:'Плащ изгнанника и 30 золота',item:15,gold:30}
+ {title:'Пробуждение в Вальдхейме',npc:'Таверна',who:'Мира',text:'«Тише, путник… Ты слышал колокол? Триста лет он молчал, а сегодня его звон разбудил даже старые камни.<br><br>Я Мира, хозяйка „Трёх свечей“. В Вальдхейме не спрашивают, кем ты был прежде. Здесь важно, кем ты станешь. Возьми немного золота — за стенами города милосердие встречается редко».',reward:'50 золота',gold:50},
+ {title:'Первое снаряжение',npc:'Кузница',who:'Бран',text:'«Видишь эти зарубки на наковальне? Каждая — память о защитнике, который не вернулся с северной дороги.<br><br>Этот посох прост, но в его сердцевине живёт искра. Открой инвентарь, выбери посох и надень его. Пусть первый твой удар будет увереннее последнего».',reward:'Посох ученика',item:12},
+ {title:'Защита путника',npc:'Рынок',who:'Лейла',text:'«В Вальдхейме торгуют не только вещами, но и историями. А твоя, похоже, только начинается.<br><br>Возьми эту рубаху. Даже слабая защита лучше гордости, когда на дороге ждут когти и сталь. Надеть её можно через инвентарь».',reward:'Льняная рубаха',item:13},
+ {title:'Память о прошлом',npc:'Храм',who:'Селена',text:'«Пепел помнит то, что забывают люди. Когда пала старая столица, колокола храма замолчали один за другим. Лишь один продолжал звучать — но никто не слышал его.<br><br>Этот перстень нашли среди руин. Возьми его. Возможно, память откликнется на твоё прикосновение».',reward:'Перстень путника',item:14},
+ {title:'Дорога за стенами',npc:'Таверна',who:'Мира',text:'«Бран дал тебе оружие, Лейла — защиту, а Селена — вопрос, на который ещё предстоит ответить.<br><br>Возьми мой дорожный плащ и последние монеты. За северными воротами начинается старая дорога к храму. Если услышишь колокол в тумане — не следуй за звуком вслепую».',reward:'Плащ изгнанника и 30 золота',item:15,gold:30}
 ];
 function introTalk(npc){
  const q=town.quest,step=introQuests[q];
  if(!step||step.npc!==npc)return false;
- panel(step.who+' · '+step.title,step.text+'<br><br>Награда · '+step.reward,'Получить награду',()=>{
+ panel(step.who+' · '+step.title,step.text+'<div class="questReward"><span>НАГРАДА ЗА ЗАДАНИЕ</span><strong>✧ '+step.reward+'</strong></div>','Получить награду',()=>{
   if(town.quest!==q)return;
   if(step.item!==undefined){
    if(!town.pack.includes(step.item)&&town.pack.length>=60){panel('Инвентарь заполнен','Освободи одну ячейку, чтобы забрать награду.',null);return}
    if(!town.pack.includes(step.item))town.pack.push(step.item)
   }
   town.gold+=(step.gold||0);town.quest=q+1;keepTown();home();
-  panel('Задание выполнено',step.title+'<br><br>Получено · '+step.reward,'Продолжить',()=>{});
+  panel('Задание выполнено','Печать задания снята. Твой путь продолжается.<div class="questReward"><span>ПОЛУЧЕНО</span><strong>✧ '+step.reward+'</strong></div>','Продолжить',()=>{});
  });
  return true;
 }
