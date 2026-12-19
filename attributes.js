@@ -12,7 +12,7 @@ export function attributes(id,level=1,bonus=0,rage=false){
  const recovery=id==='warrior'?0:.115/speed;
  return {
   name:base.name,level,base:base.unit,rage,
-  health:base.health+steps*75,mana:Infinity,defense:base.defense+steps*2,
+  health:base.health+steps*75,mana:({mage:350,archer:250,warrior:200}[id]+steps*15),defense:base.defense+steps*2,
   attack:base.attack*(1+steps*.15+bonus)*(rage?1.5:1),
   skillDamage:0,cooldownReduction:0,speed,rate,recovery,windup:1/rate-recovery,chance:base.chance,multiplier:base.multiplier
  }
@@ -64,7 +64,7 @@ function renderEquipped(id){
  }
  }
 }
-const manaText=stats=>stats.mana===Infinity?'∞':String(stats.mana);
+const manaText=stats=>String(Math.round(stats.currentMana??stats.mana))+' / '+stats.mana;
 export function showSheet(stats,xp=0,hp=stats.health){
  const dialog=$('sheet');
  $('sheetTitle').textContent=(nicknameProvider?.()?nicknameProvider()+' · ':'')+stats.name+' · Ур. '+stats.level;
@@ -88,7 +88,7 @@ export function showSheet(stats,xp=0,hp=stats.health){
 }
 export function updateVitals(stats,xp,hp=stats.health){
  $('vitals').textContent='♥ '+hp+' / '+stats.health;
- $('mana').textContent='Мана '+manaText(stats);
+ $('mana').textContent='Мана '+manaText(stats);$('mana').style.background='linear-gradient(90deg,#2469b5 '+(100*(stats.currentMana??stats.mana)/stats.mana)+'%,#15263f 0%)';
  $('vitals').style.background='linear-gradient(90deg,#b42a39 '+(100*hp/stats.health)+'%,#341723 0%)';
  if($('sheet').open)showSheet(stats,xp,hp)
 }
