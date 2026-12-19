@@ -1,0 +1,50 @@
+.city:before{background:url(arena.webp) center/cover;filter:sepia(.24) brightness(.96)}
+.city:after{background:linear-gradient(#040710f5,transparent 28%,transparent 64%,#06080df5 93%)}
+.city section{display:none}.city #brand{font-size:clamp(13px,1.25vw,23px)}
+.city #goldbar{background:linear-gradient(#ff9683,#aa251e)}
+#streets{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.house{position:absolute;bottom:var(--bottom);width:var(--w);height:var(--h);left:var(--x);background:linear-gradient(90deg,#110f12,#42312a 60%,#241e1d 60%,#100f15);box-shadow:0 9px 20px #000b;border-top:4px solid #15141a}
+.house:before{content:"";position:absolute;bottom:100%;width:110%;left:-5%;height:53%;clip-path:polygon(0 100%,22% 62%,39% 14%,40% 0,43% 14%,78% 67%,100% 100%);background:linear-gradient(112deg,#11141d 40%,#423b33 41%,#201f23 48%,#13161f 77%)}
+.house em{position:absolute;width:10%;height:16%;border-radius:50% 50% 0 0;background:linear-gradient(90deg,#b5692a,#ffdf8e 44%,#4b2811 47% 54%,#d48a3f 58%);box-shadow:0 0 15px #e68b36aa;animation:flicker 3s infinite alternate}
+@keyframes flicker{to{opacity:.54}}
+#district{position:absolute;inset:0;pointer-events:none;z-index:3}
+#district button{pointer-events:auto;font:clamp(13px,1.15vw,22px) Georgia;border-color:#af8c52;background:linear-gradient(#24212af2,#0d0d13f5);box-shadow:0 4px 15px #0009}
+#district .place{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:.55em .95em}
+.place:before{content:'◆';font-size:.65em;color:#eab967;margin-right:.55em}
+#district .lit{border-color:#ffdb86;box-shadow:0 0 16px #ef922a88}
+#district .lit:before{content:'!';font:bold 1em Georgia}
+#purse{position:absolute;right:4%;top:4%;color:#ffdb91}
+#district #task{position:absolute;right:4%;top:11%;max-width:32%;text-align:right;border:0;border-right:2px solid #ffce70;background:linear-gradient(90deg,transparent,#09090ee8)}
+#task small{margin-top:5px;font-size:.82em}
+#belt{position:absolute;bottom:5%;display:flex;justify-content:center;width:100%;gap:1vw}
+#district #belt button{padding:.8em 1.5em}
+#xp{position:absolute;bottom:0;width:100%;height:5px;background:#302b25}
+#xp span{display:block;height:100%;background:#ffbf58}
+#district #title{position:absolute;bottom:15%;width:100%;text-align:center;text-shadow:0 2px 4px black;font-size:1.3em}
+#cityAction{float:none;display:block;width:100%;margin-top:1em}
+@media(max-width:760px){.city #brand{display:none}#district #belt button{padding:.65em .45em}#district #task{max-width:46%;top:13%;padding:.6em}#district .place{padding:.45em}.city nav{top:17%}#purse{font-size:13px}#district #title{bottom:16%}}
+@media(max-height:550px){#district #task{top:10%;padding:3px}#task small{display:none}#district #belt button{padding:5px}#district #title{font-size:14px}}
+.city #streets{display:none}
+#district button.place{--size:clamp(62px,min(8.6vw,12vh),150px);width:calc(var(--size) * 1.4);padding:0 0 .35em;background:linear-gradient(transparent 42%,#0e1019ed 68%,#090b10f0);border:0;border-bottom:1px solid #b99856;box-shadow:none;text-shadow:0 1px 4px black;transition:filter .25s}
+.coin{display:block;position:relative;width:var(--size);height:var(--size);margin:0 auto .25em;border-radius:50%;background:linear-gradient(140deg,#fff2b9,#82582b 46%,#ffdc90 74%,#624120);padding:3px;box-shadow:0 0 0 2px #19151a,0 0 0 3px #cfac70,0 4px 22px #000c;transition:transform .25s}
+.coin .cameo{width:100%;height:100%;border-radius:50%;stroke:none;display:block;margin:0;filter:none;fill:initial}
+#district button.place:before{display:none}
+#district button.place.lit:before{content:'!';display:grid;place-items:center;position:absolute;top:-3%;right:10%;width:1.35em;height:1.35em;border:2px solid #ffdd82;z-index:2;background:#682308;color:#ffe982;border-radius:50%;font-size:1.25em;margin:0;animation:questGlow 1.8s infinite alternate}
+#district .lit .coin,.place:hover .coin,.place:focus-visible .coin{box-shadow:0 0 0 2px #291e11,0 0 0 3px #ffe5a2,0 0 26px var(--a)}
+.place:hover .coin,.place:focus-visible .coin{transform:translateY(-4px) scale(1.06)}
+.place strong{font-size:1.16em;font-weight:400;display:block}
+.place small{margin:0;color:#dfc39c;font-size:.83em}
+.place:nth-last-child(2) svg,.place:nth-last-child(3) svg{transform:scaleX(-1)}
+.eyelid{opacity:0;animation:blink 6s infinite}
+.place:nth-child(even) .eyelid{animation-delay:-2s}
+@keyframes blink{0%,92%,96%,100%{opacity:0}94%{opacity:1}}
+@keyframes questGlow{to{box-shadow:0 0 16px #ffc442;transform:translateY(-4px)}}
+.speaker{display:flex;align-items:center;gap:1.1em;font-size:1.5em;margin-bottom:.65em;border-bottom:1px solid #b4955b73;padding-bottom:.65em;--size:clamp(90px,16vh,158px);animation:meet .32s ease-out}
+.speaker .coin{margin:0;flex:none;box-shadow:0 0 24px color-mix(in srgb,var(--a) 42%,transparent)}
+.speaker small{display:block;color:var(--a);letter-spacing:.05em}
+.speaker+h2{font-size:1em;color:#d7bd90}
+#info:has(.speaker){width:min(92vw,570px);background:linear-gradient(130deg,#242029,#0c131c 45%,#080a10);padding:1.5em}
+@keyframes meet{from{opacity:0;transform:translateX(-9px)}}
+@media(max-width:760px){#district button.place{--size:clamp(46px,14vw,72px);font-size:12px}.city #district .place:nth-last-child(3){top:40%!important;left:82%!important}.city #district .place:nth-last-child(5){top:40%!important;left:18%!important}.city #district .place:nth-last-child(4){top:26%!important}#district #task{max-width:36%;font-size:11px}}
+@media(max-height:560px){#district button.place{--size:11vh;font-size:11px}.place small{display:none}#district #task{font-size:10px}.city nav{top:19%}}
+@media(prefers-reduced-motion:reduce){.eyelid,.speaker,#district button.place.lit:before{animation:none}}

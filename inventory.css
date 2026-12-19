@@ -1,0 +1,30 @@
+#inventory{width:min(96vw,1010px);max-height:95dvh;padding:clamp(16px,2vw,30px);border:1px solid #bd995e;outline:1px solid #786140;outline-offset:-6px;background:radial-gradient(ellipse at 0 0,#27313b,transparent 65%),linear-gradient(135deg,#101720,#090b10 75%);font:16px Georgia;color:#f7dfb3;scrollbar-width:thin}
+#inventory::backdrop{background:#020409d9;backdrop-filter:blur(6px)}
+#inventory button{float:none}
+#inventory small,#capacity,#inspect p,.packFoot span{font:13px/1.55 Arial;color:#bbb6ac}
+#inventory h2{font-size:23px;margin:6px 0}
+#capacity{margin-left:10px}
+.packHead,.packFoot,.tools,.disposal{display:flex;align-items:center;gap:10px}
+#inventory .packHead button{font-size:21px;padding:5px 12px}
+#wallet{margin-left:auto;text-align:right;color:#ffcf74}
+.tools{margin:14px 0;padding:12px 0;border-block:1px solid #b197594d;flex-wrap:wrap}
+.tools select{font:14px Arial;color:#e6d9c0;background:#131923;border:1px solid #645941;padding:9px;border-radius:3px}
+.tools button,.packFoot button{margin-left:auto}
+.packView{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:18px}
+#cells{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;align-content:start}
+#cells>*{position:relative;aspect-ratio:1;min-width:0;padding:0;border:1px solid #363841;border-radius:4px;background:linear-gradient(145deg,#080b12,#181e27);box-shadow:inset 0 0 8px #0104099e}
+#cells button,.badge{color:var(--edge);border:1px solid var(--edge);background:radial-gradient(color-mix(in srgb,var(--edge) 27%,#080b12),#070a10)}
+#cells button[aria-pressed=true]{outline:2px solid #f9cc78;outline-offset:1px;box-shadow:0 0 12px #ffb55060}
+#cells b{position:absolute;bottom:0;right:0;background:#1c4531;color:#bcffcf;font:12px Arial;padding:1px 3px}
+#inventory svg{margin:0;width:70%;height:70%;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 0 4px currentColor)}
+#inspect{padding:16px;text-align:center;background:linear-gradient(#20263180,#0b111a);border:1px solid #655338;line-height:1.4}
+#inventory #inspect h2{color:var(--edge);font-size:21px}
+.badge{width:62px;height:62px;display:grid;place-items:center;margin:0 auto 9px;border-radius:9px}
+#inspect p{border-block:1px solid #b1975940;padding:9px 0;margin:10px 0}
+#inspect .diff{font:14px Arial;color:#f0d7a1}
+#inventory .primary,.tools button{background:linear-gradient(#75371c,#351912);border-color:#cf9756}
+.primary{width:100%;margin:12px 0 8px}
+.disposal{flex-wrap:wrap;gap:5px;font-size:14px}
+.disposal span{width:100%}.disposal button{flex:1;padding:8px 2px}
+.packFoot{margin-top:13px}
+@media(max-width:760px){.packView{grid-template-columns:1fr;gap:12px}#cells{grid-template-columns:repeat(6,1fr);max-height:34vh;overflow:auto;padding:4px}#inventory .tools>*{font-size:12px;padding:7px 4px;flex:1;min-width:0}#inventory .tools{gap:4px}#inventory .packHead small{font-size:10px}#inventory .packHead h2{font-size:17px}#inventory #capacity{display:block;margin:0}.badge{float:left;margin-right:10px}#inspect p{clear:both}#inspect{padding:10px}}

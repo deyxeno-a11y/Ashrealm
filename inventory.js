@@ -1,0 +1,109 @@
+// IDs 0–11 correspond to the original equipment catalogue.
+function migratePack(){
+ if(Array.isArray(town.pack))return
+ town.pack=[];town.worn={};town.scrap=0
+ slotNames.forEach((_,i)=>{if(town[gearKey(i)]){town.pack.push(i);if(!town['off'+i])town.worn[i]=i}})
+ town.pack.push(12,13,14,15)
+ keepTown()
+}
+function itemData(id){
+ let [name,cost,k,n,slot=id,rarity=(id===5||id===9?2:1)]=id<12?gear()[id]:[
+ [mage?'Посох ученика':'Клинок ополченца',10,mage?3:2,2,5,0],
+ ['Льняная рубаха',8,0,8,1,0],
+ ['Перстень путника',14,9,1,8,1],
+ ['Плащ изгнанника',18,6,6,11,2]
+ ][id-12]
+ return {id,name,cost,k,n,slot,rarity,bonus:labels[k]+' +'+n+unit(k)}
+}
+function purchase(id){
+ const {slot,cost}=itemData(id)
+ if(town.pack.includes(id)||town.pack.length>=60||town.gold<cost)return
+ town.gold-=cost;town.pack.push(id);town.worn[slot]=id;town[gearKey(slot)]=1;keepTown();home()
+}
+function wear(id){
+ const {slot}=itemData(id)
+ if(!town.pack.includes(id))return
+ if(town.worn[slot]===id)delete town.worn[slot]
+ else town.worn[slot]=id
+ keepTown();home();play(640)
+}
+function profileLine(i){
+ let line=field('#gearLine'),on=equipped(i),owned=town.pack.includes(i),id=town.worn[i]??i
+ let {name,cost,bonus}=itemData(id)
+ line.innerHTML='<div><small>'+slotNames[i]+' · '+(on?'Надето':owned?'В сумке':'В продаже')+'</small><h2>'+name+'</h2><span>'+bonus+'</span></div><div><small>◈ '+town.gold+' золота</small><button>Инвентарь</button> <button>'+(on?'Снять':owned?'Надеть':'Купить · '+cost)+'</button></div>'
+ let [open,action]=line.querySelectorAll('button')
+ open.onclick=()=>{sheet.close();bag(id)}
+ action.disabled=!on&&!owned&&(town.gold<cost||town.pack.length>=60)
+ action.onclick=()=>{if(on||owned)wear(id);else purchase(id);showHero(i)}
+}
+const packUI=document.createElement('dialog')
+packUI.id='inventory'
+packUI.innerHTML='<div class="packHead"><div><small>ВАЛЬДХЕЙМ　 /　 СНАРЯЖЕНИЕ</small><h2>Инвентарь <span id="capacity"></span></h2></div><div id="wallet"></div><button aria-label="Закрыть">×</button></div><div class="tools"><select aria-label="Тип предмета"><option>Все предметы</option><option>Оружие</option><option>Броня</option><option>Украшения</option><option>Надето</option><option>В сумке</option></select><select aria-label="Сортировка"><option>По получению</option><option>По редкости</option><option>По цене</option><option>По названию</option></select><button>Надеть лучшее</button></div><div class="packView"><div id="cells"></div><div id="inspect"></div></div><div class="packFoot"><span role="status"></span><button>Герой ›</button></div>'
+document.body.append(packUI)
+const boxSel=q=>packUI.querySelector(q)
+const [category,sortBy]=packUI.querySelectorAll('select')
+const colors=['#ddd6c7','#77da9a','#70bcff','#fa6958','#be88ff','#ffd557']
+const rarityNames=['Обычный','Необычный','Редкий','Героический','Легендарный','Мифический']
+let chosen
+function bag(id){
+ category.selectedIndex=sortBy.selectedIndex=0;chosen=id;drawBag()
+ if(!packUI.open)packUI.showModal()
+}
+boxSel('.packHead button').onclick=()=>packUI.close()
+boxSel('.packFoot button').onclick=()=>{packUI.close();showHero(chosen==null?5:itemData(chosen).slot)}
+category.onchange=sortBy.onchange=()=>drawBag()
+boxSel('.tools button').onclick=()=>{
+ let before=stats().power
+ for(let id of town.pack){
+ let test={...town.worn,[itemData(id).slot]:id}
+ if(stats(test).power>stats().power)town.worn=test
+ }
+ keepTown();home();drawBag(stats().power===before?'Лучшее уже надето':'Мощь +'+(stats().power-before))
+}
+function symbolFor(i){
+ return '<svg viewBox="0 0 32 32"><path d="'+(i===5&&mage?'M4 29L21 12M14 8L23 2L30 9L25 17L17 14ZM22 6L26 10L22 13L18 10Z':marks[i])+'"/></svg>'
+}
+function drawBag(message=''){
+ let list=town.pack.map(itemData).filter(({slot,id})=>[true,slot===5,slot<5||slot>=10,slot>=6&&slot<=9,town.worn[slot]===id,town.worn[slot]!==id][category.selectedIndex])
+ let compare=[null,(a,b)=>b.rarity-a.rarity,(a,b)=>b.cost-a.cost,(a,b)=>a.name.localeCompare(b.name,'ru')][sortBy.selectedIndex]
+ if(compare)list.sort(compare)
+ if(!list.some(x=>x.id===chosen))chosen=list[0]?.id
+ boxSel('#capacity').textContent=town.pack.length+' / 60'
+ boxSel('#wallet').innerHTML='◈ '+town.gold+' золота<br><small>Материалы · '+town.scrap+'</small>'
+ boxSel('.packFoot span').textContent=message||'Боевая мощь · '+stats().power
+ let grid=boxSel('#cells'),side=boxSel('#inspect');grid.replaceChildren()
+ for(let n=0;n<60;n++){
+ let x=list[n],cell=document.createElement(x?'button':'div');grid.append(cell)
+ if(!x)continue
+ let on=town.worn[x.slot]===x.id
+ cell.style.setProperty('--edge',colors[x.rarity]);cell.title=x.name+' · '+x.bonus
+ cell.setAttribute('aria-label',x.name+(on?' · Надето':''));cell.setAttribute('aria-pressed',x.id===chosen)
+ cell.innerHTML=symbolFor(x.slot)+(on?'<b>✓</b>':'')
+ cell.onclick=()=>{chosen=x.id;drawBag()}
+ }
+ if(chosen==null){side.textContent=town.pack.length?'В этой категории нет вещей.':'Инвентарь пуст. Загляни к кузнецу или на рынок.';return}
+ let x=itemData(chosen),{id,slot,rarity}=x,old=town.worn[slot],on=old===id
+ let test={...town.worn,[slot]:id};if(on)delete test[slot]
+ let diff=stats(test).power-stats().power
+ side.style.setProperty('--edge',colors[rarity])
+ side.innerHTML='<div class="badge">'+symbolFor(slot)+'</div><small>'+rarityNames[rarity]+' · '+slotNames[slot]+'</small><h2>'+x.name+'</h2><div>'+x.bonus+'</div><p>'+(on?'Сейчас надето':old==null?'Ячейка свободна':'Сейчас надето<br>'+itemData(old).name+' · '+itemData(old).bonus)+'</p><div class="diff">'+(on?'При снятии':'При замене')+' · мощь '+(diff>0?'+':'')+diff+'</div><button class="primary">'+(on?'Снять':'Надеть')+'</button><div class="disposal"><button>Продать</button><button>Разобрать</button></div><small class="notice">'+(on?'Перед продажей или разбором сними предмет.':'')+'</small>'
+ side.querySelector('.primary').onclick=()=>{wear(id);drawBag(on?'Снято · '+x.name:'Надето · '+x.name)}
+ side.querySelectorAll('.disposal button').forEach((el,i)=>{
+ el.disabled=on
+ el.onclick=()=>{
+ let num=i?rarity+1:Math.floor(x.cost/2)
+ let reward=num+(i?' ед. материалов':' золота')
+ side.querySelector('.notice').textContent=''
+ let area=side.querySelector('.disposal')
+ area.innerHTML='<span>'+(i?'Разобрать':'Продать')+' «'+x.name+'» за '+reward+'?</span><button>Подтвердить</button><button>Отмена</button>'
+ area.lastChild.onclick=()=>drawBag()
+ area.querySelector('button').onclick=()=>{
+ if(town.worn[slot]===id||!town.pack.includes(id))return
+ town.pack=town.pack.filter(j=>j!==id)
+ if(id<12)town[gearKey(id)]=0
+ if(i)town.scrap+=num;else town.gold+=num
+ keepTown();home();drawBag('Получено · '+reward)
+ }
+ }
+ })
+}
