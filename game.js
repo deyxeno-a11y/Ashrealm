@@ -37,7 +37,7 @@ async function rpc(fn,body,keepalive=false){
  return result
 }
 function session(op,state=null){
- return rpc('arena_session',{p_name:user.name,p_token:user.token,p_op:op,p_rev:user.rev,p_class:active||null,p_state:state},op==='save')
+ return rpc('arena_session',{p_name:user.name,p_token:user.token,p_op:op,p_rev:Number.isInteger(user.rev)?user.rev:0,p_class:active||null,p_state:state},op==='save')
 }
 function choose(k){
  selected=k;
