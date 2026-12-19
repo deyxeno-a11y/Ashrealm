@@ -1,13 +1,13 @@
 import {goldAmount} from './currency.js?v=1';
-import {equipment,icon,gear,gearStats,equip,delta,breakthrough,qualityPercent,canImprove,crystalCount,improveQuality,baseItemStats} from './equipment.js?v=20';
+import {equipment,icon,gear,gearStats,equip,delta,breakthrough,qualityPercent,canImprove,crystalCount,improveQuality,baseItemStats} from './equipment.js?v=21';
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=equipped2';
 import {startCity} from './city.js?v=20261220-exchangelevel1';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
-import mage from './mage.js?v=20261220-waves1';
-import archer from './archer.js?v=20261220-waves1';
-import warrior from './warrior.js?v=20261220-waves1';
+import mage from './mage.js?v=20261220-death1';
+import archer from './archer.js?v=20261220-death1';
+import warrior from './warrior.js?v=20261220-death1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
