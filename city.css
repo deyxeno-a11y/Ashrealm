@@ -206,3 +206,14 @@
  .city header article:first-child #hp{font-size:11px!important}
  #purse .goldCoin{width:19px;height:19px}
 }
+
+/* Gold-only quest reward: coin fills its artwork square */
+#info .questDialog .questRewardVisual:has(.questRewardCoin):not(:has(.item-art)) .questRewardIcons,
+#info .questDialog .questRewardVisual:has(.questRewardCoin):not(:has(.item-art)) .questRewardCoin{
+ width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ position:static!important;border:0!important;background:none!important;border-radius:0!important;
+}
+#info .questDialog .questRewardVisual:has(.questRewardCoin):not(:has(.item-art)) .goldCoin{
+ width:88%!important;height:88%!important;max-width:none!important;max-height:none!important;
+ filter:drop-shadow(0 3px 5px #000b) drop-shadow(0 0 7px #eab65a77)!important;
+}
