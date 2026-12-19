@@ -1,5 +1,5 @@
 const names={mage:['Посох ученика','Капюшон ученика','Мантия ученика','Перчатки ученика','Сапоги ученика'],archer:['Охотничий лук','Кожаный капюшон','Кожаный нагрудник','Перчатки охотника','Сапоги охотника'],warrior:['Железный двуручный меч','Железный шлем','Железный доспех','Железные рукавицы','Железные сапоги']};
-export function equipment(id){return [...names[id]||names.mage,'Серебряное кольцо','Серебряный амулет'].map((name,i)=>({name,slot:['Оружие','Голова','Тело','Руки','Ноги','Кольцо','Амулет'][i],icon:[{mage:'staff',archer:'bow',warrior:'sword'}[id]||'staff','head','body','hands','feet','ring','neck'][i],id:id+'-'+i}))}
+export function equipment(id){return [...names[id]||names.mage,'Серебряное кольцо','Серебряный амулет','Серебряные серьги','Пояс ученика'].map((name,i)=>({name,slot:['Оружие','Голова','Тело','Руки','Ноги','Кольцо','Амулет','Серьги','Пояс'][i],icon:[{mage:'staff',archer:'bow',warrior:'sword'}[id]||'staff','head','body','hands','feet','ring','neck','ear','belt'][i],id:id+'-'+i}))}
 
 
 const sets={
@@ -7,7 +7,7 @@ const sets={
  archer:[['Лук разведчика','Капюшон разведчика','Куртка разведчика','Перчатки разведчика','Сапоги разведчика'],['Лук из тиса','Капюшон следопыта','Доспех следопыта','Наручи следопыта','Сапоги следопыта'],['Лук сумеречного леса','Капюшон дозорного','Доспех дозорного','Перчатки дозорного','Сапоги дозорного']],
  warrior:[['Стальной двуручник','Стальной шлем','Стальной нагрудник','Стальные рукавицы','Стальные сапоги'],['Клеймор стража','Шлем стража','Латы стража','Рукавицы стража','Сапоги стража'],['Пепельный клинок','Шлем легионера','Латы легионера','Рукавицы легионера','Сапоги легионера']]
 };
-export function catalog(id){const base=equipment(id);return base.concat((sets[id]||sets.mage).flatMap((set,t)=>[...set,['Медное кольцо','Кольцо с агатом','Кольцо пепла'][t],['Медный талисман','Амулет с ониксом','Амулет хранителя'][t]].map((name,i)=>({...base[i],name,id:id+'-'+(t+1)+'-'+i,tier:t+1,minLevel:[5,15,25][t]}))))}
+export function catalog(id){const base=equipment(id);return base.concat((sets[id]||sets.mage).flatMap((set,t)=>[...set,['Медное кольцо','Кольцо с агатом','Кольцо пепла'][t],['Медный талисман','Амулет с ониксом','Амулет хранителя'][t],['Медные серьги','Серьги с агатом','Серьги пепла'][t],['Пояс разведчика','Пояс стража','Пояс хранителя'][t]].map((name,i)=>({...base[i],name,id:id+'-'+(t+1)+'-'+i,tier:t+1,minLevel:[5,15,25][t]}))))}
 
 // AshRealm art standard: procedural JavaScript Canvas 2D, no SVG item models.
 export function icon(item,cls){
@@ -32,6 +32,8 @@ export function icon(item,cls){
  case 'hands':for(const x of [7,34]){c.save();c.translate(x,0);poly([3,52,0,28,4,13,9,14,10,25,13,8,18,10,19,27,23,23,27,29,21,52],cloth);for(let y=33;y<49;y+=5)line([4,y,22,y+2],gold,1.4);line([6,17,7,29,12,32],colors[0],1);c.restore()}break;
  case 'feet':for(const x of [5,32]){c.save();c.translate(x,0);poly([7,8,23,8,22,38,28,47,28,55,0,55,0,48,7,38],cloth);for(let y=15;y<30;y+=6)line([8,y,22,y],gold,1.4);line([8,12,10,37,5,47],colors[0],1.3);line([2,51,25,51],steel,2);c.restore()}break;
  case 'ring':c.beginPath();c.ellipse(32,37,15,18,0,0,Math.PI*2);c.strokeStyle=steel;c.lineWidth=7;c.stroke();poly([22,15,32,7,42,15,38,25,26,25],steel);gem(32,16,8);break;
+ case 'ear':for(const x of [19,45]){c.beginPath();c.arc(x,23,9,0,Math.PI*2);c.strokeStyle=gold;c.lineWidth=3;c.stroke();line([x,32,x,43],gold,3);gem(x,47,8)}break;
+ case 'belt':poly([5,23,59,23,59,41,5,41],cloth);line([6,26,58,26],gold,1.5);line([6,38,58,38],gold,1.5);poly([22,19,42,19,45,32,42,45,22,45,19,32],gold);poly([26,25,38,25,38,39,26,39],'#392a22');line([32,25,32,39],'#e7c887',2);break;
  case 'neck':c.beginPath();c.moveTo(9,7);c.quadraticCurveTo(11,46,32,42);c.quadraticCurveTo(53,46,55,7);c.strokeStyle=steel;c.lineWidth=3;c.stroke();for(let i=0;i<8;i++){oval(10+i*2.5,10+i*3.6,1.2,1.5,'#e5edf0');oval(54-i*2.5,10+i*3.6,1.2,1.5,'#e5edf0')}poly([32,29,44,43,32,58,20,43],steel);gem(32,43,10);break;
  }
  c.shadowBlur=0;c.shadowOffsetY=0;line([3,12,3,3,12,3],'#a7b3c0');line([52,3,61,3,61,12],'#a7b3c0');line([61,52,61,61,52,61],'#a7b3c0');line([12,61,3,61,3,52],'#a7b3c0');return canvas;
@@ -40,7 +42,8 @@ export function icon(item,cls){
 const storageKey=(nick,id)=>'ash.equipment.v1.'+String(nick).toLowerCase()+'.'+id;
 export function gear(nick,id){try{const v=JSON.parse(localStorage.getItem(storageKey(nick,id)));if(v&&Array.isArray(v.items)&&v.worn)return v}catch{}return {items:equipment(id).map((a,i)=>({...a,uid:a.id+'-starter',quality:1})),worn:{}}}
 export function storeGear(nick,id,g){try{localStorage.setItem(storageKey(nick,id),JSON.stringify(g))}catch{}}
-export function gearStats(stats,g){const out={...stats};for(const a of Object.values(g.worn)){const q=a.quality||1;if(a.icon==='staff'||a.icon==='bow'||a.icon==='sword')out.attack+=q*5*(stats.rage?1.5:1);else if(a.icon==='ring'||a.icon==='neck')out.attack+=q*2*(stats.rage?1.5:1);else{out.health+=q*12;out.defense+=q*2}}return out}
+export function itemStats(a){const t=a.tier||0,q=Math.max(0,Math.min(2,(a.quality||1)-1-t*3));const scale=1+t*.5;const n=(lo,hi)=>Math.round((lo+(hi-lo)*q/2)*scale);switch(a.icon){case 'staff':case 'bow':case 'sword':return {attack:n(20,30)};case 'body':return {defense:n(8,12)};case 'head':return {defense:n(4,6)};case 'hands':case 'feet':return {defense:n(3,5)};case 'belt':return {defense:n(5,8)};case 'neck':return {cooldownReduction:n(1,2)/100};case 'ring':return {skillDamage:n(2,3)/100};case 'ear':return {chance:n(1,2)/100};default:return {}}}
+export function gearStats(stats,g){const out={...stats};for(const a of Object.values(g.worn)){for(const [k,v] of Object.entries(itemStats(a)))out[k]=(out[k]||0)+v*(k==='attack'&&stats.rage?1.5:1)}out.cooldownReduction=Math.min(.5,out.cooldownReduction||0);out.chance=Math.min(1,out.chance);return out}
 export function equip(nick,id,g,a){g.worn[a.slot]=a;storeGear(nick,id,g)}
 export function delta(stats,g,a,power){return power(gearStats(stats,{worn:{...g.worn,[a.slot]:a}}))-power(gearStats(stats,g))}
 export function dropGear(nick,id,g,level,stats,power){if(Math.random()>.08||g.items.length>=120)return;const pool=catalog(id).filter(a=>(a.minLevel||1)<=level);const base=pool[Math.floor(Math.random()*pool.length)];const a={...base,quality:Math.max(1,1+(base.tier||0)*3+Math.floor(Math.random()*3)),uid:Date.now()+'-'+Math.random()};g.items.push(a);storeGear(nick,id,g);if(delta(stats,g,a,power)<=0)return;
