@@ -43,8 +43,46 @@ function introTalk(npc){
  }else openReward();
  return true;
 }
+// Second chapter: the full common-rank starter set, including real forge crafting.
+const starterQuests=[
+ {npc:'Таверна',who:'Мира',title:'Тепло старых дорог',item:16,text:'«За воротами холодно даже летом. Забери мой старый капюшон. Он не красив, зато защитит от пепельного ветра».',reward:'Капюшон странника'},
+ {npc:'Рынок',who:'Лейла',title:'Долгая дорога',item:18,text:'«Путнику нужны крепкие поножи. Я отложила пару, которую никто не купил. Они твои».',reward:'Поножи путника'},
+ {npc:'Таверна',who:'Мира',title:'Следы на тракте',item:19,text:'«Проверь подошвы перед дорогой. Вот сапоги, оставленные одним из караванщиков».',reward:'Сапоги дороги'},
+ {npc:'Храм',who:'Селена',title:'Тихий оберег',item:20,text:'«Эта простая подвеска не защитит от судьбы, но напомнит, ради чего ты идёшь».',reward:'Шнурок с оберегом'},
+ {npc:'Рынок',who:'Лейла',title:'Медный отзвук',item:21,text:'«Медь недорога, но хорошо держит память. Возьми эти серьги».',reward:'Серьги из меди'},
+ {npc:'Храм',who:'Селена',title:'Второе кольцо',item:22,text:'«Два кольца — две клятвы. Это простое медное кольцо пригодится тебе в дороге».',reward:'Медное кольцо'},
+ {npc:'Рынок',who:'Лейла',title:'Запасы для кузнеца',material:'leather',amount:3,text:'«Брану нужны три обрезка кожи. Я собрала их у торговцев. Отнеси в кузницу — там изготовишь перчатки».',reward:'3 обрезка кожи'},
+ {npc:'Кузница',who:'Бран',title:'Первые перчатки',craft:17,material:'leather',amount:3,text:'«Положи три обрезка кожи на верстак. Я покажу, как прошить ладони и укрепить швы».',reward:'Перчатки ученика'},
+ {npc:'Таверна',who:'Мира',title:'Старые ремни',material:'straps',amount:2,text:'«Для пояса нужны два прочных ремешка. Нашла их в кладовой. Отнеси Брану».',reward:'2 кожаных ремешка'},
+ {npc:'Кузница',who:'Бран',title:'Пояс ремесленника',craft:23,material:'straps',amount:2,text:'«Пропусти ремни через пряжку, затяни заклёпки. Теперь это настоящий дорожный пояс».',reward:'Пояс ремесленника'}
+];
+function starterMaterialName(key){return key==='leather'?'Обрезки кожи':'Кожаные ремешки'}
+function starterQuestTalk(npc){
+ if(town.quest<7||town.quest>=17)return false;
+ const q=town.quest,step=starterQuests[q-7];if(!step||step.npc!==npc)return false;
+ const resource=town.questMaterials||{};
+ const has=resource[step.material]||0;
+ const isCraft=step.craft!==undefined;
+ const reward=step.item!==undefined?questRewardBox(step):'<div class="questReward"><div class="questRewardInfo"><span>НАГРАДА ЗА ЗАДАНИЕ</span><strong>'+step.reward+'</strong></div></div>';
+ const canClaim=step.item===undefined||town.pack.includes(step.item)||town.pack.length<60;
+ const body=step.text+'<br><br>'+reward+(isCraft?'<p>На складе: '+has+' / '+step.amount+' · '+starterMaterialName(step.material)+'</p>':'');
+ panel(step.who+' · '+step.title,body,isCraft?'Изготовить':step.material?'Получить материалы':'Получить награду',()=>{
+  if(town.quest!==q)return;
+  if(isCraft&&has<step.amount){panel('Кузница','Не хватает материалов: '+starterMaterialName(step.material)+'.');return}
+  if(!canClaim){panel('Инвентарь заполнен','Освободи одну ячейку, чтобы получить предмет.');return}
+  if(step.material){
+   town.questMaterials=town.questMaterials||{};
+   town.questMaterials[step.material]=(town.questMaterials[step.material]||0)+(isCraft?-step.amount:step.amount);
+  }
+  const id=isCraft?step.craft:step.item;
+  if(id!==undefined&&!town.pack.includes(id))town.pack.push(id);
+  town.quest=q+1;keepTown();home();
+  panel(step.who+' · Задание выполнено','Получено: '+step.reward+'.<br><br>Открой инвентарь, чтобы надеть снаряжение.','Продолжить',()=>{});
+ });
+ return true;
+}
 function tavern(){
- if(introTalk('Таверна'))return;
+ if(introTalk('Таверна')||starterQuestTalk('Таверна'))return;
  if(town.quest<5){panel('Мира · Таверна','«Сначала поговори с тем, кто указан в задании. У каждого жителя найдётся что-то полезное».');return}
  if(town.quest===6){
   panel('Мира · Колокол молчания','«Ты вернулся! Тень исчезла, но колокол всё ещё зовёт тебя».<br><br>Награда · 80 золота и 60 опыта.','Получить награду',()=>{
@@ -59,12 +97,12 @@ function gate(){
  panel('Северные врата','«За стенами начинается дорога к забытому храму. Там бродит Тень Пожирателя».<br><br>'+(town.quest===5?'Задание · Колокол молчания':'Повторный бой без сюжетной награды.'),'Вступить в бой',trial)
 }
 function shop(armor){
- if(introTalk(armor?'Рынок':'Кузница'))return
+ if(introTalk(armor?'Рынок':'Кузница')||starterQuestTalk(armor?'Рынок':'Кузница'))return
  let key=armor?'armor':'weapon',cost=armor?30:50
  let item=armor?'Кожаный нагрудник':mage?'Янтарный посох':'Стальной меч'
  panel(armor?'Торговая площадь':'Кузница',(armor?'«Хорошая кожа держит удар и не мешает двигаться».<br><br>':mage?'«В янтаре ещё теплится жар горы. Посох отзовётся на твоё пламя».<br><br>':'«Этим клинком можно перерубить цепь. Только береги заточку».<br><br>')+item+' · '+(armor?'+20 здоровья':'+5 урона при атаке')+'<br><br>'+(town[key]?(town.worn[armor?1:5]===(armor?1:5)?'Уже надето':'В сумке · Надеть во вкладке «Герой»'):cost+' золота · У тебя '+town.gold),town[key]||town.gold<cost||town.pack.length>=60?null:'Купить и надеть',()=>{purchase(armor?1:5)})
 }
-function temple(){if(introTalk('Храм'))return;panel('Храм памяти',mage?'Огненное копьё поджигает цель. Метеорит взрывает метку и наносит двойной урон. Пламя феникса восстанавливает 48 здоровья.':'Удар и парирование дают по единице ярости. Парирование полностью блокирует атаку. Раскол расходует две единицы ярости.',null)}
+function temple(){if(introTalk('Храм')||starterQuestTalk('Храм'))return;panel('Храм памяти',mage?'Огненное копьё поджигает цель. Метеорит взрывает метку и наносит двойной урон. Пламя феникса восстанавливает 48 здоровья.':'Удар и парирование дают по единице ярости. Парирование полностью блокирует атаку. Раскол расходует две единицы ярости.',null)}
 function home(){
  // Explicit one-time reset for the current character on this browser.
  if(new URLSearchParams(location.search).get('resetProgress')==='1'){
@@ -81,9 +119,9 @@ function home(){
  let d=document.createElement('div');d.id='district';world.append(d)
  d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота</span></div><div id="title">Вальдхейм</div><div id="belt"></div><div id="xp"><span style="width:'+town.xp/1.2+'%"></span></div>'
  let q=town.quest
- const active=introQuests[q],nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
+ const active=introQuests[q]||(q>=7&&q<17?starterQuests[q-7]:null),nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
  function add(label,fn,parent=d){let b=document.createElement('button');b.innerHTML=label;b.onclick=()=>{play(488,.2);fn()};parent.append(b);return b}
- add(active?active.title+'<small>Поговори: '+active.who+' · '+active.npc+'</small>':q===5?'Колокол молчания<small>Победи тень у ворот</small>':q===6?'Колокол молчания<small>Вернись к Мире</small>':'Первые шаги ✓<small>Знакомство завершено</small>',()=>{panel('Журнал заданий',active?'Цель: поговори с '+active.who+' ('+active.npc+').'+questRewardBox(active):q===5?'Цель: победи тень за северными воротами.':q===6?'Цель: вернись к Мире за наградой.':'Вводная цепочка завершена. Новые задания появятся позже.')}).id='task'
+ add(active?active.title+'<small>Поговори: '+active.who+' · '+active.npc+'</small>':q===5?'Колокол молчания<small>Победи тень у ворот</small>':q===6?'Колокол молчания<small>Вернись к Мире</small>':'Начальный комплект ✓<small>Все 12 слотов доступны</small>',()=>{panel('Журнал заданий',active?'Цель: '+(active.craft?'изготовь предмет у ':active.material?'получи материалы у ':'поговори с ')+active.who+' ('+active.npc+').'+(active.item!==undefined?questRewardBox(active):'<p>Награда: '+active.reward+'</p>'):q===5?'Цель: победи тень за северными воротами.':q===6?'Цель: вернись к Мире за наградой.':'Вводная цепочка завершена. Новые задания появятся позже.')}).id='task'
  for(let [label,x,y,fn,lit] of [['Кузница',14,63,()=>shop(false)],['Таверна',24,36,tavern,nextNpc==='Таверна'],['Врата',50,21,gate,q===5],['Храм',76,36,temple],['Рынок',86,63,()=>shop(true)]]){
  let [who,role,col]=residents[label];let b=add('<span class="coin">'+cameo(label)+'</span><strong>'+who+'</strong><small>'+label+'</small>',fn);b.style.setProperty("--a",col);b.title=role;b.className='place'+(label===nextNpc?' lit':'');b.style.left=x+'%';b.style.top=y+'%'
  }
