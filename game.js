@@ -24,7 +24,7 @@ function animate(t){
 }
 const messages={backend:'Сервер не предоставляет доступ к функциям арены. Требуется обновить схему API Supabase (SQL-исправление).',network:'Не удалось подключиться к серверу. Прогресс на устройстве сохранён.',exists:'Аккаунт уже существует. Переключись на вкладку «Вход».',invalid:'Неверный ник или пароль. Если персонаж создан в старой версии AshRealm, его сохранение не удалено — новая арена использует отдельный вход.',format:'Проверь ник и длину пароля.',auth:'Сессия закончилась. Войди снова.',wait:'Слишком много попыток. Подожди две минуты.',conflict:'Прогресс изменился в другой вкладке. Обнови страницу.'};
 async function rpc(fn,body,keepalive=false){
- const response=await fetch(ACCOUNT_RPC+fn,{method:'POST',headers:{apikey:ACCOUNT_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive,signal:AbortSignal.timeout(14000)});
+ const response=await fetch(ACCOUNT_RPC+fn,{method:'POST',headers:{apikey:ACCOUNT_KEY,'Content-Type':'application/json','Content-Profile':'public','Accept-Profile':'public'},body:JSON.stringify(body),keepalive,signal:AbortSignal.timeout(14000)});
  if(!response.ok){
   const details=await response.json().catch(()=>null);
   if(response.status===404||details?.code==='PGRST202'){console.error('RPC unavailable:',fn,details);throw Error('backend')}
