@@ -46,6 +46,23 @@ function characterPortrait(id){
  if(!portraitFrame)portraitFrame=requestAnimationFrame(animatePortrait)
 }
 
+let equipmentProvider=null;
+export function setCharacterEquipmentProvider(provider){equipmentProvider=provider}
+function renderEquipped(id){
+ const worn=equipmentProvider?.(id)||{};
+ for(const b of document.querySelectorAll('#sheet [data-equip-slot]')){
+ const slot=b.dataset.equipSlot,a=worn[slot],key=a?JSON.stringify(a):'empty';
+ if(b.dataset.renderKey===key)continue;else{
+ b.dataset.renderKey=key;b.replaceChildren();
+ const label=document.createElement('small');label.textContent=a?a.name:slot;
+ const art=a?equipmentProvider.icon(a,id):document.createElement('span');
+ if(!a)art.textContent='◇';
+ b.append(art,label);b.style.borderColor=a?({unique:'#ff943c',gold:'#e4ba58',red:'#e16b68',blue:'#609de8',green:'#58b878'}[a.rarity]||'#c8d0d8'):'';
+ b.title=a?a.name+' · Ур. '+(a.minLevel||1)+' · Качество '+(a.qualityPct||0)+'%':slot+' · Пусто';
+ if(a?.qualityPct){const q=document.createElement('i');q.textContent='+'+a.qualityPct+'%';q.className='equippedQuality';b.append(q)}
+ }
+ }
+}
 const manaText=stats=>stats.mana===Infinity?'∞':String(stats.mana);
 export function showSheet(stats,xp=0,hp=stats.health){
  const dialog=$('sheet');
@@ -53,7 +70,7 @@ export function showSheet(stats,xp=0,hp=stats.health){
  $('characterName').textContent=stats.name;
  $('characterLevel').textContent='Уровень '+stats.level;
  $('characterPower').textContent=combatPower(stats).toLocaleString('ru-RU');
- characterPortrait(stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior');
+ const id=stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior';characterPortrait(id);renderEquipped(id);
  $('sheetXP').textContent='Опыт  '+xp+' / '+stats.level*95+(stats.rage?'   ·   Берсерк':'');
  const rows=[
   ['Здоровье',hp+' / '+stats.health],
