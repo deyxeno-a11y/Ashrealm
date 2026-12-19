@@ -34,7 +34,7 @@ function hud(){
 }
 function sceneTo(name){
  world.classList.remove('city');streets.hidden=true;document.getElementById('district')?.remove()
- scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;actions.replaceChildren()
+ scene=name;events=[];lock=false;next=Infinity;shot=Infinity;auto=false;battleAuto=false;actions.replaceChildren()
  attack=hit=foeHit=shake=swipe=-10;vfx=[];shield=0
  let early=['horde','boss'].includes(scene)
  world.classList.toggle('temple',!early);world.classList.remove('ash-shrine');skip.hidden=!early;heart.hidden=true;target.hidden=!early&&name!=='hunt'
@@ -132,9 +132,11 @@ function entry(){
  }
 }
 let mp=0
+let battleAuto=false;
 let miniBossActive=false;
 function miniBossTrial(){miniBossActive=true;trial()}
 function trial(){
+ battleAuto=false;
  if(town.quest!==2)miniBossActive=false;
  mp=stats().mp
  sceneTo('hunt');turn=burn=charge=ward=0;used=[]
@@ -147,6 +149,7 @@ function moves(){
  let st=stats()
  hp.textContent+='  ·  Мана '+mp+' / '+st.mp
  if(!life||!enemy){
+ battleAuto=false;
  if(life){town.gold+=10;keepTown()}
  if(life&&miniBossActive&&town.quest===2){town.quest=3;town.gold+=20;town.xp+=30;keepTown()}
  if(life&&town.quest===5){town.quest=6;keepTown()}
@@ -156,15 +159,30 @@ function moves(){
  }
  let danger=Math.round(turn%3===2?74*100/(100+st.def):26*100/(100+st.res))
  say('Тень готовит '+(danger===74?'тяжёлый удар':'удар')+' · '+danger,mage?(burn?'Цель горит. Метеорит нанесёт двойной урон.':'Подожги цель копьём и взорви метку метеоритом.'):'Ярость · '+charge+' / 2. Парирование блокирует удар и даёт ярость.')
+ const autoBtn=button(battleAuto?'⚔ Автобой: ВКЛ':'⚔ Автобой: ВЫКЛ',()=>{battleAuto=!battleAuto;moves()},battleAuto?'Нажми, чтобы управлять вручную':'Нажми для автоматического применения умений');
+ autoBtn.classList.add('battle-auto-toggle');
+ autoBtn.dataset.active=battleAuto?'true':'false';
  let names=mage?['Огненное копьё','Метеорит','Пламя феникса']:['Удар','Парирование','Раскол']
  let subs=mage?['38 · Поджог',burn?'110 · Взрыв':'55 урона','24 · Лечение +48']:['44 · +1 ярость','Блок · +1 ярость','105 · −2 ярости']
  names.forEach((name,i)=>{
  let cd=mage&&i===2&&ward>turn
  if(st.boost&&(mage||i!==1)&&!cd)subs[i]=subs[i].replace(/^[0-9]*/,v=>Number(v)+st.boost);let cost=i===0?0:mage?35:i===2?20:0
  if(!cd)subs[i]+=cost?' · '+cost+' МП':i===0?' · +20 МП':''
- let el=button(name,()=>act(i,danger),cd?'Осталось ходов · '+(ward-turn):subs[i],mage?3+i:i)
+ let el=button(name,()=>{battleAuto=false;act(i,danger)},cd?'Осталось ходов · '+(ward-turn):subs[i],mage?3+i:i)
  el.disabled=mp<cost||cd||(!mage&&i===2&&charge<2);el.dataset[mage?'fire':'steel']=''
  })
+ if(battleAuto){
+  later(.65,()=>{
+   if(!battleAuto||scene!=='hunt'||lock||!life||!enemy||info.open)return;
+   let stNow=stats(),choice=0;
+   if(mage){if(life<maxHP*.48&&mp>=35&&ward<=turn)choice=2;
+    else if(burn&&mp>=35)choice=1;
+    else choice=0;
+   }else if(charge>=2&&mp>=20)choice=2;
+   else if(life<maxHP*.4)choice=1;
+   act(choice,Math.round(turn%3===2?74*100/(100+stNow.def):26*100/(100+stNow.res)));
+  });
+ }
 }
 function act(i,danger){
  let st=stats(),windup=.62*100/st.speed
