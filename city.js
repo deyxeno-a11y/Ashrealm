@@ -92,7 +92,7 @@ function starterQuestTalk(npc){
   const id=isCraft?step.craft:step.item;
   if(id!==undefined&&!town.pack.includes(id))town.pack.push(id);
   town.quest=q+1;keepTown();home();
-  if(isCraft){panel('Бран · Кузнечный верстак','<div class="forgeAnimation"><span>⚒</span><span>✦</span><span>✧</span></div><p>Бран завершил работу на верстаке.</p>'+questCompletion({item:id,reward:step.reward}),'Забрать изделие',()=>{});return}
+  if(isCraft){panel('Бран · Кузнечный верстак','<div class="forgeAnimation" aria-label="Бран куёт снаряжение"><div class="forgeGlow"></div><div class="forgeSmoke"></div><div class="forgeHammerTool"><i></i></div><div class="forgeAnvil"><i></i></div><div class="forgeHotMetal"></div><div class="forgeSparks"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="forgeCaption">Ковка завершена</div></div><p>Бран завершил работу на верстаке.</p>'+questCompletion({item:id,reward:step.reward}),'Забрать изделие',()=>{});return}
   panel(step.who+' · Задание выполнено',id!==undefined?questCompletion({item:id,reward:step.reward}):starterMaterialBox(step)+'<p>Получено: '+step.reward+'.</p>','Продолжить',()=>{});
  });
  return true;
