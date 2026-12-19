@@ -11,7 +11,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const canvas=el('cityCanvas'),c=canvas.getContext('2d',{alpha:false});
  const sprite=document.createElement('canvas');sprite.width=420;sprite.height=380;
  const drawHero=classes[id](sprite);
- const guide={x:970,y:545},gate={x:890,y:361};
+ const guide={x:970,y:545},gate={x:890,y:361},alchemist={x:650,y:565};
  const hero={x:836,y:700},target={...hero};
  let raf,last=0,scale=1,ox=0,oy=0,camX=hero.x,camY=BH/2,width=1,height=1,ratio=1;
  let walking=false,face=1,motion=0,arrival=null,dialogue=null,stopped=false,metGuide=false;
@@ -25,7 +25,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  el('cityExit').onclick=onExit;
  el('cityReplay').onclick=onReplay;
  el('cityTalk').onclick=()=>approach(guide,'guide');
- el('cityGate').onclick=()=>approach(gate,'gate');
+ el('cityGate').onclick=()=>approach(gate,'gate');const shortcut=document.createElement('button');shortcut.id='cityAlchemist';shortcut.className=el('cityTalk').className;shortcut.textContent='⚗ К алхимику';shortcut.onclick=()=>approach(alchemist,'alchemist');el('cityTalk').after(shortcut);
  el('cityDialogClose').onclick=closeDialogue;
  function closeDialogue(){el('trialChain')?.remove();dialogue=null;el('cityDialog').hidden=true}
  function walkable(x,y){
@@ -38,7 +38,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  function approach(p,kind){
   if(kind==='guide'){move(p.x-76,p.y+39,()=>showDialogue('guide'))}
-  else move(p.x,p.y+23,()=>showDialogue('gate'));
+  else if(kind==='alchemist')move(p.x+65,p.y+40,()=>showDialogue('alchemist'));else move(p.x,p.y+23,()=>showDialogue('gate'));
  }
  function showDialogue(kind){
   dialogue=kind;
@@ -50,6 +50,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    el('cityDialogAction').textContent='К порталу ›';
    el('cityDialogAction').onclick=()=>approach(gate,'gate');
    el('cityObjective').textContent='Осмотрись или отправляйся к порталу';
+  }else if(kind==='alchemist'){el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';el('cityDialogText').textContent='Приветствую, '+nickname+'. Даже самый неприметный кристалл хранит силу. Я изучаю свойства эликсиров и редких материалов. Скоро моя лаборатория будет готова к работе.';el('cityDialogAction').textContent='До встречи';el('cityDialogAction').onclick=closeDialogue;
   }else{
    el('cityDialogName').textContent='Врата испытаний';
    el('cityDialogText').textContent='Путь испытаний · повышай уровень героя, чтобы открывать следующие ступени.';
@@ -63,7 +64,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   }
   el('cityDialog').hidden=false;
  }
- function nearestInteraction(x,y){
+ function nearestInteraction(x,y){if(Math.hypot(x-alchemist.x,y-(alchemist.y-65))<95){approach(alchemist,'alchemist');return true}
   if(Math.hypot(x-guide.x,y-(guide.y-65))<100){approach(guide,'guide');return true}
   if(Math.abs(x-gate.x)<145&&y<385){approach(gate,'gate');return true}
   return false;
@@ -80,7 +81,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(k==='e'||k==='у'){
    e.preventDefault();
    if(Math.hypot(hero.x-guide.x,hero.y-guide.y)<140)approach(guide,'guide');
-   else if(Math.hypot(hero.x-gate.x,hero.y-gate.y)<120)approach(gate,'gate');
+   else if(Math.hypot(hero.x-alchemist.x,hero.y-alchemist.y)<140)approach(alchemist,'alchemist');else if(Math.hypot(hero.x-gate.x,hero.y-gate.y)<120)approach(gate,'gate');
   }
  }
  function keyUp(e){keys.delete(e.key.toLowerCase())}
@@ -146,6 +147,21 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(!metGuide){poly([guide.x,guide.y-157+bob,guide.x+9,guide.y-144+bob,guide.x,guide.y-131+bob,guide.x-9,guide.y-144+bob],'#ffe29c','#956a36',1.7)}
   labelAt(guide.x,guide.y-119,'Элира','Хранительница','#f4dca2');
  }
+ function drawAlchemist(t){
+ c.save();c.translate(alchemist.x,alchemist.y);c.scale(1.45,1.45);c.lineJoin='round';c.lineCap='round';
+ oval(0,0,32,8,'#050b1580');c.translate(0,Math.sin(t*2)*.8);
+ const robe=c.createLinearGradient(-25,-55,24,0);robe.addColorStop(0,'#273a27');robe.addColorStop(.45,'#788b53');robe.addColorStop(1,'#26392d');
+ poly([-13,-52,-24,-40,-22,-15,-28,0,-8,-3,0,1,23,-2,26,0,17,-36,12,-52],robe,'#17271e',2);
+ poly([-10,-46,12,-46,16,-7,0,-2,-15,-7],'#8c6c48','#47392c');line([-10,-43,-8,-12,0,-8,9,-12,12,-43],'#c2a775',1.5);
+ line([-20,-24,19,-24],'#473022',5);poly([-5,-28,5,-28,5,-20,-5,-20],'#d4b16c','#503b29');
+ for(let i=0;i<3;i++){const x=-13+i*12;poly([x-3,-23,x+3,-23,x+4,-13,x-4,-13],['#8cdd8a','#cfb2ff','#f0b66a'][i],'#2c3834');line([x-2,-25,x+2,-25],'#e1d2b4',2)}
+ line([-16,-43,-25,-30,-20,-19],'#17271e',11);line([-16,-43,-25,-30,-20,-19],'#647d4c',7);oval(-20,-19,4,4,'#c9a17b');
+ line([15,-43,25,-33,32,-39],'#17271e',11);line([15,-43,25,-33,32,-39],'#647d4c',7);oval(32,-39,4,4,'#c9a17b');
+ glow(34,-48,15,'#7afca955');poly([30,-57,37,-57,37,-51,43,-42,39,-37,29,-37,25,-42,30,-51],'#72cfa6','#d1f6d6',1);line([29,-43,39,-43],'#d7ff9d',2);line([29,-58,38,-58],'#d9b98b',3);
+ for(let j=0;j<3;j++)oval(34+Math.sin(t*2+j)*3,-46-((t*8+j*5)%15),1.2,1.2,'#d6ffbd');
+ oval(0,-59,12,15,'#bd9876');poly([-13,-60,-12,-72,0,-79,13,-71,15,-59,7,-65,-7,-65],'#d4d1ba','#4a5044');poly([-10,-55,-5,-51,0,-54,6,-51,11,-56,9,-44,0,-37,-9,-44],'#c7c6b5','#777c70');line([-9,-59,-2,-59,2,-59,9,-59],'#473b2b',1.5);oval(-5,-59,3,3,'#c6e8cb');oval(6,-59,3,3,'#c6e8cb');line([-10,-59,10,-59],'#b99857',.8);
+ c.restore();labelAt(alchemist.x,alchemist.y-119,'Мерид','Алхимик','#bce6a2');
+ }
  function drawPlayer(t){
   drawHero(t,false,{moving:walking,stride:motion});
   const k=.52+(hero.y-355)/455*.12,bob=walking?Math.sin(motion*2)*2.6:0;
@@ -204,14 +220,14 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    c.strokeStyle='#f6cf8690';c.lineWidth=1.7;c.beginPath();c.ellipse(target.x,target.y,18+Math.sin(t*6)*3,8,0,0,Math.PI*2);c.stroke();
   }
   labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
-  if(hero.y<guide.y){drawPlayer(t);keeper(t)}else{keeper(t);drawPlayer(t)}
+  [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist}].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   raf=requestAnimationFrame(draw)
  }
  canvas.addEventListener('pointerdown',click);
  addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);addEventListener('blur',clearKeys);addEventListener('resize',resize);
  resize();raf=requestAnimationFrame(draw);
  return {stop(){
-  stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
+  el('cityAlchemist')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
   el('cityDialog').hidden=true;
  }}
 }
