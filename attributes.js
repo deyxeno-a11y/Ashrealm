@@ -14,18 +14,18 @@ export function attributes(id,level=1,bonus=0,rage=false){
   name:base.name,level,base:base.unit,rage,
   health:base.health+steps*75,mana:Infinity,defense:base.defense+steps*2,
   attack:base.attack*(1+steps*.15+bonus)*(rage?1.5:1),
-  speed,rate,recovery,windup:1/rate-recovery,chance:base.chance,multiplier:base.multiplier
+  skillDamage:0,cooldownReduction:0,speed,rate,recovery,windup:1/rate-recovery,chance:base.chance,multiplier:base.multiplier
  }
 }
 // Permanent power: expected basic DPS plus effective survivability.
 export function combatPower(stats){
  const stable=stats.rage?{...stats,attack:stats.attack/1.5,rate:stats.rate*.68}:stats;
  const dps=stable.attack*stable.rate*(1+stable.chance*(stable.multiplier-1));
- return Math.round(dps*2+stable.health*.35+stable.defense*5);
+ return Math.round(dps*2+stable.health*.35+stable.defense*5+(stable.skillDamage||0)*1000+(stable.cooldownReduction||0)*1200);
 }
-export function hit(stats,power,roll){
+export function hit(stats,power,roll,skill=false){
  const crit=roll<stats.chance;
- return {crit,value:Math.round(power/stats.base*stats.attack*(crit?stats.multiplier:1))}
+ return {crit,value:Math.round(power/stats.base*stats.attack*(skill?1+(stats.skillDamage||0):1)*(crit?stats.multiplier:1))}
 }
 const $=id=>document.getElementById(id);
 let portraitFactory=null,portraitFrame=0,portraitDraw=null,portraitClass='';
@@ -58,8 +58,8 @@ export function showSheet(stats,xp=0,hp=stats.health){
  const rows=[
   ['Здоровье',hp+' / '+stats.health],
   ['Мана',manaText(stats)],
-  ['Атака',Math.round(stats.attack)],
-  ['Защита',stats.defense],
+  [stats.name==='Маг'?'Магическая атака':'Физическая атака',Math.round(stats.attack)],
+  ['Физическая защита',stats.defense],['Урон умений','+'+Math.round((stats.skillDamage||0)*100)+'%'],['Сокращение отката',Math.round((stats.cooldownReduction||0)*100)+'%'],
   ['Шанс крита',Math.round(stats.chance*100)+'%'],
   ['Критический урон',Math.round(stats.multiplier*100)+'%'],
   ['Скорость атаки',stats.rate.toFixed(2).replace('.',',')+' уд/с']
