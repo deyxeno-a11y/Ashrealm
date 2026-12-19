@@ -1,4 +1,4 @@
-import {equipment,icon} from './equipment.js?v=3';
+import {equipment,icon} from './equipment.js?v=4';
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory} from './attributes.js';
@@ -249,5 +249,5 @@ if(cached?.token&&cached?.name){
 }
 
 // Inventory uses the same module-bound click handlers as the character sheet.
-$('cityBag').onclick=()=>{const o=$('bagOverlay'),g=$('bagGrid'),id=active||selected,items=equipment(id);g.replaceChildren();const meta=o.querySelector('.bagMeta span:last-child');meta.textContent=items.length+' / 120';const detail=o.querySelector('footer');detail.textContent='Выбери предмет для просмотра.';for(let i=0;i<120;i++){const item=items[i],e=document.createElement(item?'button':'div');e.className='bagSlot';e.style.cssText='padding:2px;min-height:0;overflow:hidden;';if(item){e.type='button';e.title=item.name;e.style.borderColor='#c8d0d8';e.append(icon(item,id));e.onclick=()=>{detail.textContent=item.name+' · Обычный (белый) · '+item.slot+' · Ур. 1';for(const n of g.children)n.style.outline='';e.style.outline='2px solid #e9c783'}}else e.title='Пустая ячейка '+(i+1);g.append(e)}o.hidden=false;o.style.display='flex';};
+$('cityBag').onclick=()=>{const o=$('bagOverlay'),g=$('bagGrid'),id=active||selected,items=equipment(id);g.replaceChildren();const meta=o.querySelector('.bagMeta span:last-child');meta.textContent=items.length+' / 120';const detail=o.querySelector('footer');detail.textContent='Выбери предмет для просмотра.';for(let i=0;i<120;i++){const item=items[i],e=document.createElement(item?'button':'div');e.className='bagSlot';e.style.cssText='padding:2px;min-height:0;overflow:hidden;';if(item){e.type='button';e.title=item.name;e.style.borderColor='#c8d0d8';const art=icon(item,id);const img=document.createElement('img');img.src=art.toDataURL('image/png');img.alt=item.name;img.style.cssText='display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;pointer-events:none';e.replaceChildren(img);e.onclick=()=>{detail.textContent=item.name+' · Обычный (белый) · '+item.slot+' · Ур. 1';for(const n of g.children)n.style.outline='';e.style.outline='2px solid #e9c783'}}else e.title='Пустая ячейка '+(i+1);g.append(e)}o.hidden=false;o.style.display='flex';};
 $('bagClose').onclick=()=>{const o=$('bagOverlay');o.hidden=true;o.style.display='none';};
