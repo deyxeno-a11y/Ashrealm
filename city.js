@@ -1,4 +1,5 @@
-import {gear,gearStats} from './equipment.js?v=18';
+import {gear,gearStats} from './equipment.js?v=19';
+import {openAlchemy} from './alchemy.js?v=1';
 import {goldAmount} from './currency.js?v=1';
 import {attributes,combatPower} from './attributes.js?v=power2';
 const BW=1672,BH=941;
@@ -50,7 +51,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    el('cityDialogAction').textContent='К порталу ›';
    el('cityDialogAction').onclick=()=>approach(gate,'gate');
    el('cityObjective').textContent='Осмотрись или отправляйся к порталу';
-  }else if(kind==='alchemist'){el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';el('cityDialogText').textContent='Приветствую, '+nickname+'. Даже самый неприметный кристалл хранит силу. Я изучаю свойства эликсиров и редких материалов. Скоро моя лаборатория будет готова к работе.';el('cityDialogAction').textContent='До встречи';el('cityDialogAction').onclick=closeDialogue;
+  }else if(kind==='alchemist'){el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';el('cityDialogText').textContent='Приветствую, '+nickname+'. Принеси мне шесть ненужных вещей, и я превращу их в одну новую. Чем ценнее вложение, тем сильнее может оказаться результат.';el('cityDialogAction').textContent='Обмен экипировки';el('cityDialogAction').onclick=()=>{keys.clear();closeDialogue();openAlchemy(nickname,id)};
   }else{
    el('cityDialogName').textContent='Врата испытаний';
    el('cityDialogText').textContent='Путь испытаний · повышай уровень героя, чтобы открывать следующие ступени.';
@@ -75,7 +76,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(!nearestInteraction(x,y))move(x,y);
  }
  function keyDown(e){
-  if(e.target instanceof HTMLInputElement)return;
+  if(el('alchemyWindow')?.open||e.target instanceof HTMLInputElement)return;
   const k=e.key.toLowerCase();
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','ц','ф','ы','в'].includes(k)){e.preventDefault();keys.add(k)}
   if(k==='e'||k==='у'){
@@ -227,7 +228,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);addEventListener('blur',clearKeys);addEventListener('resize',resize);
  resize();raf=requestAnimationFrame(draw);
  return {stop(){
-  el('cityAlchemist')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
+  el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
   el('cityDialog').hidden=true;
  }}
 }
+
