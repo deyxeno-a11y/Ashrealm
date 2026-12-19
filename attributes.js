@@ -22,10 +22,32 @@ export function hit(stats,power,roll){
  return {crit,value:Math.round(power/stats.base*stats.attack*(crit?stats.multiplier:1))}
 }
 const $=id=>document.getElementById(id);
+let portraitFactory=null,portraitFrame=0,portraitDraw=null,portraitClass='';
+export function setCharacterPortraitFactory(factory){portraitFactory=factory}
+function animatePortrait(now){
+ const dialog=$('sheet');
+ if(!dialog?.open){portraitFrame=0;return}
+ if(portraitDraw)portraitDraw(now/1000,true);
+ portraitFrame=requestAnimationFrame(animatePortrait)
+}
+function characterPortrait(id){
+ const canvas=$('characterPortrait');
+ if(!canvas||!portraitFactory)return;
+ if(portraitClass!==id||!portraitDraw){
+  portraitClass=id;
+  portraitDraw=portraitFactory(id,canvas);
+ }
+ if(!portraitFrame)portraitFrame=requestAnimationFrame(animatePortrait)
+}
+
 const manaText=stats=>stats.mana===Infinity?'∞':String(stats.mana);
 export function showSheet(stats,xp=0,hp=stats.health){
  const dialog=$('sheet');
  $('sheetTitle').textContent=stats.name+' · Ур. '+stats.level;
+ $('characterName').textContent=stats.name;
+ $('characterLevel').textContent='Уровень '+stats.level;
+ $('characterPower').textContent=Math.round(stats.attack+stats.health/10+stats.defense*3);
+ characterPortrait(stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior');
  $('sheetXP').textContent='Опыт  '+xp+' / '+stats.level*95+(stats.rage?'   ·   Берсерк':'');
  const rows=[
   ['Здоровье',hp+' / '+stats.health],
