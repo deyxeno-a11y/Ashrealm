@@ -1,3 +1,4 @@
+import {attributes,combatPower} from './attributes.js?v=power1';
 const BW=1672,BH=941;
 const background=new Image();
 background.src=new URL('./assets/eshgard.webp',import.meta.url).href;
@@ -15,7 +16,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const keys=new Set();
  el('cityHeroName').textContent=nickname;
  el('cityHeroClass').textContent=label+' · Ур. '+(state.level||1);
- el('cityGold').textContent='◆ '+(state.gold||0);
+ el('cityGold').textContent='◆ '+(state.gold||0);el('cityPower').textContent='⚔ БМ '+combatPower(attributes(id,state.level||1,state.bonus||0)).toLocaleString('ru-RU');
  el('cityDialog').hidden=true;
  el('cityObjective').textContent='Поговори с хранительницей Элирой';
  el('cityDetails').onclick=onDetails;
