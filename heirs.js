@@ -27,6 +27,7 @@ function button(label,fn,sub='',icon=-1){
  el.onclick=()=>{if(!lock&&!info.open){play(410,.17);fn()}};actions.append(el);return el
 }
 function hud(){
+ const cp=document.getElementById('combatPowerValue');if(cp)cp.textContent=town&&typeof stats==='function'?stats().power.toLocaleString('ru'):'0';
  goldbar.style.width=100*life/maxHP+'%';red.style.width=100*enemy/maxBoss+'%'
  hp.textContent=life.toLocaleString('ru')+' / '+maxHP.toLocaleString('ru')
  statusText.textContent=enemy.toLocaleString('ru')+' / '+maxBoss.toLocaleString('ru')
