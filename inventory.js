@@ -86,6 +86,7 @@ boxSel('.tools button').onclick=()=>{
  keepTown();home();drawBag(stats().power===before?'Лучшее уже надето':'Мощь +'+(stats().power-before))
 }
 function symbolFor(i,id){
+ if(id===24||id===25)return rewardGearArt(id);
  // Named item illustrations, with slot-specific fallbacks.
  const name=id==null?'':itemData(id).name.toLowerCase();
  if(id===23){return '<span class="item-art traveler-belt-art" aria-label="Пояс путника"><svg viewBox="0 0 180 180" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Пояс путника"><defs><linearGradient id="beltHide" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b38a5a"/><stop offset=".22" stop-color="#795135"/><stop offset=".65" stop-color="#4b3025"/><stop offset="1" stop-color="#261d1b"/></linearGradient><linearGradient id="beltSteel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3d9a4"/><stop offset=".3" stop-color="#b39a6b"/><stop offset=".6" stop-color="#665d51"/><stop offset="1" stop-color="#d3b981"/></linearGradient></defs><ellipse cx="90" cy="147" rx="73" ry="13" fill="#090d10" opacity=".5"/><g transform="rotate(-18 90 90)"><path d="M18 69Q13 67 12 77L12 106Q12 115 20 115L158 115Q170 114 170 103L170 81Q170 70 160 69Z" fill="url(#beltHide)" stroke="#211a16" stroke-width="4"/><path d="M20 77L158 77M20 107L158 107" stroke="#c9a06d" stroke-width="2.5" stroke-dasharray="5 4" opacity=".85"/><path d="M107 68L107 117M125 68L125 117" stroke="#2c241f" stroke-width="5" opacity=".6"/><path d="M28 63L84 63Q90 63 90 69L90 114Q90 121 83 121L29 121Q22 121 22 114L22 70Q22 63 28 63Z" fill="#272b2b" stroke="url(#beltSteel)" stroke-width="9"/><path d="M34 75L77 75L77 109L34 109Z" fill="#66523a" stroke="#d8bc83" stroke-width="2"/><path d="M48 90L108 90" stroke="#cbb586" stroke-width="6" stroke-linecap="round"/><path d="M99 83L112 83L112 99L99 99Z" fill="#b99c6a" stroke="#514535" stroke-width="2"/><circle cx="133" cy="92" r="3.2" fill="#241b16" stroke="#bd9564" stroke-width="1.5"/><circle cx="145" cy="92" r="3.2" fill="#241b16" stroke="#bd9564" stroke-width="1.5"/><circle cx="157" cy="92" r="3.2" fill="#241b16" stroke="#bd9564" stroke-width="1.5"/><path d="M124 113L124 140Q138 149 146 135L145 115" fill="url(#beltHide)" stroke="#2b201b" stroke-width="3"/><path d="M130 122L141 123" stroke="#c5a277" stroke-width="2" stroke-dasharray="3 3"/></g></svg></span>';}
@@ -123,14 +124,14 @@ function symbolFor(i,id){
  const art=match?match[1]:fallback[i]||'💎';
  return '<span class="item-art" aria-hidden="true">'+art+'</span>';
 }
-function drawBag(message=''){
+function drawBag(message='',receipt=null){
  let list=town.pack.map(itemData).filter(({slot,id})=>[true,slot===5,slot<5||slot>=10,slot>=6&&slot<=9,town.worn[slot]===id,town.worn[slot]!==id][category.selectedIndex])
  let compare=[null,(a,b)=>b.rarity-a.rarity,(a,b)=>b.cost-a.cost,(a,b)=>a.name.localeCompare(b.name,'ru')][sortBy.selectedIndex]
  if(compare)list.sort(compare)
  if(!list.some(x=>x.id===chosen))chosen=list[0]?.id
  boxSel('#capacity').textContent=town.pack.length+' / 60'
  boxSel('#wallet').innerHTML=''+goldCoinIcon+town.gold+' золота<br><small>Материалы · '+town.scrap+'</small>'
- boxSel('.packFoot span').textContent=message||'Боевая мощь · '+stats().power
+ const footer=boxSel('.packFoot > span');footer.textContent=message||'Боевая мощь · '+stats().power;if(receipt)footer.innerHTML=rewardCard(receipt,{claimed:true,compact:true,title:''})
  let grid=boxSel('#cells'),side=boxSel('#inspect');grid.replaceChildren()
  for(let n=0;n<60;n++){
  let x=list[n],cell=document.createElement(x?'button':'div');grid.append(cell)
@@ -162,7 +163,7 @@ function drawBag(message=''){
  town.pack=town.pack.filter(j=>j!==id)
  if(id<12)town[gearKey(id)]=0
  if(i)town.scrap+=num;else town.gold+=num
- keepTown();home();drawBag('Получено · '+reward)
+ keepTown();home();drawBag('',i?{scrap:num}:{gold:num})
  }
  }
  })

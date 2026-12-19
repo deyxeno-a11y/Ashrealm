@@ -164,8 +164,9 @@ function moves(){
  // Keep the health bar label compact; mana is reflected by skill availability.
  if(!life||!enemy){
  battleAuto=false;
- if(life&&!wolfHuntActive){town.gold+=10;keepTown()}
- if(life&&wolfHuntActive&&town.quest===13){town.questMaterials=town.questMaterials||{};const before=town.questMaterials.leather||0;town.questMaterials.leather=Math.min(3,before+1);if(town.questMaterials.leather>before)gainTownXP(wolfXP);keepTown()}
+ const loot={};
+ if(life&&!wolfHuntActive){town.gold+=10;loot.gold=10;keepTown()}
+ if(life&&wolfHuntActive&&town.quest===13){town.questMaterials=town.questMaterials||{};const before=town.questMaterials.leather||0;town.questMaterials.leather=Math.min(3,before+1);if(town.questMaterials.leather>before){gainTownXP(wolfXP);loot.xp=wolfXP;loot.material='leather';loot.amount=town.questMaterials.leather-before}keepTown()}
  if(life&&wolfHuntActive&&town.quest===13){
    const collected=town.questMaterials.leather;
    if(collected<3){
@@ -173,14 +174,15 @@ function moves(){
     say('Волк повержен · кожа '+collected+' / 3','Героиня бежит дальше по лесной тропе…');
     const travel=document.createElement('div');travel.className='forest-travel';
     travel.innerHTML='<div class="forest-travel-hero"></div><div class="forest-travel-label">'+(['Лесная тропа','Густой лес','Солнечная опушка'][collected]||'Лесная тропа')+' · '+(collected+1)+' / 3</div>';
-    travel.style.setProperty('--travel-bg','url(\"'+['https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=83','https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=83','https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=83'][Math.min(2,collected)]+'\")');world.appendChild(travel);
+    travel.style.setProperty('--travel-bg','url(\"'+['https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=83','https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=83','https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=83'][Math.min(2,collected)]+'\")');world.appendChild(travel);travel.insertAdjacentHTML('beforeend','<div class="forest-travel-reward">'+rewardCard(loot,{claimed:true,compact:true})+'</div>');
     setTimeout(()=>{if(travel.isConnected)travel.remove();if(wolfTrailTransition&&wolfHuntActive&&town.quest===13){wolfTrailStep=collected;trial()}},2200);
     return;
    }
   }
-  if(life&&miniBossActive&&town.quest===2){finishIntroQuest(2);town.gold+=20;town.ashEchoSeen=false;ashStoryPending=true;keepTown()}
- const storyWin=life&&town.quest===5;if(storyWin){finishIntroQuest(5);keepTown()}
- say(wolfHuntActive?(life?'Молодой волк повержен · +1 обрезок кожи':'Волк одолел тебя') :miniBossActive?(life?'Страж алтаря повержен':'Страж алтаря победил'):(life?'Тень рассеялась':'Тень победила'),wolfHuntActive?(life?'Кожа добыта: '+((town.questMaterials||{}).leather||0)+' / 3 · +'+wolfXP+' опыта.':'Вернись на опушку и попробуй снова.') :miniBossActive?(life?'Пепельная печать погасла. Портал возвращения открыт. Награда: 20 золота и '+introXP[2]+' опыта.':'Сила алтаря отбрасывает тебя назад. Попробуй ещё раз.'):'Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота'+(storyWin?' · +'+introXP[5]+' опыта':''):''))
+  if(life&&miniBossActive&&town.quest===2){finishIntroQuest(2);town.gold+=20;loot.gold+=20;loot.xp=introXP[2];town.ashEchoSeen=false;ashStoryPending=true;keepTown()}
+ const storyWin=life&&town.quest===5;if(storyWin){finishIntroQuest(5);loot.xp=introXP[5];keepTown()}
+ say(wolfHuntActive?(life?'Молодой волк повержен':'Волк одолел тебя') :miniBossActive?(life?'Страж алтаря повержен':'Страж алтаря победил'):(life?'Тень рассеялась':'Тень победила'),wolfHuntActive?(life?'Кожа добыта: '+((town.questMaterials||{}).leather||0)+' / 3.':'Вернись на опушку и попробуй снова.') :miniBossActive?(life?'Пепельная печать погасла. Портал возвращения открыт.':'Сила алтаря отбрасывает тебя назад. Попробуй ещё раз.'):'Испытание завершено за '+turn+' ходов.');
+  if(life)showCombatReward(loot);
  if(!life)button('Повторить бой',wolfHuntActive?wolfTrial:miniBossActive?miniBossTrial:trial);
  
  button('В Вальдхейм',()=>{miniBossActive=false;wolfHuntActive=false;home();if(ashStoryPending){ashStoryPending=false;showAshEcho()}});return
@@ -283,12 +285,13 @@ function enterAshCrypt(){
  chapter.textContent='Склеп Пепла';hero.textContent=heroName+' · Ур. '+townProgress().level;
  play(82,.9,.10,'sine');cryptLobby();
 }
-function cryptLobby(message=''){
+function cryptLobby(message='',loot=null){
  if(scene!=='ash-crypt')return;
  cryptBossActive=false;events=[];lock=false;battleAuto=false;next=shot=Infinity;turn=burn=ward=charge=cryptCurse=0;used=[];cryptAttackStarted=-10;
  life=maxHP=stats().hp;mp=stats().mp;enemy=0;maxBoss=1;foe.textContent='';target.hidden=true;hud();
  actions.replaceChildren();
  say('Склеп Пепла',message||'Зал Морвейна. Воздух пахнет пеплом и древним железом.');
+  if(loot)showCombatReward(loot);
  const fight=button('Вызвать Морвейна',startCryptBattle,'Хранитель склепа · Ур. 10');
  const label=fight.querySelector('small');
  function refresh(){
@@ -314,9 +317,9 @@ function cryptMoves(){
   battleAuto=false;cryptBossActive=false;
   if(life){
    town.ashCryptBossRespawnAt=Date.now()+cryptBossCooldown;town.gold+=100;gainTownXP(120);
-   let extra='',roll=Math.random(),id=roll<.05?25:roll<.35?24:null;
-   if(id!==null&&!town.pack.includes(id)&&town.pack.length<60){town.pack.push(id);extra=' · '+itemData(id).name}
-   keepTown();cryptLobby('Морвейн повержен! +100 золота · +120 опыта'+extra);
+   let loot={gold:100,xp:120},roll=Math.random(),id=roll<.05?25:roll<.35?24:null;
+   if(id!==null&&!town.pack.includes(id)&&town.pack.length<60){town.pack.push(id);loot.item=id}
+   keepTown();cryptLobby('Морвейн повержен!',loot);
   }else{
    say('Морвейн одержал победу','Попробуй снова или вернись в город.');
    button('Повторить бой',()=>cryptLobby());button('Вернуться в город',()=>home());

@@ -29,7 +29,7 @@ function caerTalk(place){
   panel(task.who+' · '+task.title,task.lore+'<br><br>'+noviceRewardBox(task),'Получить награду',()=>{
    if(caerQuestStage()!==q||town.location!=='caer-veyl')return;
    town.caerQuest=q+1;town.gold+=task.gold;gainTownXP(task.xp);keepTown();home();
-   panel(task.who+' · Задание выполнено','Получено: '+task.xp+' опыта и '+task.gold+' золота. '+(caerTasks[q+1]?'Следующее задание: '+caerTasks[q+1].title+'.':'Ты познакомился с северной столицей.'),'Продолжить',()=>{});
+   panel(task.who+' · Задание выполнено',rewardCard(task,{claimed:true})+'<p>'+(caerTasks[q+1]?'Следующее задание: '+caerTasks[q+1].title+'.':'Ты познакомился с северной столицей.')+'</p>','Продолжить',()=>{});
   });return;
  }
  const lore={
