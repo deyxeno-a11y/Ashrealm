@@ -120,3 +120,18 @@
 @keyframes questAppear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){#info:has(.questDialog){width:calc(100vw - 26px);max-height:78dvh}.questDialog{padding:0 14px 14px}.questDialogHead{margin:0 -14px 13px;padding:18px 45px 16px 14px;gap:12px}.questPortrait{width:72px;height:72px}.questIdentity h2{font-size:25px}.questOverline{font-size:8px}.questSpeech{font-size:16px;line-height:1.55}.questReward{flex-wrap:wrap}.questReward strong{text-align:left}}
 @media(prefers-reduced-motion:reduce){.questDialog{animation:none}}
+
+/* Illustrated quest rewards; reuse actual inventory item symbols */
+.questReward{display:flex;align-items:center;justify-content:flex-start;gap:14px;flex-wrap:nowrap}
+.questRewardVisual{width:68px;height:68px;flex:0 0 68px;border:1px solid #c29d63;border-radius:12px;background:radial-gradient(circle at 45% 35%,#344052,#10131d 72%);display:grid;place-items:center;box-shadow:inset 0 0 14px #0008,0 2px 8px #0006}
+.questRewardIcons{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:100%}
+.questRewardIcons .item-art{font-family:"Noto Color Emoji","Segoe UI Emoji",sans-serif;font-size:39px;line-height:1;filter:drop-shadow(0 3px 4px #000a)}
+.questRewardCoin{color:#ffd279;font-size:39px;text-shadow:0 0 12px #e5a73b99}
+.questRewardIcons .item-art+.questRewardCoin{position:absolute;right:-6px;bottom:-7px;font-size:21px;border:1px solid #ad854a;background:#251b14;border-radius:50%;width:25px;height:25px;text-align:center;line-height:23px}
+.questRewardInfo{min-width:0;display:flex;flex-direction:column;gap:8px}
+.questRewardInfo span{font:11px Arial,sans-serif;letter-spacing:.1em;color:#d2b889}
+.questRewardInfo strong{font:clamp(16px,3vw,20px) Georgia,serif;color:#ffe0a0;text-align:left}
+#info:has(.questDialog) .questDialogHead{overflow:hidden}
+#info:has(.questDialog) .questPortrait{overflow:hidden}
+#info:has(.questDialog) .questPortrait svg{max-width:100%;max-height:100%;border-radius:50%}
+@media(max-width:760px){.questReward{flex-wrap:nowrap;gap:12px;padding:10px}.questRewardVisual{width:58px;height:58px;flex-basis:58px}.questRewardIcons .item-art{font-size:34px}.questRewardCoin{font-size:34px}}
