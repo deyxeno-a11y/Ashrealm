@@ -32,6 +32,7 @@ function caerTalk(place){
    panel(task.who+' · Задание выполнено',rewardCard(task,{claimed:true})+'<p>'+(caerTasks[q+1]?'Следующее задание: '+caerTasks[q+1].title+'.':'Ты познакомился с северной столицей.')+'</p>','Продолжить',()=>{});
   });return;
  }
+ if(place==='Торговые ряды'){openBotMarket();return}
  const lore={
  'Восточные врата':['Рейнар · Гарнизон','«Восточная дорога свяжет нас с Вальдхеймом. Наши дозорные ищут безопасный проход к Серым высотам».','Вернуться в Вальдхейм',leaveCaerVeyl],
  'Обсерватория':['Илария · Архив звёзд',q===0?'«Сначала познакомься с Рейнаром. Он знает, почему ты здесь».':'«Я читаю записи хранителей звёзд. В них есть упоминание о чёрном колоколе и древнем разломе. Следи за новостями архива».'],
@@ -122,4 +123,60 @@ function paintCaerVeyl(){
  radial(800,505,740,[[0,'#d8e4da00'],[.7,'#172e4109'],[1,'#070d19a0']]);
  rect(0,0,w,h,grad(0,0,0,h,[[0,'#07101c48'],[.3,'#0a172200'],[.65,'#0b182300'],[1,'#05090f78']]));
  return art.toDataURL('image/webp',.9);
+}
+
+
+function openBotMarket(){
+ if(!town)return;
+ town.diamonds??=100;
+ town.market??={lots:[],sold:[],bought:[]};
+ const m=town.market;
+ m.lots??=[];m.sold??=[];m.bought??=[];
+ let tab='buy',query='',rarity='all',sort='asc',notice='';
+ function settle(){
+  for(const l of m.lots.filter(l=>l.until<=Date.now())){
+   town.diamonds+=Math.floor(l.price*.95);
+   m.sold.push(l);
+  }
+  m.lots=m.lots.filter(l=>l.until>Date.now());
+  keepTown();
+ }
+ settle();
+ function render(){
+  if(info.open)info.close();
+  panel('Астрид · Рынок','<div id="botMarket"></div>');
+  const root=content.querySelector('#botMarket');
+  root.style.cssText='display:grid;gap:8px;text-align:left;font:14px Arial,sans-serif';
+  function el(tag,txt,parent=root){const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e}
+  function btn(txt,fn,parent=root){const b=el('button',txt,parent);b.type='button';b.style.cssText='float:none;padding:7px;margin:2px';b.onclick=fn;return b}
+  el('strong','💎 '+town.diamonds+' алмазов  ·  🪙 '+town.gold+' золота');
+  el('small','Тестовый рынок ботов · продажа 5% · выставление 2% золотом (округление вверх)');
+  const tabs=el('div','');for(const [key,label] of [['buy','Купить'],['sell','Продать'],['mine','Мои лоты']]){const b=btn(label,()=>{tab=key;notice='';settle();render()},tabs);b.disabled=tab===key}
+  if(notice)el('p',notice);
+  const list=el('div','');list.style.cssText='max-height:36vh;overflow:auto;display:grid;gap:6px';
+  function row(id,detail){const x=itemData(id),box=el('div','',list);box.style.cssText='display:flex;align-items:center;gap:8px;border:1px solid #a88a5966;padding:6px;border-radius:7px';const art=el('span','',box);art.style.cssText='width:38px;height:38px;flex:0 0 38px';art.innerHTML=symbolFor(x.slot,id);const desc=el('div','',box);desc.style.flex='1';el('strong',x.name,desc);el('div',detail,desc);return box}
+  function refresh(msg){notice=msg;keepTown();render()}
+  if(tab==='buy'){
+   const search=el('input','');search.placeholder='Поиск предмета';search.value=query;search.style.width='100%';root.insertBefore(search,list);search.onchange=()=>{query=search.value;render()};
+   const controls=el('div','');root.insertBefore(controls,list);
+   for(const [key,label] of [['all','Все'],['0','Обычные'],['1','Необычные'],['2','Редкие'],['3','Героические']])btn(label,()=>{rarity=key;render()},controls).disabled=rarity===key;
+   btn(sort==='asc'?'Цена ↑':'Цена ↓',()=>{sort=sort==='asc'?'desc':'asc';render()},controls);
+   const bots=['Рейвен','Мираэль','Торн','Вельд'];
+   const offers=Array.from({length:24},(_,id)=>({id,price:Math.max(10,Math.ceil(itemData(id).cost/2))})).filter(l=>!m.bought.includes(l.id)&&!town.pack.includes(l.id)&&!m.lots.some(a=>a.id===l.id)&&itemData(l.id).name.toLowerCase().includes(query.toLowerCase())&&(rarity==='all'||String(itemData(l.id).rarity)===rarity)).sort((a,b)=>sort==='asc'?a.price-b.price:b.price-a.price);
+   for(const l of offers){const b=row(l.id,bots[l.id%4]+' · 💎 '+l.price);btn('Купить',()=>{if(town.diamonds<l.price||town.pack.length>=60||town.pack.includes(l.id)||m.bought.includes(l.id))return refresh('Недостаточно алмазов или места.');town.diamonds-=l.price;town.pack.push(l.id);m.bought.push(l.id);refresh('Предмет куплен.');},b)}
+   if(!offers.length)el('p','Нет подходящих лотов.',list);
+  }else if(tab==='sell'){
+   for(const id of town.pack.filter(id=>town.worn[itemData(id).slot]!==id)){
+    const b=row(id,'Цена в алмазах');const p=el('input','',b);p.type='number';p.min='10';p.max='100000';p.value=String(Math.max(10,Math.ceil(itemData(id).cost/2)));p.style.width='65px';
+    btn('Выставить',()=>{const price=Number(p.value),fee=Math.ceil(price*.02);if(!Number.isSafeInteger(price)||price<10||price>100000||town.gold<fee||!town.pack.includes(id)||town.worn[itemData(id).slot]===id)return refresh('Проверь цену, золото и экипировку.');town.gold-=fee;town.pack=town.pack.filter(x=>x!==id);m.lots.push({id,price,until:Date.now()+60000});refresh('Лот выставлен. Сбор: '+fee+' золота.');},b);
+   }
+   if(!list.children.length)el('p','Нет свободных предметов.',list);
+  }else{
+   for(const l of m.lots){const b=row(l.id,'💎 '+l.price+' · ожидает покупателя');btn('Снять',()=>{if(town.pack.length>=60||town.pack.includes(l.id))return refresh('Освободи место в инвентаре.');m.lots=m.lots.filter(x=>x!==l);town.pack.push(l.id);refresh('Лот снят.');},b)}
+   for(const l of m.sold.slice(-10).reverse())row(l.id,'Продано · получено 💎 '+Math.floor(l.price*.95));
+   if(!list.children.length)el('p','Лотов пока нет.',list);
+   btn('Обновить',()=>{settle();render()});
+  }
+ }
+ render();
 }
