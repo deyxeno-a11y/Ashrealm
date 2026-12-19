@@ -30,7 +30,7 @@ function stats(worn=town.worn){
 }
 const sheet=document.createElement('dialog')
 sheet.id='sheet'
-sheet.innerHTML='<div class="sheetHead"><div><small>ВАЛЬДХЕЙМ　 /　 ГЕРОЙ</small><h2 id="playerName"></h2></div><div id="might"></div><button aria-label="Закрыть">×</button></div><div class="sheetGrid"><div class="model"><canvas></canvas><div class="slots"></div></div><div class="attributes"></div></div><div id="gearLine"></div>'
+sheet.innerHTML='<div class="sheetHead"><div><small>ВАЛЬДХЕЙМ　 /　 ГЕРОЙ</small><h2 id="playerName"></h2></div><div id="might"></div><button aria-label="Закрыть">×</button></div><div class="sheetGrid"><div class="model"><canvas></canvas><div class="slots"></div></div><div class="attributes"></div></div>'
 document.body.append(sheet)
 const field=sel=>sheet.querySelector(sel)
 field('button').onclick=()=>sheet.close()
@@ -39,8 +39,7 @@ function showHero(index=5){
  const s=stats()
  field('#playerName').textContent=heroName+' · '+classes[+mage]
  field('#might').innerHTML='<small>Боевая мощь</small>✦ '+s.power
- field('.attributes').innerHTML='<div class="lvl">Уровень 1 <small>'+town.xp+' / 120 опыта</small></div><div class="progress"><i style="width:'+town.xp/1.2+'%"></i></div>'+labels.map((l,i)=>({l,i})).filter(({i})=>!(mage&&i===2)).map(({l,i})=>'<div class="stat"><span>'+l+'</span><b>'+(s.values[i]>s.base[i]?'<em>+'+(s.values[i]-s.base[i])+unit(i)+'</em> ':'')+s.values[i]+unit(i)+'</b></div>').join('')+'<button id="switchClass">Сменить класс</button>'
- field('#switchClass').onclick=()=>{sheet.close();wake()}
+ field('.attributes').innerHTML='<div class="lvl">Уровень 1 <small>'+town.xp+' / 120 опыта</small></div><div class="progress"><i style="width:'+town.xp/1.2+'%"></i></div>'+labels.map((l,i)=>({l,i})).filter(({i})=>!(mage&&i===2)).map(({l,i})=>'<div class="stat"><span>'+l+'</span><b>'+(s.values[i]>s.base[i]?'<em>+'+(s.values[i]-s.base[i])+unit(i)+'</em> ':'')+s.values[i]+unit(i)+'</b></div>').join('')
  let slots=field('.slots');slots.replaceChildren()
  slotNames.forEach((name,i)=>{
  let b=document.createElement('button'),active=equipped(i)
@@ -49,7 +48,6 @@ function showHero(index=5){
  b.innerHTML=(active?'<span class="gearItemIcon">'+symbolFor(i,town.worn[i])+'</span>':'<svg viewBox="0 0 32 32"><path d="'+path+'"/></svg>')+'<span>'+name+'</span>'
  b.title=active?itemData(town.worn[i]).name:name;b.onclick=()=>showHero(i);slots.append(b)
  })
- profileLine(index)
  if(!sheet.open){sheet.showModal();portrait()}
 }
 function portrait(){
