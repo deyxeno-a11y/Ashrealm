@@ -57,7 +57,7 @@ function renderCaerVeyl(){
  });
  d.querySelector('#task').onclick=caerJournal;
  const belt=d.querySelector('#belt');
- [['Герой',()=>showHero()],['Инвентарь',()=>bag()],['Журнал',caerJournal],['Вальдхейм',leaveCaerVeyl]].forEach(([name,fn])=>{const b=document.createElement('button');b.textContent=name;b.onclick=fn;belt.append(b)});
+ [['Герой',()=>showHero()],['Инвентарь',()=>bag()],['Вальдхейм',leaveCaerVeyl]].forEach(([name,fn])=>{const b=document.createElement('button');b.textContent=name;b.onclick=fn;belt.append(b)});
  refreshTownProgress();
 }
 // Original hand-painted-style backdrop drawn in the game, once per session. No external assets.
