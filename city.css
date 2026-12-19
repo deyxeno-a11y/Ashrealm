@@ -135,3 +135,52 @@
 #info:has(.questDialog) .questPortrait{overflow:hidden}
 #info:has(.questDialog) .questPortrait svg{max-width:100%;max-height:100%;border-radius:50%}
 @media(max-width:760px){.questReward{flex-wrap:nowrap;gap:12px;padding:10px}.questRewardVisual{width:58px;height:58px;flex-basis:58px}.questRewardIcons .item-art{font-size:34px}.questRewardCoin{font-size:34px}}
+
+/* Quest reward layout v2: reset legacy selectors and keep art in its own square */
+#info .questDialog .questReward{
+ display:grid!important;grid-template-columns:88px minmax(0,1fr)!important;
+ align-items:center!important;justify-content:initial!important;
+ gap:16px!important;min-height:112px!important;padding:14px!important;
+ box-sizing:border-box!important;flex-wrap:nowrap!important;
+}
+#info .questDialog .questRewardVisual{
+ width:88px!important;height:88px!important;min-width:88px!important;
+ min-height:88px!important;max-width:88px!important;max-height:88px!important;
+ margin:0!important;padding:0!important;box-sizing:border-box!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ border-radius:12px!important;overflow:hidden!important;
+ background:radial-gradient(circle at 45% 35%,#394456,#0b101a 75%)!important;
+}
+#info .questDialog .questRewardIcons{
+ width:100%!important;height:100%!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;
+ position:relative!important;margin:0!important;padding:0!important;
+}
+#info .questDialog .questRewardIcons .item-art{
+ display:block!important;position:static!important;float:none!important;
+ width:auto!important;height:auto!important;min-width:0!important;
+ font-size:52px!important;line-height:1!important;text-align:center!important;
+ opacity:1!important;visibility:visible!important;
+ font-family:"Noto Color Emoji","Segoe UI Emoji",sans-serif!important;
+}
+#info .questDialog .questRewardInfo{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:9px!important;min-width:0!important;
+ margin:0!important;padding:0!important;text-align:left!important;
+}
+#info .questDialog .questRewardInfo span{
+ display:block!important;width:auto!important;position:static!important;
+ font:11px/1.4 Arial,sans-serif!important;letter-spacing:.1em!important;
+ white-space:normal!important;color:#d2b889!important;
+}
+#info .questDialog .questRewardInfo strong{
+ display:block!important;position:static!important;width:100%!important;
+ margin:0!important;padding:0!important;font:22px/1.2 Georgia,serif!important;
+ color:#ffe0a0!important;text-align:left!important;overflow-wrap:break-word!important;
+}
+@media(max-width:760px){
+ #info .questDialog .questReward{grid-template-columns:76px minmax(0,1fr)!important;gap:12px!important;padding:12px!important;min-height:100px!important}
+ #info .questDialog .questRewardVisual{width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;max-width:76px!important;max-height:76px!important}
+ #info .questDialog .questRewardIcons .item-art{font-size:46px!important}
+ #info .questDialog .questRewardInfo strong{font-size:19px!important}
+}
