@@ -210,12 +210,22 @@ const ashForestSpots=[
 ];
 let ashForestArt;
 function paintAshForest(){
- const a=document.createElement('canvas');a.width=1200;a.height=800;const g=a.getContext('2d');let seed=319;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- const bg=g.createLinearGradient(0,0,1200,800);bg.addColorStop(0,'#182b28');bg.addColorStop(.5,'#344c3c');bg.addColorStop(1,'#101e20');g.fillStyle=bg;g.fillRect(0,0,1200,800);
- for(let i=0;i<1800;i++){const x=rnd()*1200,y=rnd()*800;g.fillStyle=rnd()<.5?'#78916a22':'#09191355';g.beginPath();g.ellipse(x,y,5+rnd()*25,2+rnd()*12,0,0,7);g.fill()}
- g.beginPath();g.moveTo(0,750);for(const s of ashForestSpots)g.lineTo(s[4]*12,s[5]*8);g.strokeStyle='#17221d';g.lineWidth=35;g.stroke();g.strokeStyle='#8b8760';g.lineWidth=19;g.stroke();g.strokeStyle='#b5a47755';g.lineWidth=5;g.stroke();
- for(let i=0;i<260;i++){const x=rnd()*1200,y=rnd()*800;if(ashForestSpots.some(s=>Math.hypot(x-s[4]*12,y-s[5]*8)<100))continue;const h=25+rnd()*65;g.fillStyle='#07171066';g.beginPath();g.ellipse(x+10,y+10,h*.5,h*.17,0,0,7);g.fill();g.fillStyle='#302e23';g.fillRect(x-3,y-h*.3,6,h*.4);for(let j=0;j<3;j++){g.fillStyle=['#172d25','#254638','#365746'][j];g.beginPath();g.moveTo(x,y-h+j*h*.2);g.lineTo(x-h*.32,y-h*.35+j*h*.2);g.lineTo(x+h*.32,y-h*.35+j*h*.2);g.fill()}}
- for(const s of ashForestSpots){const x=s[4]*12,y=s[5]*8;const z=g.createRadialGradient(x,y,5,x,y,90);z.addColorStop(0,s[6]+'55');z.addColorStop(1,'#00000000');g.fillStyle=z;g.fillRect(x-90,y-90,180,180)}
+ const a=document.createElement('canvas');a.width=1000;a.height=1400;const g=a.getContext('2d');let seed=419;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const sky=g.createLinearGradient(0,0,0,1400);sky.addColorStop(0,'#111b23');sky.addColorStop(.42,'#53665e');sky.addColorStop(.75,'#26332e');sky.addColorStop(1,'#0b1417');g.fillStyle=sky;g.fillRect(0,0,1000,1400);
+ function glow(x,y,r,col){const z=g.createRadialGradient(x,y,0,x,y,r);z.addColorStop(0,col);z.addColorStop(1,'#00000000');g.fillStyle=z;g.fillRect(x-r,y-r,r*2,r*2)}
+ glow(520,420,500,'#c3d5ad77');glow(580,780,340,'#8b9f7755');
+ function tree(x,y,h,w,layer){
+ const lean=(rnd()-.5)*h*.24;const bark=g.createLinearGradient(x-w,y,x+w,y);bark.addColorStop(0,layer===0?'#344944':'#080f13');bark.addColorStop(.48,layer===0?'#53665c':'#343b32');bark.addColorStop(1,'#101b1b');
+ g.fillStyle=bark;g.beginPath();g.moveTo(x-w,y);g.bezierCurveTo(x-w*.45,y-h*.2,x+lean-w*.4,y-h*.7,x+lean-w*.12,y-h);g.lineTo(x+lean+w*.12,y-h);g.bezierCurveTo(x+lean+w*.5,y-h*.6,x+w*.45,y-h*.2,x+w,y);g.fill();
+ for(let j=0;j<7;j++){let yy=y-h*(.35+rnd()*.55),xx=x+lean*(y-yy)/h,dir=j%2?1:-1;g.strokeStyle=layer===0?'#354943':'#17221f';g.lineWidth=w*(.12+rnd()*.15);g.beginPath();g.moveTo(xx,yy);g.quadraticCurveTo(xx+dir*h*.12,yy-h*.08,xx+dir*h*(.13+rnd()*.18),yy-h*.23);g.stroke();}
+ for(let j=0;j<12;j++){let xx=x+lean+(rnd()-.5)*h*.48,yy=y-h+rnd()*h*.35;glow(xx,yy,h*(.08+rnd()*.13),layer===0?'#526d5855':'#142a22aa')}
+ }
+ for(let l=0;l<3;l++){for(let i=0;i<24;i++){let x=rnd()*1000,y=520+l*220+rnd()*200,h=350+l*210+rnd()*350;tree(x,y,h,7+l*10+rnd()*12,l?1:0)}glow(500,650+l*180,480,'#a4b8a12b')}
+ g.beginPath();g.moveTo(330,1400);g.bezierCurveTo(700,1100,290,930,540,690);g.bezierCurveTo(660,560,480,470,520,410);g.bezierCurveTo(470,530,570,620,440,720);g.bezierCurveTo(160,980,510,1130,50,1400);g.closePath();g.fillStyle='#77745a55';g.fill();
+ for(let i=0;i<1500;i++){let x=rnd()*1000,y=750+rnd()*650;g.strokeStyle=rnd()<.5?'#75856844':'#0b181a88';g.lineWidth=1+rnd()*2;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*12,y-3-rnd()*16);g.stroke()}
+ tree(25,1400,1450,65,1);tree(990,1400,1350,85,1);glow(490,810,600,'#a9b5a322');
+ const v=g.createRadialGradient(500,700,260,500,700,850);v.addColorStop(0,'#00000000');v.addColorStop(1,'#05090dcc');g.fillStyle=v;g.fillRect(0,0,1000,1400);
+ for(let i=0;i<90;i++){let x=rnd()*1000,y=rnd()*1400;glow(x,y,2+rnd()*5,'#e6c38a88')}
  return a.toDataURL();
 }
 function renderAshForest(){
@@ -227,8 +237,8 @@ function renderAshForest(){
  d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота · 💎 '+(town.diamonds??100)+'</span></div><div id="title">Пепельный лес · 10–15 ур.</div><div id="ashSpots" style="position:absolute;inset:14% 3% 17%;"></div><div id="belt"></div>';
  const area=d.querySelector('#ashSpots');
  for(const [name,mob,min,max,x,y,color] of ashForestSpots){
- const b=document.createElement('button');b.type='button';b.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%);width:clamp(78px,19vw,155px);padding:7px 3px;border:1px solid '+color+';border-radius:9px;background:#101b19e8;color:#eee1c4;box-shadow:0 4px 16px #0009;line-height:1.2;white-space:normal;font-size:clamp(10px,1.5vw,14px);';
- b.innerHTML='<span style="color:'+color+';font-size:18px">✦</span><br><strong>'+name+'</strong><br><small>Ур. '+min+'–'+max+'</small>';
+ const b=document.createElement('button');b.type='button';b.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%);width:clamp(78px,19vw,155px);padding:7px 3px;border:1px solid #a68a55;border-radius:4px;background:linear-gradient(145deg,#28302beF,#0b1018f5);color:#eee1c4;box-shadow:inset 0 0 0 2px #12191d,0 5px 22px #000c;line-height:1.2;white-space:normal;font-size:clamp(10px,1.5vw,14px);';
+ b.innerHTML='<span style="color:'+color+';font-size:18px">'+(min===12?'♧':min===13?'☠':min===14?'♛':'◆')+'</span><br><strong>'+name+'</strong><br><small>Ур. '+min+'–'+max+'</small>';
  b.onclick=()=>{panel('Рейнар · '+name,'<strong>'+mob+'</strong><p>Рекомендуемый уровень: '+min+'–'+max+'</p><p>Охотничий участок подготовлен. Боевая механика и автоохота будут подключены следующим этапом.</p>')};area.append(b);
  }
  const belt=d.querySelector('#belt');for(const [name,fn] of [['Герой',()=>showHero()],['Инвентарь',()=>bag()],['Каэр-Вейл',()=>home()]]){const b=document.createElement('button');b.textContent=name;b.onclick=fn;belt.append(b)}
