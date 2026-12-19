@@ -1,4 +1,4 @@
-import {gear,gearStats,dropGear} from './equipment.js?v=15';
+import {gear,gearStats,dropGear} from './equipment.js?v=16';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=power2';
