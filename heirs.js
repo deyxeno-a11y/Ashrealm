@@ -218,7 +218,7 @@ function act(i,danger){
  if(amount)strikeFX(R,amount,mage?'#ff6821':amber)
  hud()
  if(!enemy){later(.95,moves);return}
- shot=t+.76;wolfBiteAt=wolfHuntActive?t-.76:-10
+ shot=wolfHuntActive?Infinity:t+.76;wolfBiteAt=wolfHuntActive?t-.76:-10
  later(.76,()=>{
  shot=Infinity
  if((mage||i!==1)&&Math.random()*100<st.dodge)say('Уклонение','Урон не получен')
@@ -422,7 +422,7 @@ function render(){
  }
  c.globalAlpha=1
  let u=shot-t
- if(u>0&&u<3){
+ if(u>0&&u<3&&!wolfHuntActive){
  let f=ease(1-u/.45),x=R-S*.21+(L-R+S*.21)*f,y=Y-S*.62
  let r=S*(scene==='hunt'?.105:used.length===3?.32:.18)*(1+.12*Math.sin(t*17))
  glow(x,y,r,scene==='hunt'?'#b059ff':'#ff3911')
