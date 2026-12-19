@@ -64,9 +64,7 @@ function symbolFor(i,id){
  // Named item illustrations, with slot-specific fallbacks.
  const name=id==null?'':itemData(id).name.toLowerCase();
  if(id===13){
-  // Real Gambeson FBX thumbnail, generated once in-browser from the uploaded mesh.
-  requestGambesonThumbnail();
-  return '<span class="item-art gambeson-art" aria-label="Стёганая куртка странника"><img class="gambeson-thumbnail" src="'+(window.ashrealmGambesonThumbnail||'')+'" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="gambeson-loading">◈</span></span>';
+  return '<span class="item-art gambeson-art" aria-label="Льняная рубаха"><img src="gambeson_icon.webp" alt="Льняная рубаха" loading="lazy"></span>';
  }
  if(id===12){
   return '<span class="item-art apprentice-staff-art" aria-label="Посох ученика"><svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="staffWood" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#4b2c23"/><stop offset=".45" stop-color="#c38a53"/><stop offset="1" stop-color="#563126"/></linearGradient><radialGradient id="staffCrystal"><stop stop-color="#fffde0"/><stop offset=".38" stop-color="#a8ecff"/><stop offset=".8" stop-color="#388fd3"/><stop offset="1" stop-color="#193f8e"/></radialGradient></defs><g transform="rotate(23 50 60)"><path d="M47 37 Q44 66 47 111 L53 116 Q56 66 53 37Z" fill="url(#staffWood)" stroke="#efc28a" stroke-width="2"/><path d="M47 78 L54 80 M47 86 L54 88 M48 94 L54 96" stroke="#f3d397" stroke-width="2"/><path d="M48 42 Q30 31 35 16 Q39 8 44 14 Q39 25 50 29 Q61 25 56 14 Q64 7 67 18 Q70 33 53 43" fill="#b8874e" stroke="#f4d19b" stroke-width="2.4"/><path d="M50 6 L63 23 L50 43 L37 23Z" fill="url(#staffCrystal)" stroke="#c6f5ff" stroke-width="2.5"/><path d="M50 6 L50 43 L37 23Z" fill="#d9fbff" opacity=".42"/><path d="M50 6 L63 23 L50 43" fill="none" stroke="#f7ffff" stroke-width="1.5"/><circle cx="50" cy="23" r="3.2" fill="#fff"/><path d="M25 19 L28 12 L31 19 L38 22 L31 25 L28 32 L25 25 L18 22Z M70 44 L72 39 L74 44 L79 46 L74 48 L72 53 L70 48 L65 46Z" fill="#ffe5a0"/></g></svg></span>';
@@ -132,32 +130,3 @@ function drawBag(message=''){
  })
 }
 
-// Render the uploaded FBX with its original fabric texture, without any fake SVG artwork.
-let gambesonThumbnailRequested=false;
-function requestGambesonThumbnail(){
- if(gambesonThumbnailRequested)return;
- gambesonThumbnailRequested=true;
- const loadScript=src=>new Promise((resolve,reject)=>{let e=document.createElement('script');e.src=src;e.onload=resolve;e.onerror=reject;document.head.append(e)});
- (async()=>{
-  if(!window.THREE)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js');
-  if(!THREE.FBXLoader)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js');
-  const loader=new THREE.FBXLoader();
-  const mesh=await new Promise((resolve,reject)=>loader.load('gambesonMesh.fbx',resolve,undefined,reject));
-  const fabric=await new Promise((resolve,reject)=>new THREE.TextureLoader().load('gambeson_Gambeson_BaseColor.png',resolve,undefined,reject));
-  fabric.flipY=true;
-  mesh.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({map:fabric,roughness:0.92,metalness:0,side:THREE.DoubleSide});o.castShadow=true}});
-  const bounds=new THREE.Box3().setFromObject(mesh),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
-  if(!isFinite(size.length())||size.length()===0)throw Error('Invalid FBX bounds');
-  mesh.position.sub(center);
-  const scale=2.15/Math.max(size.x,size.y,size.z);mesh.scale.multiplyScalar(scale);
-  const scene=new THREE.Scene();scene.add(mesh);
-  scene.add(new THREE.AmbientLight(0xffffff,0.85));
-  const key=new THREE.DirectionalLight(0xffe7c5,2.3);key.position.set(-2,4,5);scene.add(key);
-  const rim=new THREE.DirectionalLight(0xaac9e5,1.0);rim.position.set(3,2,-3);scene.add(rim);
-  const camera=new THREE.PerspectiveCamera(34,1,0.01,100);camera.position.set(0,0.12,4.5);camera.lookAt(0,0,0);
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});renderer.setSize(384,384);renderer.setPixelRatio(1);renderer.outputEncoding=THREE.sRGBEncoding;
-  renderer.render(scene,camera);
-  window.ashrealmGambesonThumbnail=renderer.domElement.toDataURL('image/png');renderer.dispose();
-  document.querySelectorAll('.gambeson-thumbnail').forEach(img=>{img.src=window.ashrealmGambesonThumbnail;img.style.display='block';const mark=img.parentElement.querySelector('.gambeson-loading');if(mark)mark.remove()});
- })().catch(err=>console.warn('Gambeson 3D preview unavailable:',err));
-}
