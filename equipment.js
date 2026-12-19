@@ -1,14 +1,23 @@
 const names={mage:['Посох ученика','Капюшон ученика','Мантия ученика','Перчатки ученика','Сапоги ученика'],archer:['Охотничий лук','Кожаный капюшон','Кожаный нагрудник','Перчатки охотника','Сапоги охотника'],warrior:['Железный двуручный меч','Железный шлем','Железный доспех','Железные рукавицы','Железные сапоги']};
 export function equipment(id){return [...names[id]||names.mage,'Серебряное кольцо','Серебряный амулет'].map((name,i)=>({name,slot:['Оружие','Голова','Тело','Руки','Ноги','Кольцо','Амулет'][i],icon:[{mage:'staff',archer:'bow',warrior:'sword'}[id]||'staff','head','body','hands','feet','ring','neck'][i],id:id+'-'+i}))}
 
+
+const sets={
+ mage:[['Посох искр','Капюшон искателя','Одеяние искателя','Перчатки искателя','Ботинки искателя'],['Посох лунного камня','Капюшон ткача рун','Мантия ткача рун','Рукавицы ткача рун','Сапоги ткача рун'],['Посох пепельного пламени','Капюшон хранителя','Мантия хранителя','Перчатки хранителя','Сапоги хранителя']],
+ archer:[['Лук разведчика','Капюшон разведчика','Куртка разведчика','Перчатки разведчика','Сапоги разведчика'],['Лук из тиса','Капюшон следопыта','Доспех следопыта','Наручи следопыта','Сапоги следопыта'],['Лук сумеречного леса','Капюшон дозорного','Доспех дозорного','Перчатки дозорного','Сапоги дозорного']],
+ warrior:[['Стальной двуручник','Стальной шлем','Стальной нагрудник','Стальные рукавицы','Стальные сапоги'],['Клеймор стража','Шлем стража','Латы стража','Рукавицы стража','Сапоги стража'],['Пепельный клинок','Шлем легионера','Латы легионера','Рукавицы легионера','Сапоги легионера']]
+};
+export function catalog(id){const base=equipment(id);return base.concat((sets[id]||sets.mage).flatMap((set,t)=>[...set,['Медное кольцо','Кольцо с агатом','Кольцо пепла'][t],['Медный талисман','Амулет с ониксом','Амулет хранителя'][t]].map((name,i)=>({...base[i],name,id:id+'-'+(t+1)+'-'+i,tier:t+1,minLevel:[5,15,25][t]}))))}
+
 // AshRealm art standard: procedural JavaScript Canvas 2D, no SVG item models.
 export function icon(item,cls){
  const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain;pointer-events:none';
  const c=canvas.getContext('2d');c.scale(2,2);
  const bg=c.createRadialGradient(30,24,2,32,32,44);bg.addColorStop(0,'#485262');bg.addColorStop(1,'#10151e');c.fillStyle=bg;c.fillRect(0,0,64,64);
- const colors=cls==='mage'?['#e5c8dd','#77516f','#30243e']:cls==='archer'?['#e1c18b','#98704b','#39281c']:['#eef5fa','#8395a4','#303b49'];
+ const palettes=[null,['#e5c49c','#9c7046','#463329'],['#e0edf5','#65839a','#263b50'],['#e9d0b4','#84514b','#36232c']];
+ const colors=palettes[item.tier]|| (cls==='mage'?['#e5c8dd','#77516f','#30243e']:cls==='archer'?['#e1c18b','#98704b','#39281c']:['#eef5fa','#8395a4','#303b49']);
  function grad(x,y,X,Y,p=colors){const g=c.createLinearGradient(x,y,X,Y);g.addColorStop(0,p[0]);g.addColorStop(.42,p[1]);g.addColorStop(.58,p[0]);g.addColorStop(1,p[2]);return g}
- const steel=grad(12,9,49,49,['#f1f7fa','#8395a8','#35414f']),cloth=grad(9,9,53,54),gold=grad(10,10,52,53,['#f6dba3','#b48a4c','#61452c']);
+ const steel=grad(12,9,49,49,palettes[item.tier]||['#f1f7fa','#8395a8','#35414f']),cloth=grad(9,9,53,54),gold=grad(10,10,52,53,['#f6dba3','#b48a4c','#61452c']);
  function poly(p,fill,edge='#20202b',w=.8){c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fillStyle=fill;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke()}}
  function line(p,col,w=1){c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.stroke()}
  function oval(x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
@@ -34,7 +43,7 @@ export function storeGear(nick,id,g){try{localStorage.setItem(storageKey(nick,id
 export function gearStats(stats,g){const out={...stats};for(const a of Object.values(g.worn)){const q=a.quality||1;if(a.icon==='staff'||a.icon==='bow'||a.icon==='sword')out.attack+=q*5*(stats.rage?1.5:1);else if(a.icon==='ring'||a.icon==='neck')out.attack+=q*2*(stats.rage?1.5:1);else{out.health+=q*12;out.defense+=q*2}}return out}
 export function equip(nick,id,g,a){g.worn[a.slot]=a;storeGear(nick,id,g)}
 export function delta(stats,g,a,power){return power(gearStats(stats,{worn:{...g.worn,[a.slot]:a}}))-power(gearStats(stats,g))}
-export function dropGear(nick,id,g,level,stats,power){if(Math.random()>.08||g.items.length>=120)return;const a={...equipment(id)[Math.floor(Math.random()*7)],quality:Math.max(1,Math.ceil(level/3)+Math.floor(Math.random()*3)),uid:Date.now()+'-'+Math.random()};g.items.push(a);storeGear(nick,id,g);if(delta(stats,g,a,power)<=0)return;
+export function dropGear(nick,id,g,level,stats,power){if(Math.random()>.08||g.items.length>=120)return;const pool=catalog(id).filter(a=>(a.minLevel||1)<=level);const base=pool[Math.floor(Math.random()*pool.length)];const a={...base,quality:Math.max(1,1+(base.tier||0)*3+Math.floor(Math.random()*3)),uid:Date.now()+'-'+Math.random()};g.items.push(a);storeGear(nick,id,g);if(delta(stats,g,a,power)<=0)return;
  let toast=document.getElementById('gearToast');if(!toast){toast=document.createElement('aside');toast.id='gearToast';toast.style.cssText='position:fixed;left:12px;bottom:100px;z-index:1000;display:flex;align-items:center;gap:8px;max-width:min(280px,75vw);padding:7px;background:#101b29ed;border:1px solid #a68b55;border-radius:7px;color:#f3e5c9;font:12px system-ui';document.body.append(toast)}
  const art=icon(a,id);art.style.cssText='width:42px!important;height:42px!important;flex:none';const info=document.createElement('div');const title=document.createElement('div');title.textContent=a.name;const gain=document.createElement('div');gain.style.color='#83e6a1';gain.textContent='Лучше экипировки · БМ +'+delta(stats,g,a,power);const btn=document.createElement('button');btn.textContent='Надеть';btn.style.cssText='font:11px system-ui;padding:5px 7px;color:#f6e1b3;background:#394b39;border:1px solid #80976a;border-radius:4px';btn.onclick=()=>{equip(nick,id,g,a);toast.remove()};info.append(title,gain,btn);toast.replaceChildren(art,info);clearTimeout(toast._timer);toast._timer=setTimeout(()=>toast.remove(),10000);
 }
