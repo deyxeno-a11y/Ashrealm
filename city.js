@@ -1,6 +1,6 @@
-import {gear,gearStats} from './equipment.js?v=7';
+import {gear,gearStats} from './equipment.js?v=8';
 import {goldAmount} from './currency.js?v=1';
-import {attributes,combatPower} from './attributes.js?v=power1';
+import {attributes,combatPower} from './attributes.js?v=power2';
 const BW=1672,BH=941;
 const background=new Image();
 background.src=new URL('./assets/eshgard.webp',import.meta.url).href;
