@@ -133,6 +133,7 @@ function entry(){
 }
 let mp=0
 let battleAuto=false;
+let ashStoryPending=false;
 let miniBossActive=false;
 function miniBossTrial(){miniBossActive=true;trial()}
 function trial(){
@@ -144,6 +145,13 @@ function trial(){
  world.classList.toggle('ash-shrine',miniBossActive)
  moves()
 }
+function showAshEcho(){
+ if(town.ashEchoSeen)return;
+ town.ashEchoSeen=true;keepTown();
+ panel('Эхо павшей столицы','Пепельный страж опускается на колени. Его броня осыпается, словно пережжённая бумага. В треснувшем алтаре вспыхивает знакомый голубой свет.<br><br>Из глубины руин доносится чужой голос:<br><br>«Наследник пламени… Ты пробудил то, что должно было остаться погребённым. Колокол зовёт не спасителя. Он зовёт последнего свидетеля».<br><br>Кристалл твоего посоха на мгновение становится багровым. Мир вокруг гаснет, и древний портал возвращает тебя в Вальдхейм.','Продолжить',()=>{
+  panel('Бран · Изменившийся кристалл','«Ты вернулся… Но что случилось с посохом? Я помню его кристалл голубым. Теперь в глубине горит красная искра».<br><br>«Не рассказывай об этом каждому встречному. Сначала раздобудь защиту у Лейлы. А затем поговори с Селеной в храме — возможно, она знает, что означают слова о последнем свидетеле».','К Лейле',()=>{});
+ });
+}
 function moves(){
  actions.replaceChildren();hud();lock=false
  let st=stats()
@@ -151,11 +159,11 @@ function moves(){
  if(!life||!enemy){
  battleAuto=false;
  if(life){town.gold+=10;keepTown()}
- if(life&&miniBossActive&&town.quest===2){town.quest=3;town.gold+=20;town.xp+=30;keepTown()}
+ if(life&&miniBossActive&&town.quest===2){town.quest=3;town.gold+=20;town.xp+=30;town.ashEchoSeen=false;ashStoryPending=true;keepTown()}
  if(life&&town.quest===5){town.quest=6;keepTown()}
  say(miniBossActive?(life?'Страж алтаря повержен':'Страж алтаря победил'):(life?'Тень рассеялась':'Тень победила'),miniBossActive?(life?'Пепельная печать погасла. Портал возвращения открыт. Награда: 20 золота и 30 опыта.':'Сила алтаря отбрасывает тебя назад. Попробуй ещё раз.'):'Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота':''))
  if(!life)button('Повторить бой',miniBossActive?miniBossTrial:trial);
- button('В Вальдхейм',()=>{miniBossActive=false;home()});return
+ button('В Вальдхейм',()=>{miniBossActive=false;home();if(ashStoryPending){ashStoryPending=false;showAshEcho()}});return
  }
  let danger=Math.round(turn%3===2?74*100/(100+st.def):26*100/(100+st.res))
  say('Тень готовит '+(danger===74?'тяжёлый удар':'удар')+' · '+danger,mage?(burn?'Цель горит. Метеорит нанесёт двойной урон.':'Подожги цель копьём и взорви метку метеоритом.'):'Ярость · '+charge+' / 2. Парирование блокирует удар и даёт ярость.')
