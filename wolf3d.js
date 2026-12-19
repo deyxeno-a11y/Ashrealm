@@ -63,6 +63,27 @@
   oval(tail,dark,.35,.09,0,.56,.20,.20,.3);
   oval(tail,silver,.72,.24,0,.29,.15,.15,.38);
  }
+let forestRoot;
+function makeForest(){
+ forestRoot=new THREE.Group();scene.add(forestRoot);
+ const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:1});
+ const bark=material(0x62513c),leaf=[material(0x285f42),material(0x448653),material(0x6aa567),material(0x92b976)],ground=material(0x456e46),path=material(0x947d57),rock=material(0x8b9385),petal=[material(0xe7b2d3),material(0xf8d58b),material(0xa5cde2)];
+ const rand=n=>{let v=Math.sin(n*127.1+17)*43758.5453;return v-Math.floor(v)};
+ function add(geometry,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geometry,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);forestRoot.add(m);return m}
+ add(new THREE.PlaneGeometry(1200,1300),ground,0,-260,-19);
+ const trail=new THREE.Shape();trail.moveTo(-38,140);trail.bezierCurveTo(-80,-140,-150,-380,-350,-900);trail.lineTo(350,-900);trail.bezierCurveTo(150,-380,80,-140,38,140);trail.closePath();add(new THREE.ShapeGeometry(trail),path,0,0,-17);
+ for(let i=0;i<32;i++){let x=(i%2?-1:1)*(245+rand(i+5)*260),y=240-Math.floor(i/2)*67,z=-16;let scale=.55+rand(i+18)*.8;
+ add(new THREE.CylinderGeometry(10*scale,23*scale,370*scale,9),bark,x,y,z);
+ for(let j=0;j<4;j++)add(new THREE.ConeGeometry((120-j*18)*scale,(210-j*13)*scale,9),leaf[(i+j)%4],x+(rand(i*5+j)-.5)*24,y+115*scale+j*47*scale,z,1,1,.52);
+ }
+ for(let i=0;i<150;i++){let x=(i%2?-1:1)*(120+rand(i*11)*335),y=120-rand(i*7)*860,r=4+rand(i+91)*13;
+ add(new THREE.ConeGeometry(r*.6,r*4,5),leaf[i%4],x,y,-12,1,1,.5);
+ if(i%4===0)add(new THREE.SphereGeometry(r*.45,7,5),petal[i%3],x,y+r*2,-10);
+ if(i%7===0)add(new THREE.DodecahedronGeometry(r,0),rock,x+10,y-10,-12,1.6,.55,.8);
+ }
+ forestRoot.visible=false;
+}
+function placeForest(step){forestRoot.scale.set(innerWidth/900,innerHeight/1500,1);forestRoot.position.x=(step===1?-18:step===2?18:0)*innerWidth/900;}
  function init(){
   if(ready||!window.THREE)return ready;
   try{
@@ -77,16 +98,16 @@
    scene.add(new THREE.HemisphereLight(0xd8e7e1,0x29332d,2.0));
    const key=new THREE.DirectionalLight(0xf5e0c2,2.6);key.position.set(-3,7,8);scene.add(key);
    const rim=new THREE.DirectionalLight(0x6fa7a2,1.2);rim.position.set(4,4,-5);scene.add(rim);
-   build();ready=true;return true;
+   makeForest();build();ready=true;return true;
   }catch(e){console.warn('Wolf WebGL unavailable',e);return false}
  }
- window.renderWolf3D=function(active,x,y,size,time,hit,alive,biteAge=-1,targetX=null){
+ window.renderWolf3D=function(active,x,y,size,time,hit,alive,biteAge=-1,targetX=null,forestSection=0){
   if(!init())return false;
   if(canvas.width!==Math.round(innerWidth*renderer.getPixelRatio())||canvas.height!==Math.round(innerHeight*renderer.getPixelRatio())){
    renderer.setSize(innerWidth,innerHeight,false);
    camera.left=-innerWidth/2;camera.right=innerWidth/2;camera.top=innerHeight/2;camera.bottom=-innerHeight/2;camera.updateProjectionMatrix();
   }
-  wolf.visible=!!active&&!!alive;
+  forestRoot.visible=!!active;placeForest(forestSection);wolf.visible=!!active&&!!alive;
   if(wolf.visible){
    const sc=size*.24;wolf.scale.setScalar(sc);
    wolf.position.set(x-innerWidth/2,innerHeight/2-y,0);
