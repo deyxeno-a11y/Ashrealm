@@ -87,7 +87,7 @@ let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[10,24,18];
 const hero={x:0,y:0};
 function start(clear=false){
  if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*(level<10?.18:.10)));
- wave++;left=level<10?8+Math.min(wave,12):18+Math.min(wave*2,32);nextWave=0;
+ wave++;left=Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
  if(wave%3===0){spawn(true,true);say('Владыка стаи')}
  for(let i=0,n=Math.min(left,level<10?5:15);i<n;i++){spawn(false,true);left--}
  spawnAt=time+.32
@@ -194,8 +194,8 @@ function step(dt){
   $('notice').textContent='';banner=0;start();return
  }
  const vit=statsNow();mp=Math.min(vit.mana,mp+dt*vit.mana*.025);if(hp>0&&hp<=vit.health*.8&&time>=hpPotAt&&usePotion(nickname,'archer',loadout,'hpPotion')){hp=Math.min(vit.health,hp+Math.round(vit.health*.25));hpPotAt=time+8}if(mp<=vit.mana*.8&&time>=mpPotAt&&usePotion(nickname,'archer',loadout,'mpPotion')){mp=Math.min(vit.mana,mp+vit.mana*.30);mpPotAt=time+8}
- if(left&&time>=spawnAt){spawn();left--;spawnAt=time+(level<10?.65:.29)}
- if(!left&&!mobs.length){if(!nextWave)nextWave=time+1.1;if(time>=nextWave)start(true)}
+ if(left&&time>=spawnAt&&mobs.length<(level<10?8:16)){spawn();left--;spawnAt=time+(level<10?.65:.45)}
+ if(!left&&!mobs.length){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
  for(const m of mobs){
  if(m.swing)continue;const d=dist(m),v=(d>(m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
  m.x-=v*Math.cos(a)+dt*side*Math.sin(a);m.y-=v*Math.sin(a)-dt*side*Math.cos(a)
