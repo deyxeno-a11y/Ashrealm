@@ -468,7 +468,7 @@ function loop(now){
  if(!document.hidden&&!info.open){
  let until=t+dt
  while(events.some(e=>e.at<=until)){events.sort((a,b)=>a.at-b.at);let event=events.shift();t=event.at;event.call()}
- t=until;clock=t;render();if(window.renderWolf3D)window.renderWolf3D(scene==='hunt'&&wolfHuntActive,R,Y,S*.93,t,t-foeHit<.3,enemy>0,wolfHuntActive?t-wolfBiteAt:-1,L)
+ t=until;clock=t;render();if(window.renderWolf3D)window.renderWolf3D(scene==='hunt'&&wolfHuntActive,R,Y,S*.93,t,t-foeHit<.3,enemy>0,wolfHuntActive?t-wolfBiteAt:-1,L,wolfTrailStep)
  }
  requestAnimationFrame(loop)
 }
