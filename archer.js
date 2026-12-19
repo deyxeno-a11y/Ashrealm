@@ -237,7 +237,7 @@ function demon(m){
  // Detailed hand-built silhouettes with independently animated limbs and lighting.
  const bob=Math.sin(time*5+m.phase)*2, gait=Math.sin(time*10+m.phase)*5;
  const tier=Math.min(5,Math.floor((variant-1)/5));
- if(tier){c.scale(1+tier*.07,1+tier*.07);glow(0,0,29+tier*6,`hsla(${hue},90%,60%,.25)`)}
+ if(tier){c.scale(1+tier*.07,1+tier*.07);glow(0,0,29+tier*6,'#a06cff40')}
  const ink='#10131e', metal='#525b6a', bone='#d6d4b8';
  if(m.type==='hunter'){
   // Wolf: articulated paws, long muzzle, mane, tail and glowing eyes.
