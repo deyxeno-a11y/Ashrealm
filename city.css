@@ -220,3 +220,6 @@
 
 #info .questDialog .questRewardIcons .item-art.apprentice-staff-art{width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important}
 #info .questDialog .questRewardIcons .item-art.apprentice-staff-art svg{width:90%!important;height:95%!important;filter:drop-shadow(0 3px 5px #000b)}
+
+#info .questDialog .questRewardIcons .item-art.linen-armor-art{display:flex!important;width:100%!important;height:100%!important;align-items:center!important;justify-content:center!important}
+#info .questDialog .questRewardIcons .item-art.linen-armor-art svg{display:block!important;width:90%!important;height:94%!important;filter:drop-shadow(0 3px 5px #000a)}
