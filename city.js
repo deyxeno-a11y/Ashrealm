@@ -1,5 +1,5 @@
-import {gear,gearStats} from './equipment.js?v=19';
-import {openAlchemy} from './alchemy.js?v=1';
+import {gear,gearStats} from './equipment.js?v=20';
+import {openAlchemy} from './alchemy.js?v=2';
 import {goldAmount} from './currency.js?v=1';
 import {attributes,combatPower} from './attributes.js?v=power2';
 const BW=1672,BH=941;
