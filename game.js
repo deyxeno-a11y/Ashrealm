@@ -98,6 +98,104 @@ function lock(value){
  if(!value&&user)choose(selected)
 }
 function problem(e){return messages[e.message]||'Сервер недоступен. Попробуй ещё раз.'}
+
+const prologueLines=[
+ 'Тысячу лет Печать удерживала Бездну. Сегодня она дала трещину.',
+ 'Забытое святилище пробуждается. Древние стражи всё ещё охраняют врата.',
+ 'В сердце храма пульсирует последняя Печать. Она зовёт того, кто сможет её защитить.',
+ 'За этими вратами начинается твой путь. Хранительница Элира уже ждёт тебя.'
+];
+let intro=null;
+function introSeen(){return 'ash.arena.prologue.v1.'+user.name.toLowerCase()+'.'+active}
+function startIntro(){
+ if(!user)return;
+ active=selected;
+ if(localStorage.getItem(introSeen())==='yes'){openFight();return}
+ $('hall').hidden=true;$('prologue').hidden=false;monitor.style.display='none';
+ let step=0,alive=true,raf=0;
+ const canvas=$('prologueCanvas'),ctx=canvas.getContext('2d',{alpha:false});
+ function setStep(n){step=n;$('prologueText').textContent=prologueLines[n];$('prologueStep').textContent=String(n+1).padStart(2,'0')+' / 04';$('prologueNext').textContent=n===3?'Войти в святилище ›':'Продолжить ›'}
+ function finish(){
+  if(!alive)return;alive=false;cancelAnimationFrame(raf);intro=null;
+  localStorage.setItem(introSeen(),'yes');$('prologue').hidden=true;openFight()
+ }
+ $('prologueNext').onclick=()=>step===3?finish():setStep(step+1);
+ $('prologueSkip').onclick=finish;
+ intro={stop(){alive=false;cancelAnimationFrame(raf);$('prologue').hidden=true}};
+ setStep(0);
+ function draw(ms){
+  if(!alive)return;
+  const d=Math.min(devicePixelRatio||1,1.6),w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+  ctx.setTransform(d,0,0,d,0,0);
+  const t=ms*.001,unit=Math.min(w/1000,h/720),X=w/2,Y=h*.52;
+  ctx.fillStyle='#061b2c';ctx.fillRect(0,0,w,h);
+  const sky=ctx.createRadialGradient(X,Y-110,10,X,Y,Math.max(w,h)*.8);
+  sky.addColorStop(0,'#3a8eb6');sky.addColorStop(.34,'#174562');sky.addColorStop(1,'#030d1c');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  ctx.save();ctx.translate(X,Y);ctx.scale(unit,unit);
+  const poly=(pts,fill)=>{ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
+  const stroke=(pts,color,width)=>{ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
+  // Cathedral ruins in atmospheric perspective.
+  for(let depth=0;depth<5;depth++){
+   const z=1-depth*.12,side=190+depth*90,top=-290+depth*24;
+   ctx.globalAlpha=.25+depth*.09;
+   poly([-side,top,-side+34,top-45,-side+80,top,-side+80,150,-side,150],depth%2?'#162d40':'#0c2235');
+   poly([side,top,side-34,top-45,side-80,top,side-80,150,side,150],depth%2?'#162d40':'#0c2235');
+   stroke([-side+20,top+30,-side+20,145],'#6092a8',2);
+   stroke([side-20,top+30,side-20,145],'#6092a8',2);
+  }
+  ctx.globalAlpha=1;
+  // Back wall and luminous portal.
+  poly([-145,-230,145,-230,160,125,-160,125],'#10293d');
+  for(let i=0;i<9;i++){let x=-142+i*36;stroke([x,-230,x+12,125],'#35556a',1.5)}
+  const aura=ctx.createRadialGradient(0,-28,4,0,-28,150);
+  aura.addColorStop(0,'#c6ffff');aura.addColorStop(.2,'#65e5ffcc');aura.addColorStop(.55,'#217ab188');aura.addColorStop(1,'#15557700');
+  ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,-28,150,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<6;i++){ctx.save();ctx.translate(0,-28);ctx.rotate(t*(i%2?.13:-.09)+i*.85);ctx.beginPath();ctx.ellipse(0,0,75+i*6,54+i*4,.3,0,Math.PI*2);ctx.strokeStyle=i%2?'#80e7ff66':'#c1f7ff88';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+  const orb=ctx.createRadialGradient(-20,-48,8,0,-28,75);
+  orb.addColorStop(0,'#f0ffff');orb.addColorStop(.22,'#a8f7ff');orb.addColorStop(.5,'#1e8fcb');orb.addColorStop(.82,'#0a3c71');orb.addColorStop(1,'#06142e');
+  ctx.fillStyle=orb;ctx.beginPath();ctx.arc(0,-28,70,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(0,-28,69,0,Math.PI*2);ctx.clip();
+  for(let i=0;i<17;i++){let yy=-90+i*8;stroke([-90+Math.sin(i*9+t*.3)*45,yy,90+Math.cos(i*7+t*.3)*35,yy+Math.sin(i)*30],'#c4faff88',i%3+1)}
+  ctx.restore();
+  // Giant guardian statues flanking the sacred approach.
+  for(const side of [-1,1]){
+   ctx.save();ctx.scale(side,1);
+   poly([185,-430,390,-430,415,-270,360,-175,380,250,180,250,202,-170,170,-260],'#071725');
+   poly([196,-410,362,-410,382,-265,345,-200,358,226,201,226,219,-200,187,-270],'#142b3a');
+   poly([220,-352,332,-352,343,-235,316,-199,318,-55,240,-55,243,-199,213,-235],'#203949');
+   poly([235,-332,319,-332,322,-258,302,-236,300,-185,254,-185,252,-236,231,-258],'#0b1d2c');
+   poly([222,-171,335,-171,351,-48,327,28,240,28,210,-48],'#203443');
+   poly([234,-164,322,-164,333,-55,313,-10,247,-10,223,-55],'#344958');
+   poly([254,-240,300,-240,304,-216,288,-204,267,-204,251,-216],'#344858');
+   poly([258,-226,296,-226,288,-218,266,-218],'#061624');
+   poly([205,-75,241,-95,254,45,226,135,201,112],'#102635');
+   poly([321,-95,352,-75,351,112,328,135,305,45],'#102635');
+   poly([245,14,310,14,325,230,224,230],'#0a1d2c');
+   stroke([209,-268,227,-369,342,-369],'#547387',3);
+   stroke([224,-167,243,-143,310,-143,330,-167],'#688092',2);
+   ctx.restore();
+  }
+  // Monumental stone floor, steps, cracks and wet reflections.
+  poly([-520,310,520,310,170,110,-170,110],'#0b2436');
+  for(let i=0;i<13;i++){let y=115+i*i*1.45;stroke([-175-i*24,y,175+i*24,y],'#5a829077',2+i*.25)}
+  for(let i=-7;i<=7;i++){stroke([i*18,115,i*55,320],'#40637855',1.5)}
+  for(let i=0;i<14;i++){let x=Math.sin(i*47)*450,y=180+Math.cos(i*13)*120;stroke([x,y,x+18,y+6,x+30,y-3],'#6c9aa566',1)}
+  const refl=ctx.createLinearGradient(0,100,0,320);refl.addColorStop(0,'#58d9ff77');refl.addColorStop(1,'#58d9ff00');poly([-15,120,15,120,65,320,-65,320],refl);
+  // Tiny lone hero silhouette emphasizes scale.
+  ctx.save();ctx.translate(0,125+Math.sin(t*2)*1.5);ctx.fillStyle='#06101c';
+  poly([-7,-22,7,-22,10,1,-10,1],'#0b1421');poly([-6,-35,6,-35,8,-22,-8,-22],'#101927');
+  ctx.beginPath();ctx.arc(0,-40,7,0,Math.PI*2);ctx.fill();
+  stroke([-5,0,-9,20],'#07101a',5);stroke([5,0,9,20],'#07101a',5);
+  stroke([10,-18,19,-6,26,-9],'#0b1421',4);stroke([26,-9,31,-28],'#b4d8e1',2);ctx.restore();
+  // Floating dust motes and gentle mist.
+  for(let i=0;i<72;i++){let x=Math.sin(i*49.7)*480,y=((i*79-t*(7+i%5))%680+680)%680-350;ctx.fillStyle=i%4?'#b1e7ff55':'#ffffff88';ctx.beginPath();ctx.arc(x,y, i%3===0?1.6:.8,0,Math.PI*2);ctx.fill()}
+  ctx.restore();
+  raf=requestAnimationFrame(draw)
+ }
+ raf=requestAnimationFrame(draw);
+}
+
 function openFight(){
  active=selected;const state=user.heroes?.[active]||{};
  $('hall').hidden=true;$('arena').hidden=false;monitor.style.display='block';
@@ -139,7 +237,7 @@ async function play(){
   const cached=read(localKey());
   if(cached?.rev===user.rev)Object.assign(user,await session('save',cached.state));
   write(localKey(),null);
-  rememberAccount();openFight()
+  rememberAccount();startIntro()
  }catch(e){
   $('message').textContent=problem(e);
   if(e.message==='auth'){serverReady=false;user=null;write(key,null);profile();mode(false)}else{serverReady=false;$('retry').hidden=false;profile()}
@@ -160,7 +258,7 @@ $('credentials').onsubmit=async e=>{
  try{
   user=await rpc('arena_enter',{p_name:nick,p_password:pw,p_create:creating,p_class:selected});
   serverReady=true;$('pass').value='';$('message').textContent='';rememberAccount();profile();
-  if(creating)openFight()
+  if(creating)startIntro()
  }catch(e){
   $('message').textContent=problem(e);
   if(e.message==='exists'){mode(false);$('message').textContent=problem(e)}
