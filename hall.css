@@ -1,0 +1,43 @@
+[hidden]{display:none!important}
+#hall{height:100dvh;overflow:auto;display:flex;text-align:center;background:radial-gradient(ellipse at 50% 30%,#1a2c3a90,transparent 63%),linear-gradient(155deg,#090e1b,#0d1019 49%,#090912);position:relative;isolation:isolate}
+#hall:before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-conic-gradient(from 15deg at 50% 33%,#6588ab09 0deg,transparent 4deg,transparent 15deg);mask-image:linear-gradient(#000,transparent 82%)}
+.wrap{width:min(92%,780px);margin:auto;padding:24px 0}
+.brand{font:clamp(29px,5vw,54px) Georgia;letter-spacing:.14em;color:#ffe4ac;text-shadow:0 2px 18px #ffb45b38}
+.brand span{font-size:.52em;color:#dfa958;vertical-align:middle;margin:0 .25em}
+.rule{font:11px system-ui;color:#c2b08e;display:flex;align-items:center;gap:16px;justify-content:center;letter-spacing:4px;margin:10px 0 23px}
+.rule:before,.rule:after{content:'';width:20%;height:1px;background:linear-gradient(90deg,transparent,#936942)}
+.rule:after{transform:rotate(180deg)}
+#classes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:4px 0 18px;border-radius:48% 48% 10px 10px / 22% 22% 10px 10px;border:1px solid #72624b;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--t) 17%,transparent),transparent 69%),#0c131e;transition:.22s}
+.card:before{content:"";position:absolute;inset:5px;border:1px solid #c8a76840;border-radius:inherit;pointer-events:none}
+.card:after{content:"";position:absolute;top:17%;width:62%;aspect-ratio:1;border:1px dashed var(--t);outline:1px solid var(--t);outline-offset:6px;border-radius:50%;opacity:.19;z-index:-1}
+.card[aria-pressed=true],.card:hover{border-color:var(--t);box-shadow:inset 0 0 38px color-mix(in srgb,var(--t) 22%,transparent),0 0 20px #0004;transform:translateY(-4px)}
+.card[aria-pressed=true]:before{border-color:var(--t);opacity:.5}
+.card canvas{width:100%;height:auto;max-height:29vh;object-fit:contain;pointer-events:none}
+.card strong{color:#ffecd1;font:clamp(18px,3vw,29px) Georgia}
+.card span{color:var(--t);font-size:13px;margin-top:6px}
+.card small{letter-spacing:0;color:#b4bdcc;text-transform:none;margin-top:6px}
+.card small:empty{display:none}
+#spec{color:#e3d6bc;font-size:15px;min-height:22px;margin:18px 0 22px}
+.tabs{display:flex;justify-content:center;gap:18px}
+.tabs button,#logout{border:none;border-bottom:2px solid transparent;color:#aeb7c5;background:none;padding:7px 12px;min-height:36px;border-radius:0;font-size:15px}
+.tabs button[aria-pressed=true]{color:#ffdb90;border-color:#ebb667}
+form,#profile{display:flex;align-items:flex-end;gap:12px;justify-content:center;margin-top:15px}
+#profile{align-items:center;flex-wrap:wrap}#who{color:#ead7af;overflow-wrap:anywhere}
+label{display:flex;flex-direction:column;gap:6px;text-align:left;color:#d0c6b3;font:13px system-ui;min-width:0}
+input,.primary{height:46px;border-radius:6px;padding:0 15px;font-size:16px}
+input{width:100%;color:white;background:#060a13;border:1px solid #485160;user-select:text}
+input:focus{outline:1px solid #e6b56b}
+.primary{background:linear-gradient(#ffe0a1,#c28a45);font-weight:650;color:#271b12;border:1px solid #ffdf99;min-width:182px}
+button:disabled{opacity:.6}
+#message{min-height:21px;margin-top:12px;color:#ffb98d}
+#back{min-height:28px;padding:3px 8px;margin-top:6px;font-size:12px}
+#sync{font-size:11px;color:#b9cfc6}
+#level{overflow:hidden;display:block;text-overflow:ellipsis;max-width:39vw;white-space:nowrap}
+@media(max-width:650px){
+.wrap{width:96%;padding:18px 0}#classes{gap:5px}.card{padding:6px 0 13px}.card span,.card small{font-size:11px}
+#spec{font-size:13px;margin:14px auto;max-width:95%}
+form,#profile{display:grid;max-width:360px;margin:12px auto 0;padding:0 12px;grid-template-columns:1fr;gap:10px}
+.rule{margin:10px 0 18px}#sync{font-size:10px}#wave{top:105px}#loot{top:150px}
+}
+@media(max-height:500px){.wrap{padding:8px 0}.brand{font-size:22px}.rule{margin:4px 0 8px}.card canvas{max-height:23vh}.card strong{font-size:17px}.card span{margin:0}.card{padding:0 0 8px}#spec{margin:6px 0}form,#profile{margin-top:5px}#wave{top:10px}}

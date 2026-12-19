@@ -1,0 +1,138 @@
+const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
+const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
+import mage from './mage.js';
+import archer from './archer.js';
+import warrior from './warrior.js';
+const $=id=>document.getElementById(id),classes={mage,archer,warrior};
+const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
+const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
+const cards=[...document.querySelectorAll('.card')];
+let selected='mage',creating=true,user=null,battle=null,busy=false,pending=null,last='',active='',timer;
+const key='ash.arena.session.v1';
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+function write(k,v){try{if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch{}}
+const localKey=()=>key+'.'+user.name.toLowerCase()+'.'+active;
+const portraits=cards.map(b=>classes[b.dataset.key](b.querySelector('canvas')));
+function animate(t){
+ if(battle)return;
+ portraits.forEach((draw,i)=>draw(t/1000,selected===cards[i].dataset.key));
+ requestAnimationFrame(animate)
+}
+const messages={exists:'Ник занят. Войди в аккаунт или выбери другой ник.',invalid:'Проверь ник и пароль.',format:'Проверь ник и длину пароля.',auth:'Сессия закончилась. Войди снова.',wait:'Слишком много попыток. Подожди две минуты.',conflict:'Прогресс изменился в другой вкладке. Обнови страницу.'};
+async function rpc(fn,body,keepalive=false){
+ const response=await fetch(ACCOUNT_RPC+fn,{method:'POST',headers:{apikey:ACCOUNT_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive,signal:AbortSignal.timeout(14000)});
+ if(!response.ok)throw Error('network');
+ const result=await response.json();
+ if(result.error)throw Error(result.error);
+ return result
+}
+function session(op,state=null){
+ return rpc('arena_session',{p_name:user.name,p_token:user.token,p_op:op,p_rev:user.rev,p_class:active||null,p_state:state},op==='save')
+}
+function choose(k){
+ selected=k;
+ for(const b of cards){
+  const id=b.dataset.key,h=user?.heroes[id];
+  b.setAttribute('aria-pressed',String(id===k));
+  b.querySelector('small').textContent=user?h?'Ур. '+(h.level||1)+' · ◆ '+(h.gold||0):'Новый герой':''
+ }
+ $('spec').textContent=specs[k];
+ $('play').textContent=user?.heroes[k]?'Продолжить бой':'Создать героя';
+ $('submit').textContent=creating?'Создать героя':'Войти';
+ if(user)write(key,{name:user.name,token:user.token,selected})
+}
+function mode(create){
+ creating=create;$('message').textContent='';
+ $('register').setAttribute('aria-pressed',String(create));$('enter').setAttribute('aria-pressed',String(!create));
+ $('pass').autocomplete=create?'new-password':'current-password';choose(selected)
+}
+function profile(){
+ $('profile').hidden=!user;$('login').hidden=!!user;
+ $('who').textContent=user?.name||'';choose(selected)
+}
+function lock(value){
+ busy=value;
+ document.querySelectorAll('#hall button,#hall input').forEach(el=>el.disabled=value)
+}
+function problem(e){return messages[e.message]||'Сервер недоступен. Попробуй ещё раз.'}
+function openFight(){
+ active=selected;const state=user.heroes[active]||{};
+ $('hall').hidden=true;$('arena').hidden=false;
+ battle=classes[active](null,state,user.name);
+ document.title='AshRealm · '+labels[active];
+ $('back').onclick=leave;
+ last='';save();timer=setInterval(save,12000)
+}
+async function save(){
+ if(!battle||!user)return;
+ const state=battle.snapshot(),str=JSON.stringify(state);
+ if(str===last||pending)return pending;
+ const k=localKey();
+ write(k,{rev:user.rev,state});
+ $('sync').textContent='Сохраняю…';
+ pending=session('save',state).then(data=>{
+  Object.assign(user,data);last=str;write(k,null);
+  $('sync').textContent='Сохранено'
+ }).catch(e=>{
+  $('sync').textContent=messages[e.message]?'Нужен вход':'Нет связи';
+  if(messages[e.message])$('message').textContent=problem(e)
+ }).finally(()=>pending=null);
+ return pending
+}
+async function leave(){
+ if(!battle||$('back').disabled)return;
+ $('back').disabled=true;clearInterval(timer);battle.stop();
+ await pending;await save();
+ if(last!==JSON.stringify(battle.snapshot())&&!$('message').textContent)$('message').textContent='Нет связи. Прогресс сохранён на устройстве.';
+ battle=null;$('arena').replaceChildren();$('arena').hidden=true;$('hall').hidden=false;
+ document.title='AshRealm · Выбор героя';profile();requestAnimationFrame(animate)
+}
+async function play(){
+ if(!user||busy)return;
+ active=selected;lock(true);$('message').textContent='';
+ try{
+  Object.assign(user,await session('read'));
+  const cached=read(localKey());
+  if(cached?.rev===user.rev)Object.assign(user,await session('save',cached.state));
+  write(localKey(),null);
+  openFight()
+ }catch(e){
+  $('message').textContent=problem(e);
+  if(e.message==='auth'){user=null;write(key,null);profile();mode(false)}
+ }finally{lock(false)}
+}
+cards.forEach(b=>b.onclick=()=>choose(b.dataset.key));
+$('enter').onclick=()=>mode(false);$('register').onclick=()=>mode(true);
+$('play').onclick=play;
+$('credentials').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const nick=$('nick').value.trim(),pw=$('pass').value;
+ if(!/^[а-яёіїєґa-z0-9_-]{3,18}$/iu.test(nick)){$('message').textContent='Ник от 3 до 18 символов. Буквы, цифры, дефис и нижнее подчёркивание.';return}
+ if([...pw].length<8||new TextEncoder().encode(pw).length>72){$('message').textContent='Пароль от 8 символов до 72 байт.';return}
+ lock(true);$('message').textContent='Подключение…';
+ try{
+  user=await rpc('arena_enter',{p_name:nick,p_password:pw,p_create:creating,p_class:selected});
+  $('pass').value='';$('message').textContent='';profile();
+  if(creating)openFight()
+ }catch(e){$('message').textContent=problem(e)}finally{lock(false)}
+};
+$('logout').onclick=async()=>{
+ if(!user||busy)return;lock(true);
+ try{await session('logout')}catch(e){if(e.message!=='auth'){$('message').textContent=problem(e);lock(false);return}}
+ if(read(key)?.token===user.token)write(key,null);
+ user=null;profile();mode(false);lock(false)
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('pagehide',()=>save());
+mode(true);requestAnimationFrame(animate);
+const cached=read(key);
+if(cached?.token){
+ lock(true);user=cached;
+ try{
+  Object.assign(user,await session('read'));
+  selected=Object.hasOwn(classes,cached.selected)?cached.selected:'mage';profile()
+ }catch(e){
+  if(e.message==='auth')write(key,null);
+  user=null;mode(false);$('message').textContent=problem(e)
+ }finally{lock(false)}
+}

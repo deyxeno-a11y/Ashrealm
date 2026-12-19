@@ -1,22 +1,16 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AshRealm · Следопыт</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#060910;color:#fff1d7;font:14px system-ui;overflow:hidden;user-select:none}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header,footer,#wave,#loot,#notice{position:absolute;pointer-events:none;text-shadow:0 2px 4px black}header{top:0;left:0;right:0;padding:22px 3vw 55px;background:linear-gradient(#05060cf5,transparent);display:flex;justify-content:space-between;align-items:start}h1{font:23px Georgia;margin:3px 0 7px}small{font:11px system-ui;letter-spacing:2px;color:#e4b77c;text-transform:uppercase}#stats{text-align:right;line-height:1.7;color:#cccfdf;font-variant-numeric:tabular-nums}strong{color:#ffd588;font-size:17px}#wave{top:25px;width:100%;text-align:center;letter-spacing:3px;font:18px Georgia}#wave div{color:#bfbed5;letter-spacing:1px;font:12px system-ui;margin-top:5px}#bar{height:4px;background:#2f303a;width:min(220px,30vw)}#xp{height:100%;background:#ffbc62;box-shadow:0 0 8px orange}#loot{right:3vw;top:116px;text-align:right;font-size:13px}#loot div{margin-bottom:7px}#notice{width:100%;text-align:center;bottom:124px;color:#ffde91;font:20px Georgia}
-footer{bottom:0;width:100%;padding:42px 5px max(17px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#05060cf5);display:flex;gap:9px;justify-content:center;align-items:center}
-button{position:relative;pointer-events:auto;cursor:pointer;color:#fff1d7;background:linear-gradient(#211e26,#0b0c14);border:1px solid #836549;border-radius:8px;font:13px system-ui;padding:8px 12px;min-height:48px;touch-action:manipulation}button:hover{border-color:#ffda97}button:active{transform:scale(.95)}button.on{background:linear-gradient(#49301e,#211713);color:#ffda97;border-color:#e3aa5e}button b{display:block;font:26px Georgia;color:var(--c);text-shadow:0 0 14px currentColor;margin-bottom:4px}button i{position:absolute;bottom:0;left:5%;height:3px;background:var(--c);box-shadow:0 0 9px var(--c);width:90%}button em{position:absolute;top:4px;right:5px;font:11px system-ui}.skill{min-width:94px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--c) 23%,#100e16),#090b13);border-color:color-mix(in srgb,var(--c) 50%,#12111a)}
-@media(max-width:680px){header{padding-top:14px}h1{font-size:17px}small{font-size:9px;letter-spacing:1px}#stats,#loot{font-size:11px}strong{font-size:14px}#wave{top:83px;font-size:15px}#loot{top:130px}footer{gap:4px}button,.skill{padding:6px 4px;font-size:11px;min-width:0}.skill{width:20vw}button b{font-size:22px}#notice{bottom:100px;font-size:16px}}
-@media(max-height:510px){header{padding-top:6px}#wave{top:10px}footer{padding:0 5px 4px}button,.skill{min-height:32px;padding:4px 9px;font-size:11px}button b{display:inline;font-size:16px;margin-right:5px}button em{display:none}#notice{bottom:45px}#loot{top:72px}}
-.skill svg{vertical-align:middle;filter:drop-shadow(0 0 5px currentColor)}@media(max-width:390px){.skill{font-size:10px;padding-inline:0}}@media(max-height:510px){.skill svg{width:20px;height:20px}}</style>
-<canvas id="field"></canvas>
-<header><div><small id="level">AshRealm</small><h1>Следопыт</h1><div id="bar"><div id="xp"></div></div></div><div id="stats"></div></header>
+export default function create(portrait,state,nickname){
+ if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
+<header><div><small id="level">AshRealm</small><h1>Следопыт</h1><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <span id="sync"></span></div><div id="stats"></div></header>
 <div id="wave"></div><div id="loot"></div><div id="notice"></div>
 <footer><button class="on" id="auto">Авто ✓</button>
 <button class="skill" title="9 стрел широким веером" style="--c:#7ce4b4"><b><svg width="30" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 27V4m-4 5 4-5 4 5M16 27 3 10m0 6v-6l6 1M16 27 29 10m-6 1 6-1v6"/></svg></b>Веер стрел<i></i><em></em></button>
 <button class="skill" title="Три залпа по 10 стрел" style="--c:#ffc871"><b><svg width="30" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 4 4 22m-2-6 2 6 5-3M19 7l-7 21m-2-6 2 6 5-3M29 4l-6 18m-2-6 2 6 5-3"/></svg></b>Дождь стрел<i></i><em></em></button>
 <button class="skill" title="Пробивной выстрел сквозь всех врагов на линии" style="--c:#ff9270"><b><svg width="30" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2 24 29 7l-4 8m4-8-9 1M4 17l9-6M12 25l9-6M3 21l6-4"/></svg></b>Пробой<i></i><em></em></button>
 <button id="pause" aria-label="Пауза">Ⅱ</button></footer>
-<script>
+`;
+ 
 'use strict';
-const $=id=>document.getElementById(id),canvas=$('field'),bg=document.createElement('canvas'),buttons=[...document.querySelectorAll('.skill')];
+const $=id=>document.getElementById(id),canvas=portrait||$('field'),bg=document.createElement('canvas'),buttons=[...document.querySelectorAll('.skill')];
 let c=canvas.getContext('2d'),W,H,X,Y,S,ratio,seed=17;
 const pi=Math.PI,tau=2*pi,rand=Math.random,R=n=>rand()*n,cr=()=>((seed=seed*16807%2147483647)/2147483647);
 function path(p){c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}
@@ -65,7 +59,7 @@ function resize(){
  const shade=c.createRadialGradient(0,0,100,0,0,Math.max(350,w*.63,h*.62));shade.addColorStop(0,'#03051000');shade.addColorStop(1,'#02030cee');c.fillStyle=shade;c.fillRect(-w,-h,2*w,2*h);
  c=canvas.getContext('2d');if(paused)draw()
 }
-addEventListener('resize',resize);
+
 let time=0,auto=true,paused=false,kills=0,gold=0,level=1,xp=0,wave=0,left=0,spawnAt=0,nextWave=0,shake=0,banner=0,bonus=0,streak=0,lastKill=-5;
 let mobs=[],fx=[],sparks=[],drops=[],feed=[],bolts=[],events=[];
 const skills=[2.6,5.6,4.2],ready=[.42,1.5,3.36],colors=['#7ce4b4','#ffc871','#ff9270'],rarity=['#ffc763','#68e2ff','#de92ff','#ff9e42'];
@@ -358,21 +352,36 @@ function draw(){
 }
 let uiAt=0;
 function ui(){
- $('level').textContent='AshRealm  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
+ $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong>◆ '+gold+'</strong> золота<br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
  $('wave').innerHTML=(paused?'ПАУЗА':wave%3?'ВОЛНА '+wave:'БОСС · '+wave)+'<div>'+(time-lastKill<1.6&&streak>=3?'Серия ×'+streak:'Осталось '+(left+mobs.length))+'</div>';
  $('notice').textContent=time>banner?'':$('notice').textContent;
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
  buttons.forEach((b,i)=>{let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/skills[i])*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
-buttons.forEach((b,i)=>b.onclick=()=>cast(i));
+if(portrait){
+  return (now,selected)=>{
+   time=now;
+   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,420,380);
+   c.setTransform(2.85,0,0,2.85,186,224);
+   aim=-.22+.065*Math.sin(now*2);action=selected?{i:-1,start:now-(.23+.08*Math.sin(now*2)),duration:.48}:null;ranger();
+  }
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>cast(i));
 $('auto').onclick=()=>{auto=!auto;if(!auto){for(const i of queue)ready[i]=time;queue.length=0;}$('auto').textContent=auto?'Авто ✓':'Авто ✕';$('auto').classList.toggle('on',auto)};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';ui()};
 let last=0;
 function loop(now){
  const dt=last?Math.min(.16,(now-last)/1000):0;last=now;
  if(!paused){const steps=Math.max(1,Math.ceil(dt/.034));for(let k=0;k<steps;k++)step(dt/steps);draw();if(time>=uiAt){ui();uiAt=time+.09}}
- requestAnimationFrame(loop)
+ frame=requestAnimationFrame(loop)
 }
-resize();start();shoot();ui();requestAnimationFrame(loop);
-</script></html>
+
+ let frame;
+ const num=(key,min=0)=>Number.isFinite(state[key])?Math.max(min,state[key]):min;
+ level=num('level',1);xp=num('xp');bonus=num('bonus');kills=num('kills');gold=num('gold');wave=num('wave',1)-1;
+ $('field').setAttribute('aria-label','Арена');
+ addEventListener('resize',resize);
+ resize();start();ui();frame=requestAnimationFrame(loop);
+ return {snapshot:()=>({level,xp,bonus,kills,gold,wave}),stop(){cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
+}
