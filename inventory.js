@@ -51,6 +51,7 @@ function wear(id){
 }
 function profileLine(i){
  let line=field('#gearLine'),on=equipped(i),owned=town.pack.includes(i),id=town.worn[i]??i
+ if(mage&&i===5&&on){line.innerHTML='<div><small>Оружие · Надето</small><h2>'+itemData(id).name+'</h2></div><div><small>'+goldCoinIcon+town.gold+' золота</small><button type="button">Инвентарь</button></div>';line.querySelector('button').onclick=()=>{sheet.close();bag(id)};return}
  let {name,cost,bonus}=itemData(id)
  line.innerHTML='<div><small>'+slotNames[i]+' · '+(on?'Надето':owned?'В сумке':'В продаже')+'</small><h2>'+name+'</h2><span>'+bonus+'</span></div><div><small>'+goldCoinIcon+town.gold+' золота</small><button>Инвентарь</button> <button>'+(on?'Снять':owned?'Надеть':'Купить · '+cost)+'</button></div>'
  let [open,action]=line.querySelectorAll('button')
