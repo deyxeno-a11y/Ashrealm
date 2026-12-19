@@ -75,12 +75,13 @@ export function exchangeEligible(g,a){
  return !!a && typeof a.uid==='string' && a.slot!=='Материал' && ['staff','bow','sword','body','head','hands','feet','belt','neck','ring','ear'].includes(a.icon);
 }
 export function exchangeAvailable(g,a){return exchangeEligible(g,a)&&!Object.values(g.worn).some(x=>x?.uid===a.uid)}
+export function exchangeItemLevel(a){return Math.max(1,Math.min(45,Number(a.minLevel)||[1,5,15,25][a.tier||0]||1))}
 export function exchangeOdds(items){
  const base=[75,19,4.8,1,0.18,0.02],best=[30,25,20,15,8,2];
  const score=items.reduce((sum,a)=>{
   const rank=Math.max(0,exchangeRarities.indexOf(a.rarity||'white'));
-  return sum+Math.min(5,rank+(rank===0?Math.min(3,Math.max(0,a.tier||0))*.12:0)+qualityPercent(a)/25*.8);
- },0)/30;
+  return sum+rank*.7+(exchangeItemLevel(a)-1)/44*1.4+qualityPercent(a)/25*.8;
+ },0)/34.2;
  // Increasing rarity/quality raises all five non-white probabilities.
  return base.map((p,i)=>p+(best[i]-p)*Math.min(1,Math.max(0,score)));
 }
