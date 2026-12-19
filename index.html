@@ -25,8 +25,8 @@
 <button class="primary" id="submit">Создать героя</button>
 </form>
 </div>
-<div id="profile" hidden><div id="who"></div><button class="primary" id="play">Начать бой</button><button id="logout">Выйти из аккаунта</button></div>
-<div id="message" role="status" aria-live="polite"></div>
+<div id="profile" hidden><button type="button" id="who" title="Выбор персонажа"></button><button type="button" id="accountHeroes" hidden>Выбрать персонажа</button><button class="primary" id="play">Начать бой</button><button id="logout">Выйти из аккаунта</button></div>
+<div id="message" role="status" aria-live="polite"></div><button id="retry" type="button" hidden>↻ Повторить подключение</button>
 </div></main>
 <dialog id="sheet" class="character-window" aria-labelledby="sheetTitle"><article class="character-panel">
 <div class="character-top"><div><small class="character-eyebrow">ASH ✦ REALM / ГЕРОЙ</small><h2 id="sheetTitle"></h2><p id="sheetXP"></p></div><button type="button" aria-label="Закрыть окно персонажа" id="dismiss">×</button></div>
