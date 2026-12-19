@@ -138,7 +138,7 @@ let ashStoryPending=false;
 let miniBossActive=false;
 function miniBossTrial(){miniBossActive=true;trial()}
 let wolfHuntActive=false,wolfBiteAt=-10,wolfTrailStep=0,wolfTrailTransition=false;
-function wolfTrial(){if(town.quest!==13)return;wolfHuntActive=true;wolfTrailStep=Math.min(2,(town.questMaterials||{}).leather||0);trial()}
+function wolfTrial(){if(town.quest!==13)return;if((town.questMaterials||{}).leather>=3){starterQuestTalk('Кузница');return}wolfHuntActive=true;wolfTrailStep=Math.min(2,(town.questMaterials||{}).leather||0);trial()}
 function trial(){
  battleAuto=false;wolfBiteAt=-10;wolfTrailTransition=false;
  if(town.quest!==2)miniBossActive=false;
@@ -162,7 +162,7 @@ function moves(){
  if(!life||!enemy){
  battleAuto=false;
  if(life&&!wolfHuntActive){town.gold+=10;keepTown()}
- if(life&&wolfHuntActive&&town.quest===13){town.questMaterials=town.questMaterials||{};town.questMaterials.leather=Math.min(3,(town.questMaterials.leather||0)+1);town.xp+=12;keepTown()}
+ if(life&&wolfHuntActive&&town.quest===13){town.questMaterials=town.questMaterials||{};const before=town.questMaterials.leather||0;town.questMaterials.leather=Math.min(3,before+1);if(town.questMaterials.leather>before)gainTownXP(wolfXP);keepTown()}
  if(life&&wolfHuntActive&&town.quest===13){
    const collected=town.questMaterials.leather;
    if(collected<3){
@@ -175,9 +175,9 @@ function moves(){
     return;
    }
   }
-  if(life&&miniBossActive&&town.quest===2){town.quest=3;town.gold+=20;town.xp+=30;town.ashEchoSeen=false;ashStoryPending=true;keepTown()}
- if(life&&town.quest===5){town.quest=6;keepTown()}
- say(wolfHuntActive?(life?'Молодой волк повержен · +1 обрезок кожи':'Волк одолел тебя') :miniBossActive?(life?'Страж алтаря повержен':'Страж алтаря победил'):(life?'Тень рассеялась':'Тень победила'),wolfHuntActive?(life?'Кожа добыта: '+((town.questMaterials||{}).leather||0)+' / 3 · +12 опыта.':'Вернись на опушку и попробуй снова.') :miniBossActive?(life?'Пепельная печать погасла. Портал возвращения открыт. Награда: 20 золота и 30 опыта.':'Сила алтаря отбрасывает тебя назад. Попробуй ещё раз.'):'Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота':''))
+  if(life&&miniBossActive&&town.quest===2){finishIntroQuest(2);town.gold+=20;town.ashEchoSeen=false;ashStoryPending=true;keepTown()}
+ const storyWin=life&&town.quest===5;if(storyWin){finishIntroQuest(5);keepTown()}
+ say(wolfHuntActive?(life?'Молодой волк повержен · +1 обрезок кожи':'Волк одолел тебя') :miniBossActive?(life?'Страж алтаря повержен':'Страж алтаря победил'):(life?'Тень рассеялась':'Тень победила'),wolfHuntActive?(life?'Кожа добыта: '+((town.questMaterials||{}).leather||0)+' / 3 · +'+wolfXP+' опыта.':'Вернись на опушку и попробуй снова.') :miniBossActive?(life?'Пепельная печать погасла. Портал возвращения открыт. Награда: 20 золота и '+introXP[2]+' опыта.':'Сила алтаря отбрасывает тебя назад. Попробуй ещё раз.'):'Испытание завершено за '+turn+' ходов.'+(life?'  +10 золота'+(storyWin?' · +'+introXP[5]+' опыта':''):''))
  if(!life)button('Повторить бой',wolfHuntActive?wolfTrial:miniBossActive?miniBossTrial:trial);
  
  button('В Вальдхейм',()=>{miniBossActive=false;wolfHuntActive=false;home();if(ashStoryPending){ashStoryPending=false;showAshEcho()}});return

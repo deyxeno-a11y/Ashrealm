@@ -36,10 +36,10 @@ const field=sel=>sheet.querySelector(sel)
 field('button').onclick=()=>sheet.close()
 const unit=i=>i>=6?'%':''
 function showHero(index=5){
- const s=stats()
+ const s=stats(), progress=townProgress()
  field('#playerName').textContent=heroName+' · '+classes[+mage]
  field('#might').innerHTML='<small>Боевая мощь</small>✦ '+s.power
- field('.attributes').innerHTML='<div class="lvl">Уровень 1 <small>'+town.xp+' / 120 опыта</small></div><div class="progress"><i style="width:'+town.xp/1.2+'%"></i></div>'+labels.map((l,i)=>({l,i})).filter(({i})=>!(mage&&i===2)).map(({l,i})=>'<div class="stat"><span>'+l+'</span><b>'+(s.values[i]>s.base[i]?'<em>+'+(s.values[i]-s.base[i])+unit(i)+'</em> ':'')+s.values[i]+unit(i)+'</b></div>').join('')
+ field('.attributes').innerHTML='<div class="lvl">Уровень '+progress.level+' <small>'+progress.current+' / '+progress.needed+' опыта</small></div><div class="progress"><i style="width:'+progress.percent+'%"></i></div>'+labels.map((l,i)=>({l,i})).filter(({i})=>!(mage&&i===2)).map(({l,i})=>'<div class="stat"><span>'+l+'</span><b>'+(s.values[i]>s.base[i]?'<em>+'+(s.values[i]-s.base[i])+unit(i)+'</em> ':'')+s.values[i]+unit(i)+'</b></div>').join('')
  let slots=field('.slots');slots.replaceChildren()
  slotNames.forEach((name,i)=>{
  let b=document.createElement('button'),active=equipped(i)

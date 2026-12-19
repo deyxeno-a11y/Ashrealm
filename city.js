@@ -1,4 +1,30 @@
 let town
+// XP is cumulative. The complete introductory chain grants exactly 960 XP (level 9).
+const introXP=[35,45,65,40,45,45,60,35,35,35,35,35,35,24,50,35,55,45,45,45,80], wolfXP=12, oathXP=40, lessonXP=80, xpPerLevel=120;
+function townProgress(total=town.xp){
+ const xp=Math.max(0,Math.floor(Number(total)||0)), level=1+Math.floor(xp/xpPerLevel), current=xp% xpPerLevel;
+ return {level,current,needed:xpPerLevel,percent:current/xpPerLevel*100};
+}
+function milestoneXP(q,lesson=false,leather=0){
+ const phase=Math.max(0,Math.min(21,Number(q)||0));
+ return introXP.slice(0,phase).reduce((a,b)=>a+b,0)+(phase>13?3:phase===13?Math.max(0,Math.min(3,leather)):0)*wolfXP+(q>=22?oathXP+(lesson?lessonXP:0):0);
+}
+function migrateTownXP(){
+ if(town.progressionVersion===1)return;
+ // Previous saves used a fixed level-1 display. Restore XP from already completed quests.
+ town.xp=milestoneXP(town.quest,town.flameLesson,(town.questMaterials||{}).leather||0);
+ town.progressionVersion=1;
+ keepTown();
+}
+function refreshTownProgress(){
+ const progress=townProgress();
+ hero.textContent=heroName+' · Ур. '+progress.level;
+ const bar=document.querySelector('#xp');
+ if(bar){bar.title='Уровень '+progress.level+' · '+progress.current+' / '+progress.needed+' опыта';bar.querySelector('span').style.width=progress.percent+'%'}
+}
+function gainTownXP(amount){town.xp+=amount;refreshTownProgress()}
+function finishIntroQuest(q){if(town.quest!==q)return false;town.quest=q+1;gainTownXP(introXP[q]);return true}
+function withQuestXP(step,q){return {...step,xp:introXP[q],reward:step.reward+' · '+introXP[q]+' опыта'}}
 const goldCoinIcon="<span class=\"goldCoin\" role=\"img\" aria-label=\"Золотая монета\"><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"goldCoinMetal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff2b6\"/><stop offset=\".38\" stop-color=\"#dba54a\"/><stop offset=\".7\" stop-color=\"#986020\"/><stop offset=\"1\" stop-color=\"#f3ce78\"/></linearGradient></defs><circle cx=\"24\" cy=\"24\" r=\"21\" fill=\"#724319\" stroke=\"#f7d88c\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"24\" r=\"18\" fill=\"url(#goldCoinMetal)\" stroke=\"#a36c2c\" stroke-width=\"1.5\"/><circle cx=\"24\" cy=\"24\" r=\"14\" fill=\"none\" stroke=\"#fff0b1\" stroke-width=\"1.5\"/><path d=\"M24 11L27.8 19.8 37 24 27.8 28.2 24 37 20.2 28.2 11 24 20.2 19.8Z\" fill=\"#7b4b1c\" stroke=\"#ffe6a0\" stroke-width=\"1.2\"/><circle cx=\"24\" cy=\"24\" r=\"3\" fill=\"#ffe8a1\"/></svg></span>";
 function keepTown(){try{localStorage.setItem('wald.v1.'+heroName,JSON.stringify(town))}catch{chapter.textContent='Без сохранения'}}
 function panel(title,body,label,fn){
@@ -22,7 +48,7 @@ function questCompletion(step){
  if(id===undefined)return '<p>Получено: '+step.reward+'.</p>';
  const item=itemData(id),equippedPower=stats().power,withItem=stats({...town.worn,[item.slot]:id}).power;
  const gain=Math.max(0,withItem-equippedPower);
- return questRewardBox({item:id,reward:item.name},true)+'<p class="questPowerGain">✦ Боевая мощь при экипировке: <strong>+'+gain+'</strong></p>'+
+ return questRewardBox({item:id,reward:item.name+(step.xp?' · '+step.xp+' опыта':'')},true)+'<p class="questPowerGain">✦ Боевая мощь при экипировке: <strong>+'+gain+'</strong></p>'+
  '<p class="questEquipHint">'+(town.worn[item.slot]===id?'Предмет уже надет.':'Открой инвентарь, чтобы надеть предмет.')+'</p>';
 }
 // Introductory quests are claimed once, in order, and saved per character.
@@ -34,7 +60,7 @@ const introQuests=[
  {title:'Дорога за стенами',npc:'Таверна',who:'Мира',text:'«Бран дал тебе оружие, Лейла — защиту, а Селена — вопрос, на который ещё предстоит ответить.<br><br>Возьми мой дорожный плащ и последние монеты. За северными воротами начинается старая дорога к храму. Если услышишь колокол в тумане — не следуй за звуком вслепую».',reward:'Плащ путника и 30 золота',item:15,gold:30}
 ];
 function introTalk(npc){
- const q=town.quest,step=introQuests[q];
+ const q=town.quest,baseStep=introQuests[q],step=baseStep&&withQuestXP(baseStep,q);
  if(q===2)return false;
  if(!step||step.npc!==npc)return false;
  const openReward=()=>panel(step.who+' · '+step.title,step.text+questRewardBox(step),'Получить награду',()=>{
@@ -43,7 +69,7 @@ function introTalk(npc){
    if(!town.pack.includes(step.item)&&town.pack.length>=60){panel('Инвентарь заполнен','Освободи одну ячейку, чтобы забрать награду.',null);return}
    if(!town.pack.includes(step.item))town.pack.push(step.item)
   }
-  town.gold+=(step.gold||0);town.quest=q+1;keepTown();home();
+  town.gold+=(step.gold||0);finishIntroQuest(q);keepTown();home();
   if(step.item===12){panel('Бран · Искра в пепле','«Посох пробудился. Осколок в навершии тянет тебя к забытому святилищу. Там бродит Страж пепельного алтаря — первое испытание твоей магии».<br><br>Я открою древний переход. Победи стража и возвращайся в Вальдхейм.','Войти в портал',()=>miniBossTrial()) ;return}
   panel(step.who+' · Задание выполнено','Печать задания снята. Твой путь продолжается.'+questCompletion(step),'Продолжить',()=>{});
  });
@@ -72,10 +98,10 @@ function starterMaterialBox(step){return '<div class="questReward"><div class="q
 function starterMaterialName(key){return key==='leather'?'Обрезки кожи':'Кожаные ремешки'}
 function starterQuestTalk(npc){
  if(town.quest<7||town.quest>=17)return false;
- const q=town.quest,step=starterQuests[q-7];if(!step||step.npc!==npc)return false;
+ const q=town.quest,baseStep=starterQuests[q-7],step=baseStep&&withQuestXP(baseStep,q);if(!step||step.npc!==npc)return false;
  const resource=town.questMaterials||{};
  const has=resource[step.material]||0;
- if(step.hunt){panel('Бран · '+step.title,step.text+'<br><br>'+starterMaterialBox(step)+'<p>Собрано: '+has+' / '+step.amount+'</p>',has>=step.amount?'Вернуться к верстаку':'На опушку',()=>{if(town.quest!==q)return;if(has>=step.amount){town.quest=q+1;keepTown();home();panel('Бран · Кузница','«Отличная кожа. Теперь подойди к верстаку — сделаем перчатки».','Продолжить',()=>{})}else wolfTrial()});return true}
+ if(step.hunt){panel('Бран · '+step.title,step.text+'<br><br>'+starterMaterialBox(step)+'<p>Собрано: '+has+' / '+step.amount+'</p>',has>=step.amount?'Вернуться к верстаку':'На опушку',()=>{if(town.quest!==q)return;if(has>=step.amount){finishIntroQuest(q);keepTown();home();panel('Бран · Кузница','«Отличная кожа. Теперь подойди к верстаку — сделаем перчатки».<br><br>Получено: '+step.xp+' опыта.','Продолжить',()=>{})}else wolfTrial()});return true}
 
  const isCraft=step.craft!==undefined;
  const reward=step.item!==undefined?questRewardBox(step):isCraft?questRewardBox({item:step.craft,reward:step.reward}):step.material?starterMaterialBox(step):'<div class="questReward"><div class="questRewardInfo"><strong>'+step.reward+'</strong></div></div>';
@@ -92,18 +118,18 @@ function starterQuestTalk(npc){
   }
   const id=isCraft?step.craft:step.item;
   if(id!==undefined&&!town.pack.includes(id))town.pack.push(id);
-  town.quest=q+1;keepTown();home();
-  if(isCraft){panel('Бран · Кузнечный верстак','<div class="forgeAnimation" aria-label="Бран куёт снаряжение"><div class="forgeGlow"></div><div class="forgeSmoke"></div><div class="forgeHammerTool"><i></i></div><div class="forgeAnvil"><i></i></div><div class="forgeHotMetal"></div><div class="forgeSparks"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="forgeCaption">Ковка завершена</div></div><p>Бран завершил работу на верстаке.</p>'+questCompletion({item:id,reward:step.reward}),'Забрать изделие',()=>{});return}
-  panel(step.who+' · Задание выполнено',id!==undefined?questCompletion({item:id,reward:step.reward}):starterMaterialBox(step)+'<p>Получено: '+step.reward+'.</p>','Продолжить',()=>{});
+  finishIntroQuest(q);keepTown();home();
+  if(isCraft){panel('Бран · Кузнечный верстак','<div class="forgeAnimation" aria-label="Бран куёт снаряжение"><div class="forgeGlow"></div><div class="forgeSmoke"></div><div class="forgeHammerTool"><i></i></div><div class="forgeAnvil"><i></i></div><div class="forgeHotMetal"></div><div class="forgeSparks"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="forgeCaption">Ковка завершена</div></div><p>Бран завершил работу на верстаке.</p>'+questCompletion({item:id,reward:step.reward,xp:step.xp}),'Забрать изделие',()=>{});return}
+  panel(step.who+' · Задание выполнено',id!==undefined?questCompletion({item:id,reward:step.reward,xp:step.xp}):starterMaterialBox(step)+'<p>Получено: '+step.reward+'.</p>','Продолжить',()=>{});
  });
  return true;
 }
 // Chapter II: story-led novice training after the complete starter outfit.
 const noviceQuests=[
- {npc:'Храм',who:'Селена',title:'Голос под пеплом',text:'«Ты вернулся с дороги, но тень оставила след в твоей магии. Я слышу его даже здесь. Не бойся: сила без наставника опасна, но её можно научиться слышать».',reward:'40 опыта · 30 золота',xp:40,gold:30},
- {npc:'Кузница',who:'Бран',title:'Проводник искры',text:'«Посох ученика — только начало. Пепел в древесине откликается на твой огонь. Проверь рукоять и научись удерживать искру, не обжигая ладони».',reward:'40 опыта · 30 золота',xp:40,gold:30},
- {npc:'Таверна',who:'Мира',title:'История первого круга',text:'«Когда-то в Вальдхейме учеников проверяли не по происхождению, а по выдержке. Тот, кто не умеет слушать, не сможет управлять пламенем. Селена знает, где искать старый круг».',reward:'40 опыта · 30 золота',xp:40,gold:30},
- {npc:'Храм',who:'Селена',title:'Клятва пробуждённого',text:'«Ты пока не маг. Но ты уже сделал выбор: защищать, а не разрушать. Прими первую клятву ученика. Следующее испытание будет за стенами, когда круг вновь откроется».',reward:'60 опыта · 50 золота',xp:60,gold:50}
+ {npc:'Храм',who:'Селена',title:'Голос под пеплом',text:'«Ты вернулся с дороги, но тень оставила след в твоей магии. Я слышу его даже здесь. Не бойся: сила без наставника опасна, но её можно научиться слышать».',reward:'45 опыта · 30 золота',xp:45,gold:30},
+ {npc:'Кузница',who:'Бран',title:'Проводник искры',text:'«Посох ученика — только начало. Пепел в древесине откликается на твой огонь. Проверь рукоять и научись удерживать искру, не обжигая ладони».',reward:'45 опыта · 30 золота',xp:45,gold:30},
+ {npc:'Таверна',who:'Мира',title:'История первого круга',text:'«Когда-то в Вальдхейме учеников проверяли не по происхождению, а по выдержке. Тот, кто не умеет слушать, не сможет управлять пламенем. Селена знает, где искать старый круг».',reward:'45 опыта · 30 золота',xp:45,gold:30},
+ {npc:'Храм',who:'Селена',title:'Клятва пробуждённого',text:'«Ты пока не маг. Но ты уже сделал выбор: защищать, а не разрушать. Прими первую клятву ученика. Следующее испытание будет за стенами, когда круг вновь откроется».',reward:'80 опыта · 50 золота',xp:80,gold:50}
 ];
 function noviceRewardBox(step){
  const xpIcon='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="xpCrystal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5faff"/><stop offset=".45" stop-color="#74d6f4"/><stop offset="1" stop-color="#3864b9"/></linearGradient></defs><path d="M32 3L53 16 59 39 32 61 5 39 11 16Z" fill="#153d5b" stroke="#c5edff" stroke-width="2"/><path d="M32 7L49 19 53 37 32 54 11 37 15 19Z" fill="url(#xpCrystal)"/><path d="M32 7V54M15 19H49M11 37L32 7 53 37M11 37L32 54 53 37" fill="none" stroke="#e9fcff" stroke-width="1.8" opacity=".8"/><text x="32" y="40" font-size="15" font-weight="900" font-family="Arial,sans-serif" text-anchor="middle" fill="#123d6d" stroke="#e4faff" stroke-width=".6">XP</text></svg>';
@@ -153,6 +179,7 @@ function fireSanctum(){
  chapter.textContent='Круг Пепельной Клятвы';
  const d=document.querySelector('#district');if(!d)return;
  d.innerHTML='<div class="fireRealmHeader"><span>ГЛАВА II · КРУГ ПЕПЕЛЬНОЙ КЛЯТВЫ</span><strong>Святилище Первого Пламени</strong></div><div class="fireRealmLore">Ты прошёл через огонь и пепел. Теперь пламя ждёт твоего ответа.</div><button class="fireOathNpc" type="button"><span class="fireOathPortrait" style="display:block;overflow:hidden;flex:none">'+aeliraPortrait()+'</span><strong>Аэлира</strong><small>Хранительница Первого Пламени</small><em>Поговорить</em></button><div class="fireRealmFooter"><button type="button" id="fireHero">Герой</button><button type="button" id="fireBag">Инвентарь</button><button type="button" id="fireReturn">Вальдхейм</button></div>';
+ d.insertAdjacentHTML('beforeend','<div id="xp"><span></span></div>');refreshTownProgress();
  layoutSanctum();requestAnimationFrame(layoutSanctum);
  d.querySelector('.fireOathNpc').onclick=fireOathTalk;
  d.querySelector('#fireHero').onclick=()=>showHero();
@@ -274,7 +301,7 @@ function flamePractice(){
  spear.innerHTML='<svg viewBox="0 0 32 32"><path d="'+fireIcons[0]+'"/></svg>Огненное копьё';meteor.innerHTML='<svg viewBox="0 0 32 32"><path d="'+fireIcons[1]+'"/></svg>Метеоритный дождь';
  d.addEventListener('close',()=>{clearTimeout(timer);cancelAnimationFrame(frame);d.remove()},{once:true});d.querySelector('#lessonExit').onclick=()=>d.close();
  function cast(n){if(busy||stage!==n)return;busy=true;castAt=performance.now();spear.disabled=meteor.disabled=true;spear.classList.remove('ready');meteor.classList.remove('ready');const bolt=document.createElement('span');bolt.className=n===0?'lessonBolt':'lessonMeteor';target.append(bolt);bolt.style.display='none';if(typeof play==='function')play(n===0?440:110,.65);timer=setTimeout(()=>{bolt.remove();stage++;progress.textContent='Печать · '+stage+' / 2';target.classList.toggle('burn',stage===1);if(stage===1){hint.textContent='Аэлира: печать горит! Взорви метку метеоритом.';meteor.disabled=false;meteor.classList.add('ready')}else{target.classList.add('done');hint.textContent='Печать разрушена. Сочетание заклинаний освоено.';finish.hidden=false}busy=false},n===0?1150:1800)}
- spear.onclick=()=>cast(0);meteor.onclick=()=>cast(1);finish.onclick=()=>{if(stage!==2)return;d.close();town.flameLesson=true;keepTown();panel('Аэлира · Урок завершён','«Прекрасно. Теперь ты готов к испытанию стихии».','Продолжить',fireSanctum)};d.showModal();
+ spear.onclick=()=>cast(0);meteor.onclick=()=>cast(1);finish.onclick=()=>{if(stage!==2||town.flameLesson||town.quest<22)return;d.close();town.flameLesson=true;gainTownXP(lessonXP);keepTown();panel('Аэлира · Урок завершён','«Прекрасно. Теперь ты готов к испытанию стихии».<br><br>Получено: '+lessonXP+' опыта. <strong>Уровень '+townProgress().level+'!</strong>','Продолжить',fireSanctum)};d.showModal();
  const layer=d.querySelector('.lessonHero'),lc=layer.getContext('2d');
  function drawLesson(now){
   if(!d.open)return;
@@ -317,9 +344,9 @@ function fireOathTalk(){
  if(town.quest>=22&&!town.flameLesson){flameLesson();return}
  if(town.quest>=22){panel('Аэлира · Пепельная клятва','«Клятва услышана. Первый круг признал тебя. Отныне ты — Ученик пепла. Впереди испытание владения пламенем».','Вспомнить церемонию',()=>showAshAscension(true));return}
  panel('Аэлира · Хранительница Пламени',intro,'Слушать',()=>{
-  panel('Аэлира · Первый круг',oath,'Принести клятву',()=>{
+  panel('Аэлира · Первый круг',oath+'<p>Награда: '+oathXP+' опыта.</p>','Принести клятву',()=>{
    if(town.quest!==21)return;
-   town.quest=22;town.ashOath=true;town.fireReturn=false;keepTown();
+   town.quest=22;town.ashOath=true;town.fireReturn=false;gainTownXP(oathXP);keepTown();
    showAshAscension();
   });
  });
@@ -330,7 +357,7 @@ function noviceQuestTalk(npc){
  if(!step||step.npc!==npc)return false;
  panel(step.who+' · '+step.title,step.text+'<br><br>'+noviceRewardBox(step),'Продолжить',()=>{
   if(town.quest!==q)return;
-  town.gold+=step.gold;town.xp+=step.xp;town.quest=q+1;keepTown();home();
+  town.gold+=step.gold;finishIntroQuest(q);keepTown();home();
  });
  return true;
 }
@@ -340,7 +367,7 @@ function tavern(){
  if(town.quest<5){panel('Мира · Таверна','«Сначала поговори с тем, кто указан в задании. У каждого жителя найдётся что-то полезное».');return}
  if(town.quest===6){
   panel('Мира · Колокол молчания','«Ты вернулся! Тень исчезла, но колокол всё ещё зовёт тебя».<br><br>Награда · 80 золота и 60 опыта.','Получить награду',()=>{
-   if(town.quest!==6)return;town.gold+=80;town.xp+=60;town.quest=7;keepTown();home()
+   if(town.quest!==6)return;town.gold+=80;finishIntroQuest(6);keepTown();home()
   });return
  }
  panel('Мира · Таверна',town.quest===5?'«За воротами появилась тень. Уничтожь её и возвращайся ко мне».':'«Теперь ты знаешь жителей Вальдхейма. Скоро откроется следующая глава».')
@@ -369,11 +396,12 @@ function home(){
  town={gold:0,xp:0,weapon:0,armor:0,quest:0}
  try{Object.assign(town,JSON.parse(localStorage.getItem('wald.v1.'+heroName)))}catch{}
  migratePack()
- hero.textContent=heroName+' · Ур. 1';chapter.textContent='Вальдхейм'
+ migrateTownXP();refreshTownProgress();chapter.textContent='Вальдхейм'
  life=maxHP=stats().hp;enemy=0;maxBoss=1;hud()
  // Class is shown by character identity; HP text stays compact inside the health bar.
  let d=document.createElement('div');d.id='district';world.append(d)
- d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота</span></div><div id="title">Вальдхейм</div><div id="belt"></div><div id="xp"><span style="width:'+town.xp/1.2+'%"></span></div>'
+ d.innerHTML='<div id="purse">'+goldCoinIcon+'<span>'+town.gold+' золота</span></div><div id="title">Вальдхейм</div><div id="belt"></div><div id="xp"><span style="width:'+townProgress().percent+'%"></span></div>'
+ refreshTownProgress();
  const upgrades=betterGear();
  if(upgrades.length){
   const best=upgrades[0],gain=stats({...town.worn,[best.slot]:best.id}).power-stats().power;
@@ -384,7 +412,7 @@ function home(){
   alert.querySelectorAll('button')[1].onclick=()=>bag(best.id);
  }
  let q=town.quest
- const active=q===2?null:(introQuests[q]||(q>=7&&q<17?starterQuests[q-7]:q>=17&&q<21?noviceQuests[q-17]:null)),nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
+ const rawActive=q===2?null:(introQuests[q]||(q>=7&&q<17?starterQuests[q-7]:q>=17&&q<21?noviceQuests[q-17]:null)),active=rawActive?(q<17?withQuestXP(rawActive,q):rawActive):null,nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
  function add(label,fn,parent=d){let b=document.createElement('button');b.innerHTML=label;b.onclick=()=>{play(488,.2);fn()};parent.append(b);return b}
  add(active?active.title+'<small>'+(active.hunt?'Охота: '+((town.questMaterials||{}).leather||0)+' / 3 обрезка кожи · Северные врата':'Поговори: '+active.who+' · '+active.npc)+'</small>':q===2?'Искра в пепле<small>Портал у северных ворот · Мини-босс</small>':q===5?'Колокол молчания<small>Победи тень у ворот</small>':q===6?'Колокол молчания<small>Вернись к Мире</small>':q>=21?'Клятва пробуждённого ✓<small>Ожидай открытия первого магического круга</small>':'Начальный комплект ✓<small>Все 12 слотов доступны</small>',()=>{panel('Журнал заданий',active?'Цель: '+(active.hunt?'победи 3 молодых волков на опушке и собери кожу для Брана.':active.craft?'изготовь предмет у ':active.material?'получи материалы у ':'поговори с ')+active.who+' ('+active.npc+').'+(active.item!==undefined?questRewardBox(active):'<p>Награда: '+active.reward+'</p>'):q===2?'Цель: войди в портал у северных ворот и победи Стража пепельного алтаря.':q===5?'Цель: победи тень за северными воротами.':q===6?'Цель: вернись к Мире за наградой.':q>=21?'Первая глава обучения завершена. Следующий этап — испытание магического круга.':'Вводная цепочка завершена. Новые задания появятся позже.')}).id='task'
  for(let [label,x,y,fn,lit] of [['Кузница',14,63,()=>shop(false)],['Таверна',24,36,tavern,nextNpc==='Таверна'],['Врата',50,21,gate,q===5||q===2||q===13],['Храм',76,36,temple],['Рынок',86,63,()=>shop(true)]]){
