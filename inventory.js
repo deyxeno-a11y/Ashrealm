@@ -63,6 +63,10 @@ boxSel('.tools button').onclick=()=>{
 function symbolFor(i,id){
  // Named item illustrations, with slot-specific fallbacks.
  const name=id==null?'':itemData(id).name.toLowerCase();
+ if(/плащ|накидк/.test(name)){
+  // Dedicated hooded cloak illustration (no sleeves or breastplate).
+  return '<span class="item-art cloak-art" aria-label="Плащ"><svg viewBox="0 0 96 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="cloakFabric" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6ad71"/><stop offset=".43" stop-color="#93643f"/><stop offset="1" stop-color="#49332c"/></linearGradient><linearGradient id="cloakHood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4bf87"/><stop offset="1" stop-color="#765039"/></linearGradient></defs><path d="M31 27 Q17 34 15 53 L4 101 Q23 110 45 101 Q65 113 91 101 L78 51 Q75 33 64 27 L49 37Z" fill="url(#cloakFabric)" stroke="#e3bd83" stroke-width="2.5"/><path d="M31 28 Q23 48 16 97 Q31 104 44 99 L47 43Z" fill="#b98a5a" opacity=".65"/><path d="M65 29 Q76 53 83 98 Q68 106 52 100 L49 43Z" fill="#5d4033" opacity=".85"/><path d="M30 29 Q25 11 40 5 Q48 0 57 6 Q72 13 66 30 L54 42 Q49 30 47 29 Q43 34 41 43Z" fill="url(#cloakHood)" stroke="#f0ca91" stroke-width="2.5"/><path d="M39 13 Q48 8 57 14 L60 27 L49 36 L37 27Z" fill="#171923"/><path d="M31 29 Q43 38 48 41 Q57 35 65 29" fill="none" stroke="#f1ce97" stroke-width="3"/><circle cx="48" cy="39" r="4" fill="#e8bd62" stroke="#68451e" stroke-width="1.5"/><path d="M27 49 Q23 73 17 97 M69 49 Q75 74 81 98" stroke="#f0c28a" stroke-width="2" fill="none" opacity=".65"/></svg></span>';
+ }
  const named=[
  [/посох|жезл|скипетр/, '🪄'],[/меч|клинок|сабл|кинжал/, '🗡️'],
  [/лук|арбалет/, '🏹'],[/щит/, '🛡️'],[/шлем|шапк|капюшон/, '🪖'],
