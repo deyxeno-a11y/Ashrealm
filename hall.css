@@ -62,3 +62,37 @@ form,#profile{display:grid;max-width:360px;margin:12px auto 0;padding:0 12px;gri
 #sheetRows dd:first-of-type{color:#ff9388}
 @media(max-width:650px){#details,#back{font-size:11px;padding:3px 5px}#wave{top:140px}#loot{top:183px}}
 @media(max-height:510px){#wave{top:10px}#sync{display:none}#loot{top:74px}}
+
+/* Character window: the hero uses the actual animated class canvas renderer. */
+.character-window{width:min(980px,calc(100vw - 28px));max-width:980px;max-height:min(92dvh,850px);padding:0;border:1px solid #96734b;border-radius:18px;color:#f5e5c8;background:linear-gradient(150deg,#182232,#090f1a 72%);box-shadow:0 30px 110px #000c,0 0 0 5px #e5b86b10;overflow:auto}
+.character-window::backdrop{background:#02040bd9;backdrop-filter:blur(8px)}
+.character-panel{padding:clamp(15px,3vw,29px)}
+.character-top{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #9d82504b;padding-bottom:14px;margin-bottom:18px}
+.character-top h2{font:clamp(24px,3vw,34px) Georgia;margin:7px 0 4px;color:#ffe1a2}
+.character-top p{margin:0;color:#b8c1d1;font-size:12px}
+.character-eyebrow,.character-sheet-head small{color:#d5b078;letter-spacing:3px;font-size:10px}
+#dismiss{font:30px Georgia;line-height:1;width:42px;min-height:42px;padding:0;border-radius:50%;background:#171b26}
+.character-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:18px}
+.character-stage{min-width:0;padding:15px;border:1px solid #826a4855;border-radius:13px;background:radial-gradient(ellipse at 50% 45%,#31536a50,transparent 65%),linear-gradient(#111b2a,#0a111d)}
+.character-stage-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#e8c58b;font:17px Georgia}
+#characterLevel{font:11px system-ui;color:#9facc1}
+.character-doll{display:grid;grid-template-columns:66px minmax(0,1fr) 66px;gap:7px;align-items:center;margin:12px 0 5px}
+.character-slots{display:grid;gap:12px}
+.gear-slot{width:100%;min-height:68px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #8c785d77;border-radius:10px;background:linear-gradient(145deg,#2a2c35,#0c1421);box-shadow:inset 0 0 14px #b68e2910}
+.gear-slot span{font:26px Georgia;color:#bdac91;line-height:1}
+.gear-slot small{font:9px system-ui;color:#9da5b3;letter-spacing:0;text-transform:none}
+.gear-slot:hover{border-color:#d8b57b}
+.character-portrait-frame{position:relative;min-width:0;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:130px 130px 12px 12px;border:1px solid #ae8b5366;background:radial-gradient(ellipse at 50% 54%,#315b686b,#0b1624 65%,#0a0f1a)}
+.portrait-halo{position:absolute;width:77%;aspect-ratio:1;border:1px solid #d4a65a55;border-radius:50%;box-shadow:0 0 35px #c3943e22,inset 0 0 25px #d4a65a22}
+#characterPortrait{position:relative;width:125%;height:auto;max-width:none;flex:none;filter:drop-shadow(0 12px 13px #0009)}
+.portrait-caption{position:absolute;bottom:9px;font:9px Georgia;letter-spacing:3px;color:#d5ad73}
+.character-gear-note{text-align:center;color:#958b80;font-size:11px;letter-spacing:1px}
+.character-sheet{padding:18px;border:1px solid #826a4855;border-radius:13px;background:linear-gradient(155deg,#151d2b,#0a101b)}
+.character-sheet-head{border-bottom:1px solid #b38d5144;padding-bottom:15px}
+.character-sheet-head div{display:flex;justify-content:space-between;align-items:center;margin-top:13px;color:#c4c9d1}
+#characterPower{color:#f7d38b;font:25px Georgia}
+.character-sheet #sheetRows{display:grid;grid-template-columns:1fr auto;gap:0;margin:12px 0}
+.character-sheet dt,.character-sheet dd{margin:0;padding:12px 0;border-bottom:1px solid #8c91a025;font-size:13px}
+.character-sheet dt{color:#aeb9c9}.character-sheet dd{text-align:right;color:#f7d8a1;font-weight:650;font-variant-numeric:tabular-nums}
+.character-sheet-note{font-size:11px;color:#8793a4;line-height:1.65;margin:17px 0 0}
+@media(max-width:680px){.character-window{width:calc(100vw - 14px);max-height:94dvh}.character-panel{padding:14px}.character-layout{grid-template-columns:1fr;gap:10px}.character-stage{padding:11px}.character-doll{grid-template-columns:54px minmax(0,1fr) 54px;gap:5px}.character-slots{gap:7px}.gear-slot{min-height:54px}.gear-slot span{font-size:21px}.gear-slot small{font-size:8px}.character-portrait-frame{aspect-ratio:1/1}.character-sheet{padding:13px}.character-sheet dt,.character-sheet dd{padding:9px 0}.character-top{margin-bottom:12px}}
