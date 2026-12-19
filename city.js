@@ -53,7 +53,7 @@ const starterQuests=[
  {npc:'Храм',who:'Селена',title:'Тихий оберег',item:20,text:'«Эта простая подвеска не защитит от судьбы, но напомнит, ради чего ты идёшь».',reward:'Шнурок с оберегом'},
  {npc:'Рынок',who:'Лейла',title:'Медный отзвук',item:21,text:'«Медь недорога, но хорошо держит память. Возьми эти серьги».',reward:'Серьги из меди'},
  {npc:'Храм',who:'Селена',title:'Второе кольцо',item:22,text:'«Два кольца — две клятвы. Это простое медное кольцо пригодится тебе в дороге».',reward:'Медное кольцо'},
- {npc:'Рынок',who:'Лейла',title:'Запасы для кузнеца',material:'leather',amount:3,text:'«Брану нужны три обрезка кожи. Я собрала их у торговцев. Отнеси в кузницу — там изготовишь перчатки».',reward:'3 обрезка кожи'},
+ {npc:'Кузница',who:'Бран',title:'Руки ремесленника',hunt:'wolf',material:'leather',amount:3,text:'«Перчатки я сделаю, но кожу придётся добыть самому. За северными воротами, на Опушке Вальдхейма, бродят молодые волки. Принеси три обрезка кожи — по одному с каждого волка».',reward:'3 обрезка кожи'},
  {npc:'Кузница',who:'Бран',title:'Первые перчатки',craft:17,material:'leather',amount:3,text:'«Положи три обрезка кожи на верстак. Я покажу, как прошить ладони и укрепить швы».',reward:'Перчатки ученика'},
  {npc:'Таверна',who:'Мира',title:'Старые ремни',material:'straps',amount:2,text:'«Для пояса нужны два прочных ремешка. Нашла их в кладовой. Отнеси Брану».',reward:'2 кожаных ремешка'},
  {npc:'Кузница',who:'Бран',title:'Пояс ремесленника',craft:23,material:'straps',amount:2,text:'«Пропусти ремни через пряжку, затяни заклёпки. Теперь это настоящий дорожный пояс».',reward:'Пояс ремесленника'}
@@ -66,6 +66,8 @@ function starterQuestTalk(npc){
  const q=town.quest,step=starterQuests[q-7];if(!step||step.npc!==npc)return false;
  const resource=town.questMaterials||{};
  const has=resource[step.material]||0;
+ if(step.hunt){panel('Бран · '+step.title,step.text+'<br><br>'+starterMaterialBox(step)+'<p>Собрано: '+has+' / '+step.amount+'</p>',has>=step.amount?'Вернуться к верстаку':'На опушку',()=>{if(town.quest!==q)return;if(has>=step.amount){town.quest=q+1;keepTown();home();panel('Бран · Кузница','«Отличная кожа. Теперь подойди к верстаку — сделаем перчатки».','Продолжить',()=>{})}else wolfTrial()});return true}
+
  const isCraft=step.craft!==undefined;
  const reward=step.item!==undefined?questRewardBox(step):isCraft?questRewardBox({item:step.craft,reward:step.reward}):step.material?starterMaterialBox(step):'<div class="questReward"><div class="questRewardInfo"><strong>'+step.reward+'</strong></div></div>';
  const grantedId=isCraft?step.craft:step.item;
@@ -118,6 +120,7 @@ function tavern(){
 function gate(){
  if(town.quest===2){panel('Северные врата · Древний переход','«Осколок посоха открыл портал в заброшенное святилище. Страж алтаря ждёт тебя».','Войти в портал',()=>miniBossTrial());return}
  if(town.quest<5){panel('Северные врата','«Прежде чем выходить из города, закончи вводные задания. Тебя ждут жители Вальдхейма».');return}
+ if(town.quest===13){panel('Северные врата · Опушка Вальдхейма','«За воротами слышен волчий вой. Здесь можно добыть кожу для перчаток Брана».<br><br>Каждый побеждённый молодой волк оставляет один обрезок кожи.','Отправиться на опушку',wolfTrial);return}
  if(town.quest===6){panel('Северные врата','«Тень повержена. Вернись к Мире за наградой».');return}
  panel('Северные врата','«За стенами начинается дорога к забытому храму. Там бродит Тень Пожирателя».<br><br>'+(town.quest===5?'Задание · Колокол молчания':'Повторный бой без сюжетной награды.'),'Вступить в бой',trial)
 }
@@ -155,8 +158,8 @@ function home(){
  let q=town.quest
  const active=q===2?null:(introQuests[q]||(q>=7&&q<17?starterQuests[q-7]:q>=17&&q<21?noviceQuests[q-17]:null)),nextNpc=active?.npc||(q===5?'Врата':q===6?'Таверна':null)
  function add(label,fn,parent=d){let b=document.createElement('button');b.innerHTML=label;b.onclick=()=>{play(488,.2);fn()};parent.append(b);return b}
- add(active?active.title+'<small>Поговори: '+active.who+' · '+active.npc+'</small>':q===2?'Искра в пепле<small>Портал у северных ворот · Мини-босс</small>':q===5?'Колокол молчания<small>Победи тень у ворот</small>':q===6?'Колокол молчания<small>Вернись к Мире</small>':q>=21?'Клятва пробуждённого ✓<small>Ожидай открытия первого магического круга</small>':'Начальный комплект ✓<small>Все 12 слотов доступны</small>',()=>{panel('Журнал заданий',active?'Цель: '+(active.craft?'изготовь предмет у ':active.material?'получи материалы у ':'поговори с ')+active.who+' ('+active.npc+').'+(active.item!==undefined?questRewardBox(active):'<p>Награда: '+active.reward+'</p>'):q===2?'Цель: войди в портал у северных ворот и победи Стража пепельного алтаря.':q===5?'Цель: победи тень за северными воротами.':q===6?'Цель: вернись к Мире за наградой.':q>=21?'Первая глава обучения завершена. Следующий этап — испытание магического круга.':'Вводная цепочка завершена. Новые задания появятся позже.')}).id='task'
- for(let [label,x,y,fn,lit] of [['Кузница',14,63,()=>shop(false)],['Таверна',24,36,tavern,nextNpc==='Таверна'],['Врата',50,21,gate,q===5||q===2],['Храм',76,36,temple],['Рынок',86,63,()=>shop(true)]]){
+ add(active?active.title+'<small>'+(active.hunt?'Охота: '+((town.questMaterials||{}).leather||0)+' / 3 обрезка кожи · Северные врата':'Поговори: '+active.who+' · '+active.npc)+'</small>':q===2?'Искра в пепле<small>Портал у северных ворот · Мини-босс</small>':q===5?'Колокол молчания<small>Победи тень у ворот</small>':q===6?'Колокол молчания<small>Вернись к Мире</small>':q>=21?'Клятва пробуждённого ✓<small>Ожидай открытия первого магического круга</small>':'Начальный комплект ✓<small>Все 12 слотов доступны</small>',()=>{panel('Журнал заданий',active?'Цель: '+(active.hunt?'победи 3 молодых волков на опушке и собери кожу для Брана.':active.craft?'изготовь предмет у ':active.material?'получи материалы у ':'поговори с ')+active.who+' ('+active.npc+').'+(active.item!==undefined?questRewardBox(active):'<p>Награда: '+active.reward+'</p>'):q===2?'Цель: войди в портал у северных ворот и победи Стража пепельного алтаря.':q===5?'Цель: победи тень за северными воротами.':q===6?'Цель: вернись к Мире за наградой.':q>=21?'Первая глава обучения завершена. Следующий этап — испытание магического круга.':'Вводная цепочка завершена. Новые задания появятся позже.')}).id='task'
+ for(let [label,x,y,fn,lit] of [['Кузница',14,63,()=>shop(false)],['Таверна',24,36,tavern,nextNpc==='Таверна'],['Врата',50,21,gate,q===5||q===2||q===13],['Храм',76,36,temple],['Рынок',86,63,()=>shop(true)]]){
  let [who,role,col]=residents[label];let b=add('<span class="coin">'+cameo(label)+'</span><strong>'+who+'</strong><small>'+label+'</small>',fn);b.style.setProperty("--a",col);b.title=role;b.className='place'+(label===nextNpc?' lit':'');b.style.left=x+'%';b.style.top=y+'%'
  }
  let belt=d.querySelector('#belt')
