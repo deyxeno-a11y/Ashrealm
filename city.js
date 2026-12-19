@@ -1,4 +1,20 @@
 let town
+let autoQuestTimer=null
+function stopAutoQuest(){if(autoQuestTimer!==null){clearTimeout(autoQuestTimer);autoQuestTimer=null}document.getElementById('autoRoute')?.remove()}
+function autoQuest(){
+ if(autoQuestTimer!==null){stopAutoQuest();return}
+ const q=town.quest
+ const destination=q===1?'Врата':q===3?'Кузница':'Таверна'
+ const target=[...document.querySelectorAll('#district .place')].find(el=>el.querySelector('small')?.textContent===destination)
+ if(!target)return
+ const route=document.createElement('div');route.id='autoRoute';route.innerHTML='<span class="routeHero">✦</span><span class="routeLabel">Автопуть · '+destination+'　×</span>'
+ document.getElementById('district').append(route)
+ const startX=50,startY=79,endX=parseFloat(target.style.left),endY=parseFloat(target.style.top)
+ route.style.setProperty('--from-x',startX+'%');route.style.setProperty('--from-y',startY+'%');route.style.setProperty('--to-x',endX+'%');route.style.setProperty('--to-y',endY+'%')
+ route.querySelector('.routeLabel').onclick=stopAutoQuest
+ const task=document.getElementById('task');task?.setAttribute('aria-busy','true')
+ autoQuestTimer=setTimeout(()=>{autoQuestTimer=null;route.remove();task?.removeAttribute('aria-busy');if(scene!=='home')return;({Врата:gate,Таверна:tavern,Кузница:()=>shop(false)})[destination]()},1900)
+}
 function keepTown(){try{localStorage.setItem('wald.v1.'+heroName,JSON.stringify(town))}catch{chapter.textContent='Без сохранения'}}
 function panel(title,body,label,fn){
  content.innerHTML='<h2>'+title+'</h2><p>'+body+'</p>'
@@ -30,6 +46,7 @@ function shop(armor){
 }
 function temple(){panel('Храм памяти',mage?'Огненное копьё поджигает цель. Метеорит взрывает метку и наносит двойной урон. Пламя феникса восстанавливает 48 здоровья.':'Удар и парирование дают по единице ярости. Парирование полностью блокирует атаку. Раскол расходует две единицы ярости.','Сменить класс',wake)}
 function home(){
+ stopAutoQuest()
  sceneTo('home');world.classList.add('city')
  town={gold:30,xp:0,weapon:0,armor:0,quest:0}
  try{Object.assign(town,JSON.parse(localStorage.getItem('wald.v1.'+heroName)))}catch{}
@@ -41,7 +58,7 @@ function home(){
  d.innerHTML='<div id="purse">◈　'+town.gold+' золота</div><div id="title">Вальдхейм</div><div id="belt"></div><div id="xp"><span style="width:'+town.xp/1.2+'%"></span></div>'
  let q=town.quest
  function add(label,fn,parent=d){let b=document.createElement('button');b.innerHTML=label;b.onclick=()=>{play(488,.2);fn()};parent.append(b);return b}
- add(q===3?'Колокол молчания ✓<small>Задание выполнено</small>':'Колокол молчания<small>'+['Поговори с Мирой','Победи тень у ворот','Вернись к Мире'][q]+'</small>',q===1?gate:tavern).id='task'
+ add(q===3?'Колокол молчания ✓<small>Задание выполнено</small>':'Колокол молчания<small>'+['Поговори с Мирой','Победи тень у ворот','Вернись к Мире'][q]+'</small>',autoQuest).id='task'
  for(let [label,x,y,fn,lit] of [['Кузница',14,63,()=>shop(false)],['Таверна',24,36,tavern,q===0||q===2],['Врата',50,21,gate,q===1],['Храм',76,36,temple],['Рынок',86,63,()=>shop(true)]]){
  let [who,role,col]=residents[label];let b=add('<span class="coin">'+cameo(label)+'</span><strong>'+who+'</strong><small>'+label+'</small>',fn);b.style.setProperty("--a",col);b.title=role;b.className='place'+(lit?' lit':'');b.style.left=x+'%';b.style.top=y+'%'
  }
