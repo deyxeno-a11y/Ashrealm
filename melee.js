@@ -1,6 +1,6 @@
 // Attacks lock onto a point, so moving out of the warning circle avoids the hit.
 export function incoming(wave,boss,defense){
- const power=(boss?92:26)*(1+.085*(wave-1));
+ const power=(boss?78:19)*(1+.065*(wave-1));
  return Math.max(1,Math.round(power*100/(100+defense)))
 }
 export function attacks(mobs,hero,time,wave,defense){
@@ -20,7 +20,7 @@ export function attacks(mobs,hero,time,wave,defense){
   }else if(d<=reach&&!(time<m.ready)){
    const impact=time+(m.boss?.77:.39);
    m.swing={x:hero.x,y:hero.y,start:time,impact,radius:m.boss?51:31};
-   m.ready=impact+(m.boss?2.45:1.75)+m.phase*.09
+   m.ready=impact+(m.boss?2.65:2.15)+m.phase*.09
   }
  }
  return total
