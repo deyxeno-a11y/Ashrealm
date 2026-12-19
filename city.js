@@ -33,7 +33,7 @@ function introTalk(npc){
    if(!town.pack.includes(step.item))town.pack.push(step.item)
   }
   town.gold+=(step.gold||0);town.quest=q+1;keepTown();home();
-  panel('Задание выполнено','Печать задания снята. Твой путь продолжается.<div class="questReward"><span>ПОЛУЧЕНО</span><strong>✧ '+step.reward+'</strong></div>','Продолжить',()=>{});
+  panel(step.who+' · Задание выполнено','Печать задания снята. Твой путь продолжается.'+questRewardBox(step,true),'Продолжить',()=>{});
  });
  return true;
 }
