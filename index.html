@@ -54,25 +54,37 @@
 </article></dialog>
 <section id="prologue" hidden aria-label="Пролог Последняя печать">
 <canvas id="prologueCanvas" aria-hidden="true"></canvas>
-<div class="prologue-vignette"></div>
-<div class="prologue-copy"><div class="prologue-kicker">ASHREALM · ПРОЛОГ I</div><h1>ПОСЛЕДНЯЯ ПЕЧАТЬ</h1><p id="prologueText">Тысячу лет Печать удерживала Бездну. Сегодня она дала трещину.</p><div class="prologue-actions"><button id="prologueNext" type="button">Продолжить ›</button><button id="prologueSkip" type="button">Пропустить вступление</button></div><div id="prologueStep">01 / 04</div><div class="prologue-timeline" aria-hidden="true"><div id="prologueProgress"></div></div></div>
+<div class="cinema-shade" aria-hidden="true"></div>
+<div class="cinema-toolbar"><div class="cinema-mark">ASH<span>✦</span>REALM</div><button id="prologueSkip" type="button">Пропустить вступление <span aria-hidden="true">›</span></button></div>
+<div id="prologueTitle" hidden><span>Пролог</span><h1>Последняя печать</h1></div>
+<div id="prologueLoading" hidden role="status">Загрузка сцены…</div>
+<div class="cinema-subtitles"><p id="prologueText" aria-live="off"></p></div>
+<div class="cinema-timeline" aria-hidden="true"><div id="prologueProgress"></div></div>
 </section>
 <style>
-#prologue{position:fixed;inset:0;z-index:1500;background:#020c19;overflow:hidden;color:#f4f0e8;font-family:Georgia,serif}#prologue[hidden]{display:none}
+#prologue{position:fixed;inset:0;z-index:1500;background:#020710;overflow:hidden;color:#f4f0e8;font-family:Georgia,serif;isolation:isolate}
+#prologue[hidden],#prologue [hidden]{display:none!important}
 #prologueCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.prologue-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(1,5,13,.98) 0%,rgba(2,8,19,.55) 24%,transparent 56%,rgba(1,6,15,.3) 100%),radial-gradient(ellipse at 50% 42%,transparent 12%,rgba(0,5,13,.75) 100%)}
-.prologue-copy{position:absolute;bottom:max(5vh,24px);left:50%;transform:translateX(-50%);width:min(720px,92vw);text-align:center;text-shadow:0 3px 16px #000}
-.prologue-kicker{font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.42em;color:#8bdaf7}
-.prologue-copy h1{font-size:clamp(29px,5vw,60px);font-weight:400;letter-spacing:.12em;margin:8px 0 12px;color:#e6f7ff}
-.prologue-copy p{font-size:clamp(16px,2vw,22px);line-height:1.6;min-height:3.2em;max-width:650px;margin:0 auto 16px}
-.prologue-actions{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}
-#prologueNext{background:linear-gradient(#e2c99a,#9c7543);border:1px solid #ffdfad;color:#15131b;padding:12px 30px;border-radius:5px;font:700 14px system-ui;cursor:pointer;box-shadow:0 0 26px #e6bd7650}
-#prologueSkip{background:#071a2ba6;color:#c8dce7;border:1px solid #6b8a9b66;padding:12px 18px;border-radius:5px;cursor:pointer}
-#prologueText{transition:opacity .9s ease,transform .9s ease;will-change:opacity,transform}
-#prologueCanvas{filter:contrast(1.08) saturate(1.16)}
-.prologue-timeline{width:min(280px,66vw);height:2px;background:#667c8b55;margin:9px auto 0;overflow:hidden}.prologue-timeline div{width:0;height:100%;background:#e9ca87;box-shadow:0 0 6px #ffc577}
-#prologueStep{font:11px system-ui;letter-spacing:.2em;color:#8fa5b8;margin-top:15px}
-@media(max-height:550px){.prologue-copy{bottom:10px}.prologue-copy h1{font-size:24px;margin:2px}.prologue-copy p{font-size:14px;min-height:0;margin:4px auto}.prologue-actions button{padding:7px 14px}}
+.cinema-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(1,4,11,.97) 0%,rgba(1,5,13,.76) 11%,rgba(1,5,13,.12) 35%,transparent 57%,rgba(1,5,13,.4) 100%),radial-gradient(ellipse at 50% 43%,transparent 38%,rgba(0,5,13,.39) 100%)}
+.cinema-toolbar{position:absolute;top:max(16px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cinema-mark{font:clamp(13px,1.5vw,20px) Georgia;letter-spacing:.16em;color:#f8e4b4;text-shadow:0 2px 10px #000;white-space:nowrap}
+.cinema-mark span{color:#d5ad66;font-size:.6em;margin:0 .16em}
+#prologueSkip{font:13px/1.2 system-ui,sans-serif;min-height:40px;padding:9px 14px;background:#07131ea8;color:#e4e6e5;border:1px solid #c6b48c60;box-shadow:0 4px 24px #03071050;border-radius:5px;white-space:nowrap}
+#prologueSkip span{color:#e9c887;font-size:18px;margin-left:6px}
+#prologueTitle{position:absolute;top:16%;left:5%;right:5%;text-align:center;color:#fff3d3;text-shadow:0 2px 24px #000,0 2px 6px #000;animation:cinemaTitle .9s ease both}
+#prologueTitle span{font:600 11px system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#f2d9a5}
+#prologueTitle h1{font:400 clamp(28px,4vw,52px)/1.2 Georgia,serif;letter-spacing:.085em;text-transform:uppercase;margin:8px 0}
+@keyframes cinemaTitle{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+#prologueLoading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:14px system-ui,sans-serif;background:#081825e9;border:1px solid #8ca5ad55;padding:12px 20px;border-radius:7px}
+.cinema-subtitles{position:absolute;bottom:max(36px,7.5vh);left:50%;transform:translateX(-50%);width:min(960px,92vw);text-align:center;pointer-events:none}
+#prologueText{font:400 clamp(19px,2.05vw,29px)/1.5 Georgia,serif;color:#fff6e6;text-shadow:0 2px 3px #000,0 3px 12px #000,0 0 20px #000;margin:0;min-height:3em;display:grid;align-content:end;text-wrap:pretty}
+#prologueText.subtitle-in{animation:subtitleIn .5s ease-out both}
+@keyframes subtitleIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.cinema-timeline{position:absolute;left:50%;transform:translateX(-50%);bottom:max(19px,env(safe-area-inset-bottom));height:2px;width:min(490px,80vw);background:#8292a64a}
+.cinema-timeline div{height:100%;width:0;background:#e8c584;box-shadow:0 0 8px #f6d795}
+@media(max-width:600px) and (orientation:portrait){.cinema-toolbar{left:12px;right:12px;top:max(14px,env(safe-area-inset-top))}.cinema-subtitles{bottom:12vh;width:90vw}#prologueText{font-size:20px;line-height:1.55;min-height:4.6em}#prologueTitle{top:13%}#prologueTitle h1{font-size:28px}.cinema-timeline{bottom:8vh}#prologueSkip{font-size:11px;min-height:35px;padding:7px 9px}}
+@media(max-height:480px) and (orientation:landscape){.cinema-toolbar{top:6px;left:10px;right:10px}#prologueSkip{min-height:30px;padding:5px 9px;font-size:11px}.cinema-subtitles{bottom:23px}#prologueText{font-size:17px;line-height:1.35;min-height:0}.cinema-timeline{bottom:9px}#prologueTitle{top:12%}#prologueTitle h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#prologueText.subtitle-in,#prologueTitle{animation:none}}
 </style>
 <section id="city" hidden aria-label="Город Эшгард">
 <canvas id="cityCanvas" aria-label="Городская площадь"></canvas>
@@ -88,5 +100,5 @@
 <div class="city-hint">Нажми на землю для перемещения или используй WASD</div>
 </div></section>
 <section id="arena" hidden></section>
-<script type="module" src="./game.js?v=20261219-city1"></script>
+<script type="module" src="./game.js?v=20261220-cinema1"></script>
 </body></html>
