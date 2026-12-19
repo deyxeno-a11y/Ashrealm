@@ -105,3 +105,10 @@ form,#profile{display:grid;max-width:360px;margin:12px auto 0;padding:0 12px;gri
 #sheet.character-window .character-top p{margin:0;color:#b8c1d1}
 #sheet.character-window .character-sheet-note{margin:17px 0 0;color:#8793a4}
 @media(max-width:680px){#sheet.character-window{width:calc(100vw - 14px);max-height:94dvh}#sheet.character-window article.character-panel{padding:14px}}
+
+/* Clickable account identity and connection recovery. */
+#profile #who{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;border:1px solid #ad88536b;border-radius:10px;background:linear-gradient(135deg,#29364a,#101723);color:#f5d49b;font:600 14px Georgia;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+#profile #who:hover,#profile #who:focus-visible{border-color:#f1c77d;box-shadow:0 0 16px #d9aa4e35;outline:none}
+#profile #who::before{content:'♛';margin-right:8px;color:#e4b86e}
+#profile #accountHeroes{min-height:42px;border:1px solid #7e6a4b66;border-radius:8px;padding:8px 12px;color:#d5bd93;background:#101927}
+#retry:not([hidden]){display:block;margin:12px auto 0;padding:8px 18px;border:1px solid #c99d63;border-radius:8px;background:#192438;color:#ffdda4;cursor:pointer}
