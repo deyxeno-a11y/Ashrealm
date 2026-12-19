@@ -60,8 +60,20 @@ boxSel('.tools button').onclick=()=>{
  }
  keepTown();home();drawBag(stats().power===before?'Лучшее уже надето':'Мощь +'+(stats().power-before))
 }
-function symbolFor(i){
- return '<svg viewBox="0 0 32 32"><path d="'+(i===5&&mage?'M4 29L21 12M14 8L23 2L30 9L25 17L17 14ZM22 6L26 10L22 13L18 10Z':marks[i])+'"/></svg>'
+function symbolFor(i,id){
+ // Named item illustrations, with slot-specific fallbacks.
+ const name=id==null?'':itemData(id).name.toLowerCase();
+ const named=[
+ [/посох|жезл|скипетр/, '🪄'],[/меч|клинок|сабл|кинжал/, '🗡️'],
+ [/лук|арбалет/, '🏹'],[/щит/, '🛡️'],[/шлем|шапк|капюшон/, '🪖'],
+ [/рубах|доспех|брон|кирас|мант|роб/, '🥋'],[/сапог|ботин/, '🥾'],
+ [/перчат|рукавиц/, '🧤'],[/кольц|перстень/, '💍'],[/ожерель|амулет|кулон/, '📿'],
+ [/плащ|накидк/, '🧥'],[/пояс|ремень/, '🪢'],[/книг|фолиант/, '📖']
+ ];
+ const match=named.find(([pattern])=>pattern.test(name));
+ const fallback=['🪖','🥋','🧤','🥾','🛡️','🪄','📿','📿','💍','💍','🧥','🧥'];
+ const art=match?match[1]:fallback[i]||'💎';
+ return '<span class="item-art" aria-hidden="true">'+art+'</span>';
 }
 function drawBag(message=''){
  let list=town.pack.map(itemData).filter(({slot,id})=>[true,slot===5,slot<5||slot>=10,slot>=6&&slot<=9,town.worn[slot]===id,town.worn[slot]!==id][category.selectedIndex])
@@ -78,7 +90,7 @@ function drawBag(message=''){
  let on=town.worn[x.slot]===x.id
  cell.style.setProperty('--edge',colors[x.rarity]);cell.title=x.name+' · '+x.bonus
  cell.setAttribute('aria-label',x.name+(on?' · Надето':''));cell.setAttribute('aria-pressed',x.id===chosen)
- cell.innerHTML=symbolFor(x.slot)+(on?'<b>✓</b>':'')
+ cell.innerHTML=symbolFor(x.slot,x.id)+(on?'<b>✓</b>':'')
  cell.onclick=()=>{chosen=x.id;drawBag()}
  }
  if(chosen==null){side.textContent=town.pack.length?'В этой категории нет вещей.':'Инвентарь пуст. Загляни к кузнецу или на рынок.';return}
@@ -86,7 +98,7 @@ function drawBag(message=''){
  let test={...town.worn,[slot]:id};if(on)delete test[slot]
  let diff=stats(test).power-stats().power
  side.style.setProperty('--edge',colors[rarity])
- side.innerHTML='<div class="badge">'+symbolFor(slot)+'</div><small>'+rarityNames[rarity]+' · '+slotNames[slot]+'</small><h2>'+x.name+'</h2><div>'+x.bonus+'</div><p>'+(on?'Сейчас надето':old==null?'Ячейка свободна':'Сейчас надето<br>'+itemData(old).name+' · '+itemData(old).bonus)+'</p><div class="diff">'+(on?'При снятии':'При замене')+' · мощь '+(diff>0?'+':'')+diff+'</div><button class="primary">'+(on?'Снять':'Надеть')+'</button><div class="disposal"><button>Продать</button><button>Разобрать</button></div><small class="notice">'+(on?'Перед продажей или разбором сними предмет.':'')+'</small>'
+ side.innerHTML='<div class="badge">'+symbolFor(slot,id)+'</div><small>'+rarityNames[rarity]+' · '+slotNames[slot]+'</small><h2>'+x.name+'</h2><div>'+x.bonus+'</div><p>'+(on?'Сейчас надето':old==null?'Ячейка свободна':'Сейчас надето<br>'+itemData(old).name+' · '+itemData(old).bonus)+'</p><div class="diff">'+(on?'При снятии':'При замене')+' · мощь '+(diff>0?'+':'')+diff+'</div><button class="primary">'+(on?'Снять':'Надеть')+'</button><div class="disposal"><button>Продать</button><button>Разобрать</button></div><small class="notice">'+(on?'Перед продажей или разбором сними предмет.':'')+'</small>'
  side.querySelector('.primary').onclick=()=>{wear(id);drawBag(on?'Снято · '+x.name:'Надето · '+x.name)}
  side.querySelectorAll('.disposal button').forEach((el,i)=>{
  el.disabled=on
