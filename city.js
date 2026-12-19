@@ -104,11 +104,15 @@ const noviceQuests=[
  {npc:'Таверна',who:'Мира',title:'История первого круга',text:'«Когда-то в Вальдхейме учеников проверяли не по происхождению, а по выдержке. Тот, кто не умеет слушать, не сможет управлять пламенем. Селена знает, где искать старый круг».',reward:'40 опыта · 30 золота',xp:40,gold:30},
  {npc:'Храм',who:'Селена',title:'Клятва пробуждённого',text:'«Ты пока не маг. Но ты уже сделал выбор: защищать, а не разрушать. Прими первую клятву ученика. Следующее испытание будет за стенами, когда круг вновь откроется».',reward:'60 опыта · 50 золота',xp:60,gold:50}
 ];
+function noviceRewardBox(step){
+ const xpIcon='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="xpCrystal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5faff"/><stop offset=".45" stop-color="#74d6f4"/><stop offset="1" stop-color="#3864b9"/></linearGradient></defs><path d="M32 3L53 16 59 39 32 61 5 39 11 16Z" fill="#153d5b" stroke="#c5edff" stroke-width="2"/><path d="M32 7L49 19 53 37 32 54 11 37 15 19Z" fill="url(#xpCrystal)"/><path d="M32 7V54M15 19H49M11 37L32 7 53 37M11 37L32 54 53 37" fill="none" stroke="#e9fcff" stroke-width="1.8" opacity=".8"/><text x="32" y="40" font-size="15" font-weight="900" font-family="Arial,sans-serif" text-anchor="middle" fill="#123d6d" stroke="#e4faff" stroke-width=".6">XP</text></svg>';
+ return '<div class="questReward noviceReward"><div class="questRewardInfo"><span>НАГРАДА ЗА ЗАДАНИЕ</span><div class="noviceRewardItems"><div class="noviceRewardItem"><span class="noviceRewardIcon noviceXpIcon">'+xpIcon+'</span><strong>'+step.xp+' опыта</strong></div><div class="noviceRewardItem"><span class="noviceRewardIcon">'+goldCoinIcon+'</span><strong>'+step.gold+' золота</strong></div></div></div></div>';
+}
 function noviceQuestTalk(npc){
  if(town.quest<17||town.quest>=21)return false;
  const q=town.quest,step=noviceQuests[q-17];
  if(!step||step.npc!==npc)return false;
- panel(step.who+' · '+step.title,step.text+'<br><br><div class="questReward"><div class="questRewardInfo"><span>НАГРАДА ЗА ЗАДАНИЕ</span><strong>'+step.reward+'</strong></div></div>','Продолжить',()=>{
+ panel(step.who+' · '+step.title,step.text+'<br><br>'+noviceRewardBox(step),'Продолжить',()=>{
   if(town.quest!==q)return;
   town.gold+=step.gold;town.xp+=step.xp;town.quest=q+1;keepTown();home();
  });
