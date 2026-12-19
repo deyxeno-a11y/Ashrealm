@@ -1,11 +1,11 @@
 import {deathMenu} from './death.js?v=1';
-import {gear,gearStats,dropGear} from './equipment.js?v=22';
+import {gear,gearStats,dropGear,addPotion,usePotion} from './equipment.js?v=23';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js';
-import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=equipped2';
+import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=mana1';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
-<header><div><small id="level">AshRealm</small><h1>Следопыт</h1><div id="vitals"></div><div id="mana" aria-label="Бесконечная мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
+<header><div><small id="level">AshRealm</small><h1>Следопыт</h1><div id="vitals"></div><div id="mana" aria-label="Мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
 <div id="wave"></div><div id="loot"></div><div id="notice"></div>
 <footer><button class="on" id="auto">Авто ✓</button>
 <button class="skill" title="9 стрел широким веером" style="--c:#7ce4b4"><b><svg width="30" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 27V4m-4 5 4-5 4 5M16 27 3 10m0 6v-6l6 1M16 27 29 10m-6 1 6-1v6"/></svg></b>Веер стрел<i></i><em></em></button>
@@ -83,7 +83,7 @@ function spawn(boss=false,initial=false){
  const hp=(boss?1050:65+R(50))*(1+wave*.105)*healthFactor*(1+(variant-1)*.035)*(level<10?(boss?.62:.78):1);
  mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
-let hp=0,revive=0;
+let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[10,24,18];
 const hero={x:0,y:0};
 function start(clear=false){
  if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*(level<10?.18:.10)));
@@ -108,7 +108,7 @@ function damage(m,n,col,skill=false){
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
- kills++;dropGear(nickname,'archer',loadout,level,attributes('archer',level,bonus),combatPower);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
+ kills++;dropGear(nickname,'archer',loadout,level,attributes('archer',level,bonus),combatPower,wave);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
  burst(m.x,m.y,col,m.boss?65:12);effect('blast',m.x,m.y,.34,col,{r:m.boss?138:38});
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
@@ -189,10 +189,11 @@ function step(dt){
  time+=dt;shake*=Math.exp(-dt*10);
  if(revive){
   if(time<revive){deathMenu(revive-time,wave);fx=fx.filter(f=>time<f.t+f.d);sparks=[];return}
-  revive=0;deathMenu(0,wave);hp=statsNow().health;wave=Math.max(0,wave-2);
+  revive=0;deathMenu(0,wave);hp=statsNow().health;mp=statsNow().mana;wave=Math.max(0,wave-2);
   mobs=[];fx=[];sparks=[];hero.x=hero.y=0;ready.fill(time);
   $('notice').textContent='';banner=0;start();return
  }
+ const vit=statsNow();mp=Math.min(vit.mana,mp+dt*vit.mana*.025);if(hp>0&&hp<=vit.health*.8&&time>=hpPotAt&&usePotion(nickname,'archer',loadout,'hpPotion')){hp=Math.min(vit.health,hp+Math.round(vit.health*.25));hpPotAt=time+8}if(mp<=vit.mana*.8&&time>=mpPotAt&&usePotion(nickname,'archer',loadout,'mpPotion')){mp=Math.min(vit.mana,mp+vit.mana*.30);mpPotAt=time+8}
  if(left&&time>=spawnAt){spawn();left--;spawnAt=time+(level<10?.65:.29)}
  if(!left&&!mobs.length){if(!nextWave)nextWave=time+1.1;if(time>=nextWave)start(true)}
  for(const m of mobs){
@@ -302,7 +303,7 @@ function demon(m){
 let aim=.1,action=null,lastRelease=-2,lastColor='#ffce7c';
 const queue=[],pivot={x:0,y:-18};
 function cast(i){
- if(level<10&&i!==0)return;
+ if((level<10&&i!==0)||mp<manaCosts[i])return;
  if(revive||paused||time<ready[i]||queue.includes(i)||!closest(pivot))return;
  queue.push(i);ready[i]=time+skills[i]*(1-statsNow().cooldownReduction)
 }
@@ -310,7 +311,7 @@ function shoot(){
  if(!action&&time>=lastRelease+statsNow().recovery&&(queue.length||auto)){
    const target=closest(pivot);
    if(!target){queue.length=0;return}
-   const i=queue.length?queue.shift():-1;
+   let i=queue.length?queue.shift():-1;if(i>=0&&mp<manaCosts[i])i=-1;if(i>=0)mp-=manaCosts[i];
    let pick=target;
    if(i===2){
     let best=-1;
@@ -468,14 +469,14 @@ function draw(){
 }
 let uiAt=0;
 function ui(){
- updateVitals(statsNow(),xp,hp);
+ updateVitals({...statsNow(),currentMana:mp},xp,hp);let p=$('potionCounts');if(!p){p=document.createElement('div');p.id='potionCounts';p.style.cssText='font:11px system-ui;color:#e5d4bc';$('mana').after(p)}p.textContent='♥ '+(loadout.items.find(a=>a.icon==='hpPotion')?.count||0)+'  ·  ◆ '+(loadout.items.find(a=>a.icon==='mpPotion')?.count||0);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(statsNow()).toLocaleString('ru-RU')+'</strong><br>Убито '+kills+' · Урон +'+Math.round((bonus+.15*(level-1))*100)+'%';
  $('wave').innerHTML=(paused?'ПАУЗА':wave%3?'ВОЛНА '+wave:'БОСС · '+wave)+'<div>'+(time-lastKill<1.6&&streak>=3?'Серия ×'+streak:'Осталось '+(left+mobs.length))+'</div>';
  $('notice').textContent=revive?'':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
- buttons.forEach((b,i)=>{b.hidden=level<10&&i>0;b.style.display=b.hidden?'none':'';b.disabled=b.hidden;let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
+ buttons.forEach((b,i)=>{b.hidden=level<10&&i>0;b.style.display=b.hidden?'none':'';b.disabled=b.hidden||mp<manaCosts[i];let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
 if(portrait){
   return (now,selected,cityOptions=null)=>{
@@ -499,8 +500,8 @@ function loop(now){
  const num=(key,min=0)=>Number.isFinite(state[key])?Math.max(min,state[key]):min;
  level=num('level',1);xp=num('xp');bonus=num('bonus');kills=num('kills');gold=num('gold');wave=num('wave',1)-1;
  hp=Math.min(statsNow().health,num('hp',1));
- if(!Number.isFinite(state.hp))hp=statsNow().health;
- $('details').onclick=()=>showSheet(statsNow(),xp,hp);
+ if(!Number.isFinite(state.hp))hp=statsNow().health;mp=statsNow().mana; if(!loadout.potionStarter){loadout.potionStarter=true;addPotion(nickname,'archer',loadout,'hpPotion',20);addPotion(nickname,'archer',loadout,'mpPotion',20)}
+ $('details').onclick=()=>showSheet({...statsNow(),currentMana:mp},xp,hp);
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
  resize();start();ui();frame=requestAnimationFrame(loop);
