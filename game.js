@@ -246,3 +246,7 @@ if(cached?.token&&cached?.name){
  mode(false);
  if(remembered?.selected&&Object.hasOwn(classes,remembered.selected))choose(remembered.selected);
 }
+
+// Inventory uses the same module-bound click handlers as the character sheet.
+$('cityBag').onclick=()=>{const o=$('bagOverlay'),g=$('bagGrid');if(!g.children.length){for(let i=0;i<120;i++){const e=document.createElement('div');e.className='bagSlot';e.title='Пустая ячейка '+(i+1);g.append(e)}}o.hidden=false;o.style.display='flex';};
+$('bagClose').onclick=()=>{const o=$('bagOverlay');o.hidden=true;o.style.display='none';};
