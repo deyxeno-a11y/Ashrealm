@@ -11,11 +11,18 @@ export function attributes(id,level=1,bonus=0,rage=false){
  const rate=base.rate*speed;
  // Ranged attacks include a short recovery between releases.
  const recovery=id==='warrior'?0:.115/speed;
+ const primary=Math.max(1,level); // One class stat at level 1, +1 per level.
+ const effects={
+  warrior:{attack:.0025,skillDamage:.0015,defense:.001},
+  archer:{attack:.002,rate:.0015,chance:.00025},
+  mage:{attack:.0025,skillDamage:.0015,cooldownReduction:.00025},
+  necromancer:{attack:.002,skillDamage:.0015,summonPower:.002}
+ }[id];
  return {
-  name:base.name,level,base:base.unit,rage,
-  health:base.health+steps*75,mana:({mage:350,archer:250,warrior:200,necromancer:400}[id]+steps*15),defense:base.defense+steps*2,
-  attack:base.attack*(1+steps*.15)*(rage?1.5:1),
-  skillDamage:0,cooldownReduction:0,speed,rate,recovery,windup:1/rate-recovery,chance:base.chance,multiplier:base.multiplier
+  name:base.name,level,base:base.unit,rage,primaryStat:primary,primaryStatName:id==='warrior'?'Сила':id==='archer'?'Ловкость':'Интеллект',summonPower:primary*(effects.summonPower||0),
+  health:base.health+steps*75,mana:({mage:350,archer:250,warrior:200,necromancer:400}[id]+steps*15),defense:(base.defense+steps*2)*(1+primary*(effects.defense||0)),
+  attack:base.attack*(1+steps*.15)*(rage?1.5:1)*(1+primary*effects.attack),
+  skillDamage:primary*(effects.skillDamage||0),cooldownReduction:primary*(effects.cooldownReduction||0),speed,rate:rate*(1+primary*(effects.rate||0)),recovery,windup:1/(rate*(1+primary*(effects.rate||0)))-recovery,chance:base.chance+primary*(effects.chance||0),multiplier:base.multiplier
  }
 }
 // Permanent power: expected basic DPS plus effective survivability.
@@ -90,10 +97,10 @@ const primaryStats={
  mage:{name:'Интеллект',code:'INT',effects:['Магическая атака','Урон умений','Сокращение отката умений'],icon:'<path d="m16 3 4 9 9 4-9 4-4 9-4-9-9-4 9-4zM16 9v14M9 16h14"/>'},
  necromancer:{name:'Интеллект',code:'INT',effects:['Магическая атака','Сила призванных существ','Урон умений'],icon:'<path d="M9 23V12a7 7 0 0 1 14 0v11M7 23h18M11 17h10M12 12h2m4 0h2M12 23v5m8-5v5"/>'}
 };
-function renderPrimaryStat(id){
+function renderPrimaryStat(id,stats){
  const host=$('characterPrimaryStat');if(!host)return;
  const stat=primaryStats[id];if(!stat)return;
- host.innerHTML='<span class="primary-stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="35" height="35" fill="none" stroke="#efcd87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+stat.icon+'</svg></span><span class="primary-stat-info"><small>ОСНОВНАЯ ХАРАКТЕРИСТИКА</small><strong>'+stat.name+' <em>'+stat.code+'</em></strong><span>Влияет на: '+stat.effects.join(' · ')+'</span></span>';
+ host.innerHTML='<span class="primary-stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="35" height="35" fill="none" stroke="#efcd87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+stat.icon+'</svg></span><span class="primary-stat-info"><small>ОСНОВНАЯ ХАРАКТЕРИСТИКА</small><strong>'+stat.name+' <em>'+stat.code+' · '+(stats.primaryStat||1)+' очк.</em></strong><span>Влияет на: '+stat.effects.join(' · ')+'</span></span>';
 }
 export function showSheet(stats,xp=0,hp=stats.health){
  const dialog=$('sheet');
@@ -101,7 +108,7 @@ export function showSheet(stats,xp=0,hp=stats.health){
  $('characterName').textContent=nicknameProvider?.()||stats.name;
  $('characterLevel').textContent='Уровень '+stats.level;
  $('characterPower').textContent=combatPower(stats).toLocaleString('ru-RU');
- const id=stats.name==='Некромант'?'necromancer':stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior';characterPortrait(id);renderEquipped(id);renderPrimaryStat(id);
+ const id=stats.name==='Некромант'?'necromancer':stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior';characterPortrait(id);renderEquipped(id);renderPrimaryStat(id,stats);
  $('sheetXP').textContent='Опыт  '+xp+' / '+stats.level*95+(stats.rage?'   ·   Берсерк':'');
  const rows=[
   ['Здоровье',hp+' / '+stats.health],
