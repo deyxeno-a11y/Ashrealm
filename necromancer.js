@@ -1,4 +1,4 @@
-import {drawNecromancerModel} from './necromancer-model.js?v=2';
+import {drawNecromancerModel} from './necromancer-model.js?v=3';
 // Same stylized hero rig for selection card, character portrait and city.
 export default function necromancer(canvas){
  const c=canvas.getContext('2d');
@@ -9,8 +9,8 @@ export default function necromancer(canvas){
   c.save();
   // Other selection heroes fill the center of the card, with the head above its midpoint.
   const size=Math.min(w/420,h/380);
-  c.translate(w*.5,h*.77);
-  c.scale(size*1.72,size*1.72);
+  c.translate(w*.443,h*.59);
+  c.scale(size*2.85,size*2.85);
   const moving=!!pose.moving||!!pose.walk;
   const walk=moving?Math.sin(t*9)*.09:0;
   const cast=Math.max(0,Math.min(1,Number(pose.cast)||0));
