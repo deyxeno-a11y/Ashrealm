@@ -270,7 +270,7 @@ function step(dt){if(pendingAscension())return;
  while(shockwaves.length&&shockwaves[0].at<=time){const e=shockwaves.shift();splitEarth(e.a,e,.5)}
  (floor3()?updateMorvain:updateSealWardenSkills)(mobs,time,hero,(amount,kind)=>{
   if(revive||hp<=0)return;
-  const loss=Math.max(1,Math.round(amount*(1-(statsNow().damageReduction||0))));
+  const loss=Math.max(1,Math.round(amount*(floor3()?0.45:1)*(1-(statsNow().damageReduction||0))));
   hp=Math.max(0,hp-loss);shake=Math.max(shake,6);
   effect('text',hero.x,hero.y-55,.9,'#ff6969',{value:'−'+loss,crit:true});
   burst(hero.x,hero.y,kind==='nova'?'#bd7bff':'#ff9b60',18,180);
