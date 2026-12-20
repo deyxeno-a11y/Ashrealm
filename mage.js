@@ -85,23 +85,23 @@ function say(s){$('notice').textContent=s;banner=time+1.65}
 function spawn(boss=false,initial=false){
  const a=R(tau),r=initial?135+R(150):Math.min(385,Math.min(W/S*.46/Math.max(.01,Math.abs(Math.cos(a))),H/S*.39/Math.max(.01,Math.abs(Math.sin(a))))+R(50));
  const types=['hunter','guardian','cultist','frost','necromancer','phantom'];
- const enemyLevel=Math.max(1,level);
+ const firstFloor=document.documentElement.dataset.ashTowerFloor==='1';const enemyLevel=firstFloor?3:Math.max(1,level);
  const unlocked=Math.min(types.length,enemyLevel);
  // The current hero level always has a featured enemy; older enemies remain in the mix.
  const featured=types[(enemyLevel-1)%types.length];
  const type=!boss&&document.documentElement.dataset.ashTowerFloor==='2'?(['ashguard','cursedknight','corruptedkeeper'][Math.floor(R(3))]):boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
  const variant=boss?enemyLevel:type===featured?enemyLevel:1+Math.floor(R(enemyLevel));
  const healthFactor={corruptedkeeper:1.28,cursedknight:1.12,ashguard:1.65,hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
- const hp=(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
+ const hp=firstFloor?Math.round((boss?420:70)* (boss?1:Math.min(1.65,healthFactor))):(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
  mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({corruptedkeeper:57,cursedknight:105,ashguard:49,hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
 let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[9,22,16,35];
 const hero={x:0,y:0};
 function start(clear=false){
  if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*(level<10?.18:.10)));
- wave++;left=Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
- if(wave%3===0){spawn(true,true);say('Владыка стаи')}
- for(let i=0,n=Math.min(left,level<10?5:15);i<n;i++){spawn(false,true);left--}
+ wave++;const firstFloor=document.documentElement.dataset.ashTowerFloor==='1';left=firstFloor?10:Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
+ if(!firstFloor&&wave%3===0){spawn(true,true);say('Владыка стаи')}
+ for(let i=0,n=Math.min(left,firstFloor?2:level<10?5:15);i<n;i++){spawn(false,true);left--}
  spawnAt=time+.32
 }
 function burst(x,y,color,n=16,power=150){
