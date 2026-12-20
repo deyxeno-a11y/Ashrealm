@@ -206,14 +206,22 @@ async function leave(){
  document.body.style.overflow='';document.documentElement.style.overflow='';
  monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;
  $('back').disabled=false;
- try{openCity(finalState);requestAnimationFrame(()=>{if(!$('city').hidden){$('cityCanvas').style.visibility='visible';$('cityCanvas').style.opacity='1'}})}catch(error){
+ try{
+  openCity(finalState);
+  // Always keep a visible recovery control even if the mobile canvas fails to paint.
+  let rescue=document.getElementById('ashCityReturnRescue');
+  if(!rescue){rescue=document.createElement('button');rescue.id='ashCityReturnRescue';rescue.type='button';rescue.textContent='↩ Выбор героя';rescue.style.cssText='position:fixed;bottom:12px;left:12px;z-index:2147483646;padding:10px 14px;background:#20384a;color:#f6dda5;border:1px solid #b99962;border-radius:9px;font:600 12px system-ui;box-shadow:0 4px 18px #0009';document.body.append(rescue)}
+  rescue.hidden=false;
+  rescue.onclick=()=>{try{closeCity()}catch{}rescue.hidden=true;$('arena').hidden=true;$('prologue').hidden=true;$('hall').hidden=false;cityState=null;profile();requestAnimationFrame(animate)};
+  requestAnimationFrame(()=>{if(!$('city').hidden){$('cityCanvas').style.visibility='visible';$('cityCanvas').style.opacity='1';$('cityCanvas').style.display='block'}});
+ }catch(error){
   console.error('City return failed:',error);
   try{closeCity()}catch{}
   $('arena').hidden=true;$('prologue').hidden=true;$('hall').hidden=false;
   document.title='AshRealm · Выбор героя';
   try{profile()}catch(e){console.error('Profile recovery failed:',e)}
   requestAnimationFrame(animate);
-  $('message').textContent='Не удалось загрузить город. Выбери героя и войди повторно.';
+  $('message').textContent='Не удалось загрузить город. Выбери героя и войди повторно: '+String(error?.message||error);
  }
  // The UI is already visible. Finish saving in the background, retaining local recovery on failure.
  try{
