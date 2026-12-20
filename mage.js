@@ -1,6 +1,6 @@
 import {skillDetails} from './skill-catalog.js?v=1';
 import {refreshSkillAlert} from './skill-upgrade-alert.js?v=alertstack4';
-import {applyPassives,passiveBook,passivePanel} from './passives.js?v=learn1';
+import {applyPassives,passiveBook,passivePanel} from './passives.js?v=icons2';
 import {skillArt} from './skill-art.js?v=1';
 import {showSpecialization,validSpecialization,updateSpecializationHUD,specializations} from './specialization.js?v=1';
 import {ascensionArt} from './ascension-art.js?v=1';
