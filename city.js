@@ -396,12 +396,12 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent="Найти Мерида";
     el('cityDialogAction').onclick=()=>{approach(alchemist,'alchemist')};
    }else if(tutorialStep===12){
-    el('cityDialogText').textContent='Мерид рассказал мне о пыли Печати. Сайра заметила странные изменения в хрониках, но ей нужны следы энергии из Башни. Войди на первый этаж, победи пять противников и вернись с наблюдениями. Это начало расследования Затмения.';
+    el('cityDialogText').textContent='Мерид рассказал мне о пыли Печати. Сайра заметила странные изменения в хрониках, но ей нужны следы энергии из Башни. Войди на первый этаж, полностью зачисти этаж и вернись с наблюдениями. Это начало расследования Затмения.';
     el('cityDialogAction').textContent='Глава V · След Пепельного Затмения';
     el('cityDialogAction').onclick=()=>{advanceTutorial(13);showQuestCompletion('Глава IV завершена. Начато расследование Пепельного Затмения.',()=>approach(gate,'gate'))};
    }else if(tutorialStep===13){
     const cleared=localStorage.getItem(tutorialKey+'.tower1')==='complete';
-    el('cityDialogText').textContent=cleared?'Ты вернулся с первого этажа и собрал достаточно следов. Теперь отнеси наблюдения Сайре.':'Исследуй первый этаж Башни: победи пять противников и возвращайся в город. Только тогда Сайра сможет прочесть запись.';
+    el('cityDialogText').textContent=cleared?'Ты вернулся с первого этажа и собрал достаточно следов. Теперь отнеси наблюдения Сайре.':'Исследуй первый этаж Башни: полностью зачисти этаж и возвращайся в город. Только тогда Сайра сможет прочесть запись.';
     el('cityDialogAction').textContent=cleared?'К Сайре':'К первому этажу';
     el('cityDialogAction').onclick=()=>approach(cleared?archivist:gate,cleared?'archivist':'gate');
    }else if(tutorialStep===14){
