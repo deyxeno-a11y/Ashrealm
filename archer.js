@@ -1,7 +1,7 @@
 import {skillArt} from './skill-art.js?v=1';
 import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
-import {gear,gearStats,dropGear,addPotion,usePotion} from './equipment.js?v=24';
+import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon} from './equipment.js?v=24';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js?v=balance2';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=hud4';
@@ -9,11 +9,11 @@ export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
 <header><div><small id="level">AshRealm</small><h1>Следопыт</h1><div id="vitals"></div><div id="mana" aria-label="Мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
 <div id="wave"></div><div id="loot"></div><div id="notice"></div>
-<footer><button id="skillUpgrade" type="button">Умения</button><button class="on" id="auto">Авто ✓</button>
+<footer><span class="potionSlot" id="hpPotionSlot" title="Зелье здоровья · автоматически"><small></small></span><button id="skillUpgrade" type="button">Умения</button><button class="on" id="auto">Авто ✓</button>
 <button class="skill" title="9 стрел широким веером" style="--c:#7ce4b4"><b><svg width="30" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 27V4m-4 5 4-5 4 5M16 27 3 10m0 6v-6l6 1M16 27 29 10m-6 1 6-1v6"/></svg></b>Веер стрел<i></i><em></em></button>
 <button class="skill" title="Три залпа по 10 стрел" style="--c:#ffc871"><b><svg width="30" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 4 4 22m-2-6 2 6 5-3M19 7l-7 21m-2-6 2 6 5-3M29 4l-6 18m-2-6 2 6 5-3"/></svg></b>Дождь стрел<i></i><em></em></button>
 <button class="skill" title="Пробивной выстрел сквозь всех врагов на линии" style="--c:#ff9270"><b><svg width="30" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2 24 29 7l-4 8m4-8-9 1M4 17l9-6M12 25l9-6M3 21l6-4"/></svg></b>Пробой<i></i><em></em></button>
-<button id="pause" aria-label="Пауза">Ⅱ</button></footer>
+<button id="pause" aria-label="Пауза">Ⅱ</button><span class="potionSlot" id="mpPotionSlot" title="Зелье маны · автоматически"><small></small></span></footer>
 `;
  
 'use strict';
@@ -472,7 +472,7 @@ function draw(){
 }
 let uiAt=0;
 function openSkillUpgrade(){if(revive)return;const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});function render(){d.replaceChildren();const h=document.createElement('h3');h.textContent='Умения · Золото '+gold;d.append(h);skillNames.forEach((name,i)=>{const r=rank(i),cost=100*r*r;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #504738';const info=document.createElement('div');info.style.flex='1';info.textContent=name+' · '+(r?r+'/10':'Не изучено')+' · Книг: '+skillData.books[i]+(r?' · '+(i===2&&'archer'==='warrior'?'Длительность':'Урон')+' +'+((r-1)*10)+'%':' · Ур. '+(i===2?20:10)+' или книга');const b=document.createElement('button');b.textContent=!r?'Изучить':r===10?'Максимум':'↑ '+cost+' зол.';b.disabled=r===10||(!r?!skillData.books[i]:gold<cost);b.onclick=()=>{if(!r){if(!skillData.books[i])return;skillData.books[i]--;skillData.ranks[i]=1}else{if(gold<cost||r>=10)return;gold-=cost;skillData.ranks[i]=r+1}saveSkills();render();ui()};row.append(info,b);d.append(row)});const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close)}render();d.showModal()}
-function ui(){
+function ui(){for(const [slot,type] of [['hpPotionSlot','hpPotion'],['mpPotionSlot','mpPotion']]){const el=$(slot);if(el){if(!el.querySelector('canvas'))el.prepend(potionIcon({icon:type,rarity:'white',name:type==='hpPotion'?'Зелье здоровья':'Зелье маны'},'archer'));const n=loadout.items.find(a=>a.icon===type)?.count||0;el.querySelector('small').textContent=n;el.classList.toggle('empty',!n)}}
  updateVitals({...statsNow(),currentMana:mp},xp,hp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(statsNow()).toLocaleString('ru-RU')+'</strong><br>Убито '+kills;
