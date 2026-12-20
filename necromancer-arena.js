@@ -397,7 +397,10 @@ function battleHero(){
  else if(p>=.63&&p<.75)swing=1;
  else if(p>=.75&&p<1)swing=Math.cos((p-.75)/.25*Math.PI/2);
  const cast=p>=0&&p<1?Math.sin(Math.PI*p):0;
- drawNecromancerModel(c,{time,swing,cast,skill:activeSpell?castSkill:-1,x:hero.x,y:hero.y})
+ // Match the mage's ~85px silhouette and feet at y+32; preserve shared arena camera.
+ c.save();c.translate(hero.x,hero.y+32);c.scale(.68,.68);
+ drawNecromancerModel(c,{time,swing,cast,skill:activeSpell?castSkill:-1,x:0,y:0});
+ c.restore()
 }
 function draw(){
  c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);
