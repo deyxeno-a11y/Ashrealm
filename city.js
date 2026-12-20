@@ -22,6 +22,27 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   mage:{name:'Интеллект',effects:'магическую атаку, урон умений и сокращение отката'},
   necromancer:{name:'Интеллект',effects:'магическую атаку, силу призванных существ и урон умений'}
  }[id]||{name:'Сила',effects:'боевые параметры'};
+ const starterNames={mage:'Цепная молния',archer:'Веер стрел',warrior:'Вихрь клинков',necromancer:'Призыв скелетов'};
+ const skillStorageKey='ash.skills.v1.'+String(nickname).toLowerCase()+'.'+id;
+ function starterSkillData(){let d={ranks:[0,0,0,0],books:[0,0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillStorageKey)||'null');if(saved&&typeof saved==='object')d={...d,...saved}}catch{}return d}
+ function openCitySkills(){
+  const existing=el('citySkillDialog');if(existing){existing.remove()}
+  const d=document.createElement('dialog');d.id='citySkillDialog';d.style.cssText='width:min(420px,92vw);max-height:85dvh;overflow:auto;padding:22px;background:linear-gradient(145deg,#263445,#101924);color:#f0e0bd;border:1px solid #bd985b;border-radius:12px;box-shadow:0 18px 65px #000b';
+  const h=document.createElement('h2');h.textContent='Умения · '+label;h.style.cssText='font:26px Georgia;margin:0 0 12px;color:#f4d49a';
+  const info=document.createElement('p');info.style.cssText='line-height:1.6;color:#c9d2d4';
+  const action=document.createElement('button');action.type='button';action.className='city-primary';action.style.cssText='min-height:42px;margin:12px 8px 0 0';
+  const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.style.cssText='min-height:42px;padding:9px 15px';close.onclick=()=>d.close();
+  const render=()=>{const data=starterSkillData(),rank=Number(data.ranks?.[0])||0;
+   info.textContent=starterNames[id]+' · '+(rank?'Изучено · ранг '+rank:'Не изучено')+'. '+(rank?'Умение доступно в бою.':'Первый навык открывается после испытания Врат и разговора с Элирой.');
+   if(tutorialStep<6&&!rank){action.textContent='Сначала пройди испытание';action.disabled=true}
+   else if(rank){action.textContent='Умение изучено';action.disabled=true}
+   else{action.textContent='Изучить первое умение';action.disabled=false}
+  };
+  action.onclick=()=>{if(tutorialStep<6)return;const data=starterSkillData();if(Number(data.ranks?.[0])>0)return;data.ranks=Array.isArray(data.ranks)?data.ranks:[0,0,0,0];data.ranks[0]=1;try{localStorage.setItem(skillStorageKey,JSON.stringify(data))}catch{}if(tutorialStep===6)advanceTutorial(7);if(tutorialStep===7)advanceTutorial(8);render();tutorialObjective()};
+  d.append(h,info,action,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});render();d.showModal();
+  if(tutorialStep===6)advanceTutorial(7);
+ }
+ el('citySkills').onclick=openCitySkills;
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
@@ -33,8 +54,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Обучение · поговори с Элирой о вратах',
   'Квест · Первое испытание: вернись из боя',
   'Обучение · поговори с Элирой после испытания',
-  'Глава II · открой активные умения',
-  'Глава II · улучши умение',
+  'Глава II · открой умения в меню города',
+  'Глава II · изучи первое умение',
   'Глава II · возвращайся к Элире',
   'Глава III · изучи пассивные умения',
   'Глава III · возвращайся к Элире',
@@ -163,17 +184,17 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent='К испытанию';
     el('cityDialogAction').onclick=()=>approach(gate,'gate');
    }else if(tutorialStep===5){
-    el('cityDialogText').textContent="Ты вернулся. На оружии павших — чёрная пыль Бездны. После Пепельного Затмения древняя сила хранителей рассеялась среди людей. В следующем бою открой меню активных умений: так ты научишься управлять своей искрой.";
-    el('cityDialogAction').textContent="Глава II · пробуждение силы";
-    el('cityDialogAction').onclick=()=>{advanceTutorial(6);approach(gate,'gate')};
+    el('cityDialogText').textContent="Ты вернулся. На оружии павших — чёрная пыль Бездны. После Пепельного Затмения древняя сила хранителей рассеялась среди людей. Теперь открой значок «Умения» в меню города. Там ты впервые пробудишь свою классовую способность.";
+    el('cityDialogAction').textContent="Открыть умения";
+    el('cityDialogAction').onclick=()=>{advanceTutorial(6);closeDialogue();openCitySkills()};
    }else if(tutorialStep===6){
-    el('cityDialogText').textContent="Древняя Печать защищала Эшгард сотни лет. Теперь её сила живёт в твоих способностях. Открой меню улучшения умений в бою и изучи доступные приёмы.";
-    el('cityDialogAction').textContent="К вратам · умения";
-    el('cityDialogAction').onclick=()=>{approach(gate,'gate')};
+    el('cityDialogText').textContent="Древняя Печать защищала Эшгард сотни лет. Теперь её сила живёт в твоих способностях. Нажми значок «Умения» рядом с инвентарём и изучи свой первый приём.";
+    el('cityDialogAction').textContent="Открыть умения";
+    el('cityDialogAction').onclick=()=>{closeDialogue();openCitySkills()};
    }else if(tutorialStep===7){
-    el('cityDialogText').textContent="Умения становятся сильнее от тренировки и древних книг. Улучши хотя бы одно активное умение, затем возвращайся ко мне.";
-    el('cityDialogAction').textContent="К вратам · усиление";
-    el('cityDialogAction').onclick=()=>{approach(gate,'gate')};
+    el('cityDialogText').textContent="Умения становятся сильнее от тренировки и древних книг. Изучи первое активное умение в меню города, затем возвращайся ко мне.";
+    el('cityDialogAction').textContent="Изучить умение";
+    el('cityDialogAction').onclick=()=>{closeDialogue();openCitySkills()};
    }else if(tutorialStep===8){
     el('cityDialogText').textContent="Ты усилил свою искру. Но у первых хранителей были и скрытые дары — пассивные умения, которые укрепляют героя без отдельного заклинания. Открой вкладку пассивных способностей в бою.";
     el('cityDialogAction').textContent="Глава III · наследие";
@@ -420,7 +441,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);addEventListener('blur',clearKeys);addEventListener('resize',resize);
  resize();raf=requestAnimationFrame(draw);
  return {stop(){
-  el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
+  el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();el('citySkillDialog')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
   document.removeEventListener('click',tutorialClick,true);
   el('sheet').removeEventListener('close',tutorialSheetClosed);
   el('cityDialog').hidden=true;
