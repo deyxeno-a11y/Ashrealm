@@ -79,7 +79,7 @@ function resize(){
 
 let time=0,auto=true,paused=false,kills=0,gold=0,level=1,xp=0,wave=0,left=0,spawnAt=0,nextWave=0,shake=0,banner=0,bonus=0,streak=0,lastKill=-5;
 let mobs=[],fx=[],sparks=[],drops=[],feed=[];
-const skills=[3.6,4.5,12,24],ready=[.38,1.8,3,0],rarity=['#ffc763','#68e2ff','#de92ff','#ff9e42'];
+const skills=[5,8,18,40],ready=[.38,1.8,3,0],rarity=['#ffc763','#68e2ff','#de92ff','#ff9e42'];
 const dist=(a,b={x:0,y:0})=>Math.hypot(a.x-b.x,a.y-b.y);
 function say(s){$('notice').textContent=s;banner=time+1.65}
 function spawn(boss=false,initial=false){
@@ -95,7 +95,7 @@ function spawn(boss=false,initial=false){
  const hp=(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
  mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({corruptedkeeper:57,cursedknight:105,ashguard:49,hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
-let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[9,20,25,50];
+let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[6,15,18,35];
 function start(clear=false){
  if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*(level<10?.18:.10)));
  wave++;left=Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
@@ -112,7 +112,7 @@ function effect(type,x,y,d,color,data={}){
  fx.push({type,x,y,d,t:time,color,...data})
 }
 const loadout=gear(nickname,'warrior');
- const skillNames=["Вихрь клинков","Раскол земли","Берсерк","Аватар войны"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.warrior';let skillData={ranks:[0,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const ascended=()=>[0,1,2].includes(skillData.ascension);const specialization=()=>level>=20&&ascended()&&validSpecialization(skillData.specialization)?skillData.specialization:-1;const pendingFirst=()=>level>=10&&!ascended();const pendingSecond=()=>level>=20&&ascended()&&specialization()<0;const pendingAscension=()=>pendingFirst()||pendingSecond();const unlocked=i=>i===3?level>=30:(i===0&&Number(skillData.ranks[0])>0)||(i===1&&ascended())||(i===2&&level>=20)||skillData.ranks[i]>0;const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);let ultimateUntil=0;const cooldown=i=>(i===3?24-(rank(3)-1)*.5:skills[i])*(1-statsNow().cooldownReduction);
+ const skillNames=["Вихрь клинков","Раскол земли","Берсерк","Аватар войны"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.warrior';let skillData={ranks:[0,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const ascended=()=>[0,1,2].includes(skillData.ascension);const specialization=()=>level>=20&&ascended()&&validSpecialization(skillData.specialization)?skillData.specialization:-1;const pendingFirst=()=>level>=10&&!ascended();const pendingSecond=()=>level>=20&&ascended()&&specialization()<0;const pendingAscension=()=>pendingFirst()||pendingSecond();const unlocked=i=>i===3?level>=30:(i===0&&Number(skillData.ranks[0])>0)||(i===1&&ascended())||(i===2&&level>=20);const rank=i=>unlocked(i)?Math.min(10,Math.max(1,skillData.ranks[i]||0),1+Math.floor(level/5)):0;const boost=i=>1+.07*(rank(i)-1);let ultimateUntil=0;const cooldown=i=>(i===3?skills[3]-(rank(3)-1)*.5:skills[i])*(1-statsNow().cooldownReduction);
 const statsNow=()=>{const st=gearStats(attributes('warrior',level,bonus,time<rage),loadout);if(skillData.ascension===0)st.defense*=1.25;if(skillData.ascension===1)st.attack*=1.15;if(skillData.ascension===2)st.health=Math.round(st.health*1.2);if(time<ultimateUntil)st.attack*=1.3;return applyPassives('warrior',st,skillData,level)};
 function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
