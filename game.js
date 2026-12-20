@@ -131,18 +131,21 @@ function openCity(stateOverride=null){
  $('hall').hidden=true;$('arena').hidden=true;$('prologue').hidden=true;$('city').hidden=false;
  monitor.style.display='none';document.title='AshRealm · Эшгард';
  city=startCity({id:active,label:labels[active],nickname:user.name,state,classes,
-  onFight:()=>{closeCity();openFight()},
+  onFight:(floor)=>{closeCity();openFight(floor)},
   onExit:()=>{closeCity();cityState=null;$('hall').hidden=false;document.title='AshRealm · Выбор героя';profile();requestAnimationFrame(animate)},
   onReplay:()=>startIntro(true),
   onDetails:()=>showSheet(gearStats(attributes(active,state.level||1,state.bonus||0),gear(user.name,active)),state.xp||0,state.hp)
  });
 }
-function openFight(){
+let currentTowerFloor=null, towerInitialKills=0;
+function openFight(floor=null){
+ currentTowerFloor=floor;
  closeCity();
  active=selected;const state=cityState||user.heroes?.[active]||{};cityState=null;
  $('hall').hidden=true;$('arena').hidden=false;monitor.style.display='block';
  try{
   battle=classes[active](null,state,user.name);
+  towerInitialKills=Number(battle.snapshot().kills)||0;
   setupArenaMenu();
  }catch(error){
   console.error('Arena entry failed:',active,error);
@@ -192,6 +195,8 @@ async function leave(){
  let finalState;
  try{finalState=battle.snapshot()}catch(e){console.error('Battle snapshot:',e);finalState=cityState||user.heroes?.[active]||{}}
  try{write(localKey(),{rev:user.rev,state:finalState})}catch{}
+ try{const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;if(currentTowerFloor===1&&localStorage.getItem(quest)==='13'&&(Number(finalState.kills)||0)-towerInitialKills>=5)localStorage.setItem(quest+'.tower1','complete')}catch(e){console.warn('Tower quest tracking:',e)}
+ currentTowerFloor=null;
  try{battle.stop()}catch(e){console.warn('Battle stop:',e)}
  battle=null;
  try{
