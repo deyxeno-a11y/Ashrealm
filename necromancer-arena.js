@@ -1,3 +1,4 @@
+import {drawNecromancerModel} from './necromancer-model.js?v=1';
 import necromancerPortrait from './necromancer.js?v=20261220-windup5';
 import {createNecroSkills,necroSkills} from './necromancer-skills.js?v=5';
 import {necroProgress,necroSkillMenu} from './necromancer-progress.js?v=1';
@@ -386,27 +387,17 @@ function renderEffect(f){
  for(let i=0;i<14;i++){c.rotate(tau/14);line([0,r*.53,0,r*(1.12+.17*Math.sin(7*i))],col,1.7)}
  }end()
 }
-const combatPortrait=document.createElement('canvas');combatPortrait.width=420;combatPortrait.height=380;
-const renderCombatPortrait=necromancerPortrait(combatPortrait);let portraitFrame=-1;
-let bodySwing=0;
 function battleHero(){
- const frame=Math.floor(time*30);
- if(frame!==portraitFrame){
-  const spellPhase=(time-castAt)/.92,boltPhase=(time-boltAt)/.82;
-  const activeSpell=spellPhase>=0&&spellPhase<1,p=activeSpell?spellPhase:boltPhase;
-  let swing=0;
-  if(p>=0&&p<.28)swing=-Math.sin(p/.28*Math.PI/2);
-  else if(p<.39&&p>=.28)swing=-1;
-  else if(p<.63&&p>=.39)swing=-Math.cos((p-.39)/.24*Math.PI);
-  else if(p<.75&&p>=.63)swing=1;
-  else if(p<1&&p>=.75)swing=Math.cos((p-.75)/.25*Math.PI/2);
-  const intensity=p>=0&&p<1?Math.sin(Math.PI*p):0;
-  bodySwing=swing;
-  renderCombatPortrait(time,true,{combat:true,cast:intensity,swing,skill:activeSpell?castSkill:-1,phase:p});
-  portraitFrame=frame
- }
- c.save();c.translate(hero.x+bodySwing*8,hero.y);c.rotate(bodySwing*.12);
- c.drawImage(combatPortrait,-100,-149,200,180);c.restore()
+ const spellPhase=(time-castAt)/.92,boltPhase=(time-boltAt)/.82;
+ const activeSpell=spellPhase>=0&&spellPhase<1,p=activeSpell?spellPhase:boltPhase;
+ let swing=0;
+ if(p>=0&&p<.28)swing=-Math.sin(p/.28*Math.PI/2);
+ else if(p>=.28&&p<.39)swing=-1;
+ else if(p>=.39&&p<.63)swing=-Math.cos((p-.39)/.24*Math.PI);
+ else if(p>=.63&&p<.75)swing=1;
+ else if(p>=.75&&p<1)swing=Math.cos((p-.75)/.25*Math.PI/2);
+ const cast=p>=0&&p<1?Math.sin(Math.PI*p):0;
+ drawNecromancerModel(c,{time,swing,cast,skill:activeSpell?castSkill:-1,x:hero.x,y:hero.y})
 }
 function draw(){
  c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);
