@@ -387,11 +387,13 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    const roof=document.createElement('div');roof.textContent='✦  ВЕРШИНА БАШНИ  ✦';roof.style.cssText='text-align:center;color:#d8b978;letter-spacing:.15em;font:700 12px system-ui;padding:8px';tower.append(roof);
    const floorButtons=new Map();
    function chooseFloor(n){selectedFloor=n;for(const [floor,button] of floorButtons){const chosen=floor===n;button.style.borderColor=chosen?'#f5d18b':floor<=level?'#527e80':'#334656';button.style.background=chosen?'linear-gradient(110deg,#72532d,#324e55)':'linear-gradient(110deg,#142535,#1c2b38)';button.setAttribute('aria-pressed',String(chosen))}el('cityDialogAction').textContent='Войти · этаж '+n}
-   for(let n=45;n>=1;n--){const unlocked=n<=level;const node=document.createElement('button');node.type='button';node.disabled=!unlocked;node.textContent=(unlocked?'✦':'🔒')+'   '+String(n).padStart(2,'0')+' ЭТАЖ'+(n%5===0?'   ◆ Рубеж':'');node.title=unlocked?'Выбрать этаж '+n:'Откроется на уровне '+n;node.style.cssText='display:block;width:100%;min-height:38px;margin:4px 0;padding:8px 12px;text-align:left;border:1px solid #334656;border-radius:7px;color:'+(unlocked?'#f3e0b9':'#7d8995')+';font:600 12px system-ui;letter-spacing:.06em;cursor:'+(unlocked?'pointer':'not-allowed')+';opacity:'+(unlocked?'1':'.55');node.onclick=()=>chooseFloor(n);floorButtons.set(n,node);tower.append(node)}
+   for(let n=45;n>=1;n--){const unlocked=n<=level;const node=document.createElement('button');node.type='button';node.disabled=!unlocked;node.textContent=(unlocked?'✦':'🔒')+'   '+String(n).padStart(2,'0')+' ЭТАЖ'+(n%5===0?'   ◆ Рубеж':'');node.title=unlocked?'Выбрать этаж '+n:'Откроется на уровне '+n;node.style.cssText='display:block;width:100%;min-height:38px;margin:4px 0;padding:8px 12px;text-align:left;border:1px solid #334656;border-radius:7px;color:'+(unlocked?'#f3e0b9':'#7d8995')+';font:600 12px system-ui;letter-spacing:.06em;cursor:'+(unlocked?'pointer':'not-allowed')+';opacity:'+(unlocked?'1':'.55');node.onclick=()=>{if(!unlocked)return;chooseFloor(n);enterSelectedFloor()};floorButtons.set(n,node);tower.append(node)}
    el('cityDialogAction').before(tower);
    chooseFloor(selectedFloor);
    requestAnimationFrame(()=>floorButtons.get(selectedFloor)?.scrollIntoView({block:'nearest',behavior:'instant'}));
-   el('cityDialogAction').onclick=()=>{if(tutorialStep===4){try{localStorage.setItem(battleQuestKey,'started')}catch{}}onFight()};
+   let enteringFloor=false;
+   function enterSelectedFloor(){if(enteringFloor||selectedFloor>level)return;enteringFloor=true;if(tutorialStep===4){try{localStorage.setItem(battleQuestKey,'started')}catch{}}onFight()}
+   el('cityDialogAction').onclick=enterSelectedFloor;
 
   }
   el('cityDialog').hidden=false;
