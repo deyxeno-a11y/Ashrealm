@@ -8,7 +8,7 @@ import {startCinematic} from './prologue.js?v=20261220-cinema1';
 import mage from './mage.js?v=20261220-activeicons';
 import archer from './archer.js?v=20261220-activeicons';
 import warrior from './warrior.js?v=20261220-activeicons';
-import necromancerPortrait from './necromancer.js?v=20261220-magebase1';
+import necromancerPortrait from './necromancer.js?v=20261220-walk1';
 import necromancerArena from './necromancer-arena.js?v=20261220-magebase1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer:necromancerArena},portraitsByClass={mage,archer,warrior,necromancer:necromancerPortrait};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин',necromancer:'Некромант'};
