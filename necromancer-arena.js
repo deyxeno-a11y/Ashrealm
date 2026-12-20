@@ -1,3 +1,5 @@
+import {createNecroSkills,necroSkills} from './necromancer-skills.js?v=3';
+import {necroProgress} from './necromancer-progress.js?v=1';
 import {applyPassives,passiveBook,passivePanel} from './passives.js?v=1';
 import {skillArt} from './skill-art.js?v=1';
 import {showSpecialization,validSpecialization,updateSpecializationHUD,specializations} from './specialization.js?v=1';
@@ -106,15 +108,18 @@ function effect(type,x,y,d,color,data={}){
  fx.push({type,x,y,d,t:time,color,...data})
 }
 const loadout=gear(nickname,'mage');
- const skillNames=["Цепная молния","Три метеора","Стужа","Восстановление заклинаний"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.mage';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const ascended=()=>[0,1,2].includes(skillData.ascension);const specialization=()=>level>=20&&ascended()&&validSpecialization(skillData.specialization)?skillData.specialization:-1;const pendingFirst=()=>level>=10&&!ascended();const pendingSecond=()=>level>=20&&ascended()&&specialization()<0;const pendingAscension=()=>pendingFirst()||pendingSecond();const unlocked=i=>i===3?level>=30:i===0||(i===1&&ascended())||(i===2&&level>=20)||skillData.ranks[i]>0;const manaCost=i=>Math.ceil(manaCosts[i]*(skillData.ascension===2?.85:1));const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);const cooldown=i=>(i===3?24-(rank(3)-1)*.5:skills[i])*(1-statsNow().cooldownReduction);let rewindAt=-100;
+ const skillNames=necroSkills.map(s=>s.name);const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.mage';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const ascended=()=>[0,1,2].includes(skillData.ascension);const specialization=()=>level>=20&&ascended()&&validSpecialization(skillData.specialization)?skillData.specialization:-1;const pendingFirst=()=>level>=10&&!ascended();const pendingSecond=()=>level>=20&&ascended()&&specialization()<0;const pendingAscension=()=>pendingFirst()||pendingSecond();const unlocked=i=>i===3?level>=30:i===0||(i===1&&ascended())||(i===2&&level>=20)||skillData.ranks[i]>0;const manaCost=i=>Math.ceil(manaCosts[i]*(skillData.ascension===2?.85:1));const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);const cooldown=i=>(i===3?24-(rank(3)-1)*.5:skills[i])*(1-statsNow().cooldownReduction);let rewindAt=-100;
 const statsNow=()=>{const st=gearStats(attributes('mage',level,bonus,false),loadout);if(skillData.ascension===0)st.attack*=1.15;if(skillData.ascension===1)st.cooldownReduction=Math.min(.5,1-(1-st.cooldownReduction)*.85);return applyPassives('mage',st,skillData,level)};
+const progress=necroProgress(nickname);
+const makeCombat=()=>createNecroSkills({stats:()=>({...statsNow(),rate:Math.max(.1,1/(statsNow().recovery+statsNow().windup))}),targets:()=>mobs,hero:()=>hero,damage:(m,n,skill)=>damage(m,n,'#8ef4a4',skill),effect:(type,x,y)=>{burst(x,y,'#8ef4a4',type==='corpseExplosion'?32:10);effect('blast',x,y,.35,'#8ef4a4',{r:type==='corpseExplosion'?115:35})},rank:i=>progress.rank(level,i),passive:i=>progress.passive(level,i),heal:n=>{hp=Math.min(statsNow().health,hp+n)},specialization:()=>progress.data.specialization,ascension:()=>progress.data.ascension});
+let necro=makeCombat(),necroStart=0;
 function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
  const {crit,value}=hit(statsNow(),n,rand(),skill);
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
- kills++;if(level-wave<5&&passiveBook(skillData,level,m.boss))saveSkills();if(level-wave<5&&Math.random()<(m.boss?.12:.008)){const i=1+Math.floor(Math.random()*2);skillData.books[i]++;saveSkills();}dropGear(nickname,'mage',loadout,level,attributes('mage',level,bonus),combatPower,wave,m.boss);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
+ necro.killed(m);kills++;if(level-wave<5&&passiveBook(skillData,level,m.boss))saveSkills();if(level-wave<5&&Math.random()<(m.boss?.12:.008)){const i=1+Math.floor(Math.random()*2);skillData.books[i]++;saveSkills();}dropGear(nickname,'mage',loadout,level,attributes('mage',level,bonus),combatPower,wave,m.boss);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
  burst(m.x,m.y,col,m.boss?65:12);effect('blast',m.x,m.y,.34,col,{r:m.boss?138:38});
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
@@ -153,7 +158,7 @@ function step(dt){if(pendingAscension())return;
  if(revive){
   if(time<revive){deathMenu(revive-time,wave);fx=fx.filter(f=>time<f.t+f.d);sparks=[];return}
   revive=0;deathMenu(0,wave);hp=statsNow().health;mp=statsNow().mana;wave=Math.max(0,wave-2);
-  mobs=[];fx=[];sparks=[];hero.x=hero.y=0;ready.fill(time);
+  necro=makeCombat();necroStart=time;mobs=[];fx=[];sparks=[];hero.x=hero.y=0;ready.fill(time);
   $('notice').textContent='';banner=0;start();return
  }
  const vit=statsNow();mp=Math.min(vit.mana,mp+dt*vit.mana*.025);if(hp>0&&hp<=vit.health*.8&&time>=hpPotAt&&usePotion(nickname,'mage',loadout,'hpPotion')){hp=Math.min(vit.health,hp+Math.round(vit.health*.25));hpPotAt=time+8}if(mp<=vit.mana*.8&&time>=mpPotAt&&usePotion(nickname,'mage',loadout,'mpPotion')){mp=Math.min(vit.mana,mp+vit.mana*.30);mpPotAt=time+8}
@@ -166,24 +171,8 @@ function step(dt){if(pendingAscension())return;
  const d=dist(m),v=(d>(m.type==='cultist'||m.type==='frost'?190:m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
  m.x-=v*Math.cos(a)+dt*side*Math.sin(a);m.y-=v*Math.sin(a)-dt*side*Math.cos(a)
  }
- if(auto){for(let i=0;i<3;i++)cast(i);if(!action&&!queue.length&&ready.slice(0,3).every(t=>t>time))cast(3)}
- channel();
- for(const b of bolts){
- if(b.m.hp<=0)b.m=closest(b);if(!b.m){b.dead=true;continue}
- const d=dist(b,b.m),v=dt*530;
- if(d<=v){effect("blast",b.m.x,b.m.y,.29,"#ff7428",{r:32});damage(b.m,69,'#ffdd99');burst(b.m.x,b.m.y,'#ffbd56',7);b.dead=true}
- else{b.x+=(b.m.x-b.x)*v/d;b.y+=(b.m.y-b.y)*v/d}}
- bolts=bolts.filter(b=>!b.dead);
- for(const e of events)if(time>=e.at){
- if(e.kind==='arc'){
- if(e.m.hp<=0)continue;const p={x:e.m.x,y:e.m.y};effect('arc',p.x,p.y,.33,colors[0],{from:e.from});damage(e.m,84*boost(0),colors[0],true);burst(p.x,p.y,colors[0],10);if(specialization()===2&&!e.repeat&&e.m.hp>0&&rand()<.25)events.push({...e,at:time+.16,from:{x:p.x-26,y:p.y-48},repeat:true})
- }else{
- shake=5;burst(e.x,e.y,colors[1],55,290);effect('blast',e.x,e.y,.58,colors[1],{r:112});
- for(const m of mobs)if(dist(m,e)<112)damage(m,154*boost(1),colors[1],true);if(specialization()===0)effect('burn',e.x,e.y,4,'#ff8a38',{r:112,ticks:0,power:154*boost(1)*.2})
- }}
- events=events.filter(e=>e.at>time);
- for(const f of fx)if(f.type==='nova')for(const m of mobs)if(!f.hit.has(m)&&dist(m)<f.r*(time-f.t)/f.d){m.frozen=Math.max(m.frozen||0,time+(specialization()===1?2:1.55));damage(m,93*boost(2),f.color,true);f.hit.add(m)}
- for(const f of fx)if(f.type==='burn'){while(f.ticks<4&&time>=f.t+f.ticks+1){f.ticks++;for(const m of mobs)if(dist(m,f)<f.r)damage(m,f.power,f.color,true)}}
+ if(auto)for(let i=0;i<4;i++)cast(i);
+ necro.step(dt);
  receive();
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
@@ -284,11 +273,8 @@ function demon(m){
 let aim=.1,action=null,lastRelease=-2,lastColor='#ffce7c';
 const queue=[],pivot={x:0,y:-18};
 function cast(i){
- if(pendingAscension())return;
- if(!unlocked(i)||mp<manaCost(i))return;
- if(revive||paused||time<ready[i]||queue.includes(i)||!closest(pivot))return;
- if(i===3){if(action||queue.length||!ready.slice(0,3).some(t=>t>time))return;mp-=manaCost(3);ready[3]=time+cooldown(3);for(let j=0;j<3;j++)ready[j]=time;rewindAt=time;burst(0,-20,'#e6b8ff',45,120);burst(0,-20,'#ffe0a0',30,90);for(const b of buttons.slice(0,3))b.animate([{filter:'brightness(2.5)'},{filter:'brightness(1)'}],{duration:650});return}
- queue.push(i);ready[i]=time+cooldown(i)
+ if(revive||paused||pendingAscension())return;
+ const cost=necro.cast(i,level,mp);if(cost)mp-=cost;
 }
 function channel(){
  if(!action&&time>=lastRelease+statsNow().recovery&&(queue.length||auto)){
@@ -432,7 +418,7 @@ function draw(){
  if(d.tier){const g=c.createLinearGradient(0,0,0,-78);g.addColorStop(0,col);g.addColorStop(1,col+'00');poly([-3,0,-6,-78,6,-78,3,0],g)}
  poly([0,-9,6,-1,0,6,-6,-1],col);line([-4,-2,0,-7,3,-2],'#fff',1.5);end()}
  for(const f of fx)if(f.type==='burn')renderEffect(f);
- warnings(c,mobs,time);mobs.forEach(demon);for(const m of mobs)if(m.frozen>time&&specialization()===1){ring(m.x,m.y+12,m.boss?36:22,'#8ce9ff',2);glow(m.x,m.y,30,'#68d6ff44')}if(!revive)mage();
+ warnings(c,mobs,time);mobs.forEach(demon);for(const m of mobs)if(m.frozen>time&&specialization()===1){ring(m.x,m.y+12,m.boss?36:22,'#8ce9ff',2);glow(m.x,m.y,30,'#68d6ff44')}if(!revive){mage();necro.draw(c)}
  c.globalCompositeOperation='lighter';
  for(const b of bolts){const a=Math.atan2(b.m.y-b.y,b.m.x-b.x);fireball(b.x,b.y,a)}
  if(time-rewindAt<1.4){const p=(time-rewindAt)/1.4;c.save();c.globalAlpha=1-p;at(0,-20,-p*tau);glow(0,0,95,'#bd82ff88');ring(0,0,62,'#ffdf9a',3);ring(0,0,70,'#cda0ff',2);rune(66,12,'#ffe3b0');for(let j=0;j<12;j++){at(0,0,j*tau/12);line([0,-52,0,-59],'#fff1c9',2);end()}line([0,0,0,-43],'#ffe0a0',4);line([0,0,28,12],'#cda0ff',3);end();c.restore()}
@@ -451,7 +437,7 @@ function ui(){refreshGearAlerts(nickname,'mage',loadout,attributes('mage',level,
  $('notice').textContent=revive?'':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
- buttons.forEach((b,i)=>{b.hidden=!unlocked(i);b.style.display=b.hidden?'none':'';b.disabled=b.hidden||mp<manaCost(i);let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/(cooldown(i)))*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
+ buttons.forEach((b,i)=>{b.hidden=level<necroSkills[i].level;b.style.display=b.hidden?'none':'';b.disabled=b.hidden||mp<Math.ceil(necroSkills[i].mana*(progress.data.ascension===1?.8:1));let v=Math.max(0,necro.ready[i]-(time-necroStart));b.querySelector('i').style.width=(1-v/necroSkills[i].cooldown)*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
 if(portrait){
   return (now,selected,cityOptions=null)=>{
