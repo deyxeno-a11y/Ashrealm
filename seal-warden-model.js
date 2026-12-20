@@ -10,5 +10,20 @@ export function drawSealWarden(c,m,time){
  c.restore();
  // A colossal ancient armored guardian, animated using the Ash Guard skeleton.
  drawAshGuard(c,{...m,boss:true,phase:m.phase+time*.12},time);
+ // Skill 1: the blade charges, then releases a broad fiery arc.
+ const skill=m.skill;
+ if(skill?.kind==='cleave'){
+  const p=Math.max(0,Math.min(1,(time-skill.at)/skill.duration));
+  c.save();c.translate(m.x,m.y-28);
+  if(p<.72){
+   const charge=p/.72;c.strokeStyle='#ffb46b';c.lineWidth=2+charge*4;c.globalAlpha=.35+charge*.6;
+   for(let i=0;i<5;i++){let a=time*5+i*Math.PI*2/5;c.beginPath();c.moveTo(Math.cos(a)*55,Math.sin(a)*36);c.lineTo(Math.cos(a)*25,Math.sin(a)*15);c.stroke()}
+  }else{
+   const hit=(p-.72)/.28;c.globalAlpha=1-hit*.6;c.strokeStyle='#ffca85';c.lineWidth=15*(1-hit)+3;c.shadowColor='#ff743a';c.shadowBlur=18;
+   c.beginPath();c.arc(0,8,85,-Math.PI*.9+hit*.4,Math.PI*.3+hit*.7);c.stroke();
+   c.strokeStyle='#fff2c5';c.lineWidth=3;c.beginPath();c.arc(0,8,88,-Math.PI*.9+hit*.4,Math.PI*.3+hit*.7);c.stroke();
+  }
+  c.restore();
+ }
  c.save();c.translate(m.x,m.y);c.font='bold 15px Georgia,serif';c.textAlign='center';c.strokeStyle='#130d19';c.lineWidth=4;c.strokeText('СТРАЖ ПЕЧАТИ',0,-160);c.fillStyle='#ffce91';c.fillText('СТРАЖ ПЕЧАТИ',0,-160);c.restore();
 }
