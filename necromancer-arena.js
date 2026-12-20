@@ -1,4 +1,4 @@
-import {drawAshGuard} from './ash-guard-model.js?v=1';
+import {drawAshGuard} from './ash-guard-model.js?v=2';
 import {drawTowerSecondFloor} from './tower-floor-art.js?v=1';
 import {drawNecromancerModel} from './necromancer-model.js?v=3';
 import necromancerPortrait from './necromancer.js?v=20261220-selection2';
