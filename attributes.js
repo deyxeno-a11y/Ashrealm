@@ -1,13 +1,13 @@
 // Unit power is the existing basic strike coefficient in each combat module.
 const profiles={
- mage:{name:'Маг',unit:69,health:700,attack:120,defense:10,chance:.15,multiplier:1.7,rate:1.5},
- archer:{name:'Лучник',unit:64,health:900,attack:85,defense:20,chance:.30,multiplier:2,rate:2.5},
- necromancer:{name:'Некромант',unit:69,health:850,attack:90,defense:15,chance:.15,multiplier:1.7,rate:1.4},
- warrior:{name:'Воин',unit:98,health:1500,attack:100,defense:45,chance:.10,multiplier:1.5,rate:1.8}
+ mage:{name:'Маг',unit:69,health:100,attack:12,defense:4,chance:.05,multiplier:1.5,rate:.62},
+ archer:{name:'Лучник',unit:64,health:110,attack:10,defense:5,chance:.05,multiplier:1.5,rate:.75},
+ necromancer:{name:'Некромант',unit:69,health:115,attack:10,defense:5,chance:.05,multiplier:1.5,rate:.65},
+ warrior:{name:'Воин',unit:98,health:150,attack:11,defense:8,chance:.05,multiplier:1.5,rate:.65}
 };
 export function attributes(id,level=1,bonus=0,rage=false){
- const base=profiles[id],steps=level-1;
- const speed=(1+Math.min(.25,steps*.005))/(rage?.68:1);
+ const base=profiles[id],steps=Math.max(0,Math.min(44,level-1)),progress=steps/44;
+ const speed=(1+1.15*Math.pow(progress,1.25))/(rage?.68:1);
  const rate=base.rate*speed;
  // Ranged attacks include a short recovery between releases.
  const recovery=id==='warrior'?0:.115/speed;
@@ -20,8 +20,8 @@ export function attributes(id,level=1,bonus=0,rage=false){
  }[id];
  return {
   name:base.name,level,base:base.unit,rage,primaryStat:primary,primaryStatName:id==='warrior'?'Сила':id==='archer'?'Ловкость':'Интеллект',summonPower:primary*(effects.summonPower||0),
-  health:base.health+steps*75,mana:({mage:350,archer:250,warrior:200,necromancer:400}[id]+steps*15),defense:(base.defense+steps*2)*(1+primary*(effects.defense||0)),
-  attack:base.attack*(rage?1.5:1)*(1+primary*effects.attack),
+  health:Math.round(base.health*(1+10*Math.pow(progress,1.35))),mana:({mage:70,archer:50,warrior:50,necromancer:80}[id]+Math.round(steps*5)),defense:(base.defense+steps*.8)*(1+primary*(effects.defense||0)),
+  attack:base.attack*(1+7*Math.pow(progress,1.45))*(rage?1.5:1)*(1+primary*effects.attack),
   skillDamage:primary*(effects.skillDamage||0),cooldownReduction:primary*(effects.cooldownReduction||0),speed,rate:rate*(1+primary*(effects.rate||0)),recovery,windup:1/(rate*(1+primary*(effects.rate||0)))-recovery,chance:base.chance+primary*(effects.chance||0),multiplier:base.multiplier
  }
 }
