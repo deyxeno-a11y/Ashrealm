@@ -148,7 +148,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Обучение · открой характеристики героя',
   'Глава I · узнай о добыче и открой инвентарь',
   'Глава I · поговори с летописцем о Затмении',
-  'Квест · Первое испытание: вернись из боя',
+  'Пролог · пройди инструктаж у стража Врат',
   'Обучение · поговори с Элирой после испытания',
   'Глава II · открой умения в меню города',
   'Глава II · изучи первое умение',
@@ -177,7 +177,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   return wrap;
  }
  const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done','scroll','done'];
- const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке'];
+ const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти инструктаж у стража','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке'];
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
@@ -185,7 +185,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
   if(tutorialStep===14)return [guide,'guide'];
-  if(tutorialStep===4)return [gate,'gate'];
+  if(tutorialStep===4)return [gateGuards[0], 'guardLeft'];
   return null;
  }
  function updateQuestTracker(){
@@ -270,7 +270,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  document.addEventListener('click',tutorialClick,true);
  const keys=new Set();
  if(tutorialStep===13&&localStorage.getItem(tutorialKey+'.tower1')==='complete'){tutorialStep=14;localStorage.setItem(tutorialKey,'14')}
- if(tutorialStep===4){try{if(localStorage.getItem(battleQuestKey)==='returned'){localStorage.removeItem(battleQuestKey);tutorialStep=5;localStorage.setItem(tutorialKey,'5')}}catch{}}
+ if(tutorialStep===4){try{if(localStorage.getItem(battleQuestKey)==='returned'){localStorage.removeItem(battleQuestKey)}}catch{}}
  try{const action=localStorage.getItem(tutorialKey+'.action');if((tutorialStep===6&&action==='skills')||(tutorialStep===7&&action==='upgraded')||(tutorialStep===9&&action==='passives')){tutorialStep++;localStorage.setItem(tutorialKey,String(tutorialStep));localStorage.removeItem(tutorialKey+'.action')}}catch{}
  el('cityHeroName').textContent=nickname;
  el('cityHeroClass').textContent=label+' · Ур. '+(state.level||1);
@@ -313,7 +313,10 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  function showDialogue(kind){
   dialogue=kind;
   el('trialChain')?.remove();
-  if(kind==='archivist'&&tutorialStep===14){
+  if((kind==='guardLeft'||kind==='guardRight')&&tutorialStep===4){
+   el('cityDialogName').textContent='Страж Врат · Наставник новобранцев';
+   const lines=['Стой, новобранец. Врата Башни запечатаны. До первого похода каждый хранитель проходит инструктаж.','Внутри Башни нельзя полагаться только на силу. Следи за здоровьем, применяй способности вовремя и проверяй экипировку после каждого сражения.','Впереди тебя ждёт подготовка у Элиры, изучение умений и алхимия. Только после её разрешения мы снимем печать с Врат.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить инструктаж':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{advanceTutorial(5);showQuestCompletion('Инструктаж пройден. Башня остаётся закрытой до разрешения Элиры.',()=>approach(guide,'guide'))}}};next();
+  }else if(kind==='archivist'&&tutorialStep===14){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
    const lines=['Ты вернулся с первого этажа Башни? На найденных следах проступает древняя руна. Теперь я могу прочесть повреждённые строки. Вчера из-под выцветших строк хроники проступила новая запись. Печать не просто раскололи — её осколки кто-то намеренно рассеял за Вратами.','Я смогла разобрать только три слова: «Пепел помнит имя». Внизу — знак хранителей, но его перечёркивает чужая руна. Это похоже на предупреждение, оставленное до Затмения.','Возьми расшифровку и отнеси Элире. Не спеши за Врата: прежде нам нужно понять, кто оставил эту метку.'];
    let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Забрать расшифровку':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{try{localStorage.setItem(tutorialKey+'.chapter5','complete')}catch{}closeDialogue();showQuestCompletion('Сайра расшифровала запись: «Пепел помнит имя».',()=>approach(guide,'guide'))}}};next();
@@ -366,11 +369,11 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    }else if(tutorialStep===4){
     el('cityDialogText').textContent='Сайра передала мне запись. Значит, твоя искра действительно связана с расколотой Печатью. Теперь у нас есть причина исследовать разлом. У Врат будь осторожен: твоя задача — вернуться с ответом, а не доказать силу.';
     el('cityDialogAction').textContent='К испытанию';
-    el('cityDialogAction').onclick=()=>approach(gate,'gate');
+    el('cityDialogAction').onclick=()=>approach(gateGuards[0],'guardLeft');
    }else if(tutorialStep===5){
-    el('cityDialogText').textContent="Ты вернулся. На оружии павших — чёрная пыль Бездны. После Пепельного Затмения древняя сила хранителей рассеялась среди людей. Теперь открой значок «Умения» в меню города. Там ты впервые пробудишь свою классовую способность.";
+    el('cityDialogText').textContent="Страж подтвердил твою готовность продолжать обучение. В хрониках сохранились свидетельства о чёрной пыли Бездны. После Пепельного Затмения древняя сила хранителей рассеялась среди людей. Теперь открой значок «Умения» в меню города. Там ты впервые пробудишь свою классовую способность.";
     el('cityDialogAction').textContent="Открыть умения";
-    el('cityDialogAction').onclick=()=>{advanceTutorial(6);showQuestCompletion('Первое испытание Врат пройдено.',()=>openCitySkills())};
+    el('cityDialogAction').onclick=()=>{advanceTutorial(6);showQuestCompletion('Инструктаж у Врат пройден.',()=>openCitySkills())};
    }else if(tutorialStep===6){
     el('cityDialogText').textContent="Древняя Печать защищала Эшгард сотни лет. Теперь её сила живёт в твоих способностях. Нажми значок «Умения» рядом с инвентарём и изучи свой первый приём.";
     el('cityDialogAction').textContent="Открыть умения";
@@ -426,7 +429,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    el('trialChain')?.remove();
    const tower=document.createElement('div');tower.id='trialChain';tower.className='ash-trial-tower';
    tower.style.cssText='max-height:min(48dvh,420px);overflow-y:auto;overscroll-behavior:contain;padding:12px 10px;margin:10px 0;border:1px solid #7e694a;border-radius:12px;background:radial-gradient(ellipse at top,#254d59,#101a2a 70%);box-shadow:inset 0 0 35px #02070b';
-   const level=Math.max(1,Number(state.level)||1);let selectedFloor=Math.min(45,level);
+   const level=Math.max(1,Number(state.level)||1);let selectedFloor=tutorialStep===13?1:Math.min(45,level);
    const roof=document.createElement('div');roof.textContent='✦  ВЕРШИНА БАШНИ  ✦';roof.style.cssText='text-align:center;color:#d8b978;letter-spacing:.15em;font:700 12px system-ui;padding:8px';tower.append(roof);
    const floorButtons=new Map();
    function chooseFloor(n){selectedFloor=n;for(const [floor,button] of floorButtons){const chosen=floor===n;button.style.borderColor=chosen?'#f5d18b':floor<=level?'#527e80':'#334656';button.style.background=chosen?'linear-gradient(110deg,#72532d,#324e55)':'linear-gradient(110deg,#142535,#1c2b38)';button.setAttribute('aria-pressed',String(chosen))}el('cityDialogAction').textContent='Войти · этаж '+n}
