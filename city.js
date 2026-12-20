@@ -148,7 +148,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
  cityAlertTimer=setInterval(()=>{try{updateCityAlerts()}catch(error){console.warn('City alerts:',error)}},1300);
- try{tutorialStep=Math.max(0,Math.min(16,Number(localStorage.getItem(tutorialKey))||0))}catch{}
+ try{tutorialStep=Math.max(0,Math.min(16,Number(localStorage.getItem(tutorialKey))||0));if(tutorialStep===14&&localStorage.getItem(chapterFinalKey)==='complete'){tutorialStep=marketLessonDone()?16:15;localStorage.setItem(tutorialKey,String(tutorialStep))}else if(tutorialStep===15&&marketLessonDone()){tutorialStep=16;localStorage.setItem(tutorialKey,'16')}}catch{}
  const tutorialObjectives=[
   'Обучение · поговори с Элирой',
   'Обучение · открой характеристики героя',
