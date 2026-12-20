@@ -3,7 +3,7 @@ const bonuses=[2,3,.2,5,3];
 const integer=n=>Math.max(0,Math.floor(Number(n)||0));
 export function necroPassiveRank(data,level,i){
  const skill=necroPassives[i];
- return skill&&level>=skill.level?Math.max(1,Math.min(10,integer(data.passiveRanks?.[i]))):0;
+ return skill&&level>=(i===0?1:skill.level)?Math.max(0,Math.min(10,integer(data.passiveRanks?.[i]))):0;
 }
 export function necroPassiveBook(data,level,boss=false,random=Math.random){
  const eligible=necroPassives.map((s,i)=>({s,i})).filter(({s,i})=>level>=s.level&&necroPassiveRank(data,level,i)<10);
@@ -26,7 +26,7 @@ export function necroPassivePanel(data,level,getGold,spend,save){
    Object.assign(row.style,{display:'flex',alignItems:'center',gap:'8px',padding:'8px',borderBottom:'1px solid #365047',flexWrap:'wrap'});
    const art=necroPassiveIcon(i);art.style.width=art.style.height='44px';art.style.opacity=rank?'1':'.45';
    const info=document.createElement('div');info.style.flex='1';info.style.minWidth='120px';
-   const title=document.createElement('strong');title.style.color='#b7dfc5';title.textContent=s.name+' · '+(rank?rank+'/10':'Ур. '+s.level);
+   const title=document.createElement('strong');title.style.color='#b7dfc5';title.textContent=s.name+' · '+(rank?rank+'/10':'Ур. '+(i===0?1:s.level));
    const desc=document.createElement('div');desc.textContent=s.description;
    const bonus=document.createElement('small');bonus.textContent=rank?'Текущий бонус: '+(bonuses[i]*rank).toFixed(i===2?1:0)+'%'+(rank===10?' · Максимум':' · Книг: '+books):'Недоступно';
    info.append(title,desc,bonus);row.append(art,info);
