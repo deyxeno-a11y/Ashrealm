@@ -198,5 +198,21 @@
  #city .city-controls button{min-height:44px}
 }
 </style>
+
+<style id="ashrealm-compact-mobile-navigation">
+@media(max-width:650px) and (orientation:portrait){
+ #city .city-bottom{bottom:max(7px,env(safe-area-inset-bottom))}
+ #city .city-controls{gap:6px;justify-content:center}
+ #city .city-controls button{flex:0 1 auto;min-width:0;max-width:45%;min-height:36px;padding:6px 12px;font-size:12px;line-height:1.15;border-radius:7px}
+ #city .city-quest-tracker{bottom:calc(max(7px,env(safe-area-inset-bottom)) + 47px);padding:7px 9px;border-radius:9px}
+ #city .city-quest-top{font-size:10px}
+ #city .city-quest-tracker #cityQuestTrack{padding:3px 0 4px}
+ #city .city-quest-tracker #cityQuestTrack strong{font-size:12px}
+ #city .city-quest-tracker #cityQuestTrack small{font-size:9px}
+ #city .city-quest-actions{gap:6px}
+ #city .city-quest-actions button{min-height:31px;padding:4px 7px;font-size:11px}
+ #city #cityDialog:not([hidden]){margin-bottom:6px}
+}
+</style>
 </body></html>
 
