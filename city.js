@@ -22,6 +22,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const merchant={x:1270,y:715};
  const marketLessonKey='ash.market.lesson.v1.'+encodeURIComponent(nickname)+'-'+id;
  const marketLessonDone=()=>localStorage.getItem(marketLessonKey)==='complete';
+ const marketLessonStage=()=>localStorage.getItem(marketLessonKey)||'new';
  function grantAlchemyQuestItems(){
   const key='ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id;
   if(localStorage.getItem(key))return false;
@@ -184,7 +185,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
-  if(tutorialStep===3)return marketLessonDone()?[archivist,'archivist']:[merchant,'merchant'];
+  if(tutorialStep===3)return marketLessonDone()?[archivist,'archivist']:marketLessonStage()==='practice'?null:[merchant,'merchant'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
   if(tutorialStep===14)return [guide,'guide'];
@@ -192,7 +193,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   return null;
  }
  function updateQuestTracker(){
-  el('cityQuestShort').textContent=tutorialStep===3&&!marketLessonDone()?'Новое задание · познакомиться с рынком':shortQuests[tutorialStep]||'Сюжетное задание';
+  el('cityQuestShort').textContent=tutorialStep===3&&!marketLessonDone()?(marketLessonStage()==='practice'?'Рынок · рассчитай цену предмета':marketLessonStage()==='priced'?'Рынок · вернись к Риану':'Сюжет · поручение торговца Риана'):shortQuests[tutorialStep]||'Сюжетное задание';
   el('cityQuestProgress').textContent=(tutorialStep+1)+' / '+tutorialObjectives.length;
   el('cityQuestRoute').textContent=questDestination()?'Нажми для пути к цели →':'Нажми для открытия меню →';
   for(const [key,enabled] of [['cityAutoPath',autoPath],['cityAutoQuest',autoQuest]])el(key).setAttribute('aria-pressed',String(enabled));
@@ -202,6 +203,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(destination){approach(...destination);return}
   if(tutorialStep===1)el('cityDetails').click();
   else if(tutorialStep===2)el('cityBag').click();
+  else if(tutorialStep===3&&marketLessonStage()==='practice')openMarket();
   else if([6,7,9].includes(tutorialStep))openCitySkills();
  }
  el('cityQuestTrack').onclick=()=>navigateQuest();
@@ -317,8 +319,15 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   dialogue=kind;
   el('trialChain')?.remove();
   if(kind==='merchant'){
-   el('cityDialogName').textContent='Торговец Риан · Рынок Эшгарда';
-   const lines=['Добро пожаловать на рынок! Здесь герои смогут продавать другим игрокам добытое в боях оружие, броню и редкие материалы.','Выбирай предмет из инвентаря, указывай цену в золоте и подтверждай выставление. За размещение предусмотрен сбор 2% от цены в золоте, а после продажи удерживается комиссия 5% в золоте.','Покупатель увидит название, свойства и цену предмета. После продажи выручку можно будет забрать в разделе «Мои продажи». Пока общая торговля между игроками не подключена — это ознакомительная версия рынка.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Открыть рынок':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{closeDialogue();openMarket();if(tutorialStep===3&&!marketLessonDone()){localStorage.setItem(marketLessonKey,'complete');updateQuestTracker();showQuestCompletion('Ты познакомился с рынком и правилами торговли.',()=>approach(archivist,'archivist'))}}}};next();
+   el('cityDialogName').textContent='Риан · Хранитель торговых рядов';
+   if(tutorialStep===3&&marketLessonStage()==='priced'){
+    el('cityDialogText').textContent='Отличная работа! Ты рассчитал цену, сбор за размещение и будущую выручку. Помни: даже обычная добыча может оказаться нужной другому хранителю. Пока торговые пути между героями закрыты, но ты уже знаешь правила рынка. Теперь отправляйся к Сайре — ей нужны сведения о старых караванах.';
+    el('cityDialogAction').textContent='Завершить поручение';
+    el('cityDialogAction').onclick=()=>{localStorage.setItem(marketLessonKey,'complete');updateQuestTracker();showQuestCompletion('Поручение Риана выполнено. Ты изучил торговлю добычей за золото.',()=>approach(archivist,'archivist'))};
+   }else{
+    const lines=['Слушай внимательно, хранитель. После Затмения караваны исчезли, а наши склады опустели. Теперь Эшгард живёт тем, что приносят из опасных земель такие, как ты.','Каждый добытый меч, доспех или материал может пригодиться другому герою. На рынке можно будет выставить находку за золото и получить выручку, когда её купят.','За размещение берут 2% цены золотом, а после продажи — ещё 5%. Покупатель видит предмет и его стоимость. Твоя задача: открыть рынок, выбрать добычу и рассчитать цену. Ничего продавать по-настоящему пока не придётся.'];
+    let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{closeDialogue();if(tutorialStep===3&&!marketLessonDone()){localStorage.setItem(marketLessonKey,'practice');updateQuestTracker()}openMarket()}}};next();
+   }
   }else if((kind==='guardLeft'||kind==='guardRight')&&tutorialStep===4){
    el('cityDialogName').textContent='Страж Врат · Наставник новобранцев';
    const lines=['Стой, новобранец. Врата Башни запечатаны. До первого похода каждый хранитель проходит инструктаж.','Внутри Башни нельзя полагаться только на силу. Следи за здоровьем, применяй способности вовремя и проверяй экипировку после каждого сражения.','Впереди тебя ждёт подготовка у Элиры, изучение умений и алхимия. Только после её разрешения мы снимем печать с Врат.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить инструктаж':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{advanceTutorial(5);showQuestCompletion('Инструктаж пройден. Башня остаётся закрытой до разрешения Элиры.',()=>approach(guide,'guide'))}}};next();
@@ -466,8 +475,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   const inventory=document.createElement('div');inventory.style.cssText='display:grid;gap:8px;margin:12px 0';
   const items=gear(nickname,id).items||[];
   const title=document.createElement('h3');title.textContent='Твои предметы · '+items.length;inventory.append(title);
-  if(!items.length){const empty=document.createElement('p');empty.textContent='Пока нет добытых предметов. Получай экипировку в боях и возвращайся к торговцу.';inventory.append(empty)}
-  for(const item of items.slice(0,30)){const line=document.createElement('div');line.style.cssText='padding:9px;border:1px solid #576274;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between';const name=document.createElement('span');name.textContent=String(item.name||item.title||'Предмет');const btn=document.createElement('button');btn.textContent='Оценить';btn.style.cssText='padding:8px;color:#fbe2b0;background:#345064;border:1px solid #9b835d;border-radius:6px';btn.onclick=()=>{const value=prompt('Укажи цену в золоте (минимум 10):','10');if(value===null)return;const price=Number(value);if(!Number.isSafeInteger(price)||price<10){alert('Минимальная цена — 10 золота.');return}alert('Предварительный расчёт: цена '+price+' золота; сбор за размещение '+Math.ceil(price*.02)+' золота; комиссия при продаже '+Math.ceil(price*.05)+' золота; выручка '+(price-Math.ceil(price*.05))+' золота. Выставление пока недоступно: общий серверный рынок ещё не подключён.')};line.append(name,btn);inventory.append(line)}
+  if(!items.length){const empty=document.createElement('p');empty.textContent='Добытых предметов пока нет. Для обучения Риан предлагает оценить учебный образец — он не добавится в инвентарь.';inventory.append(empty)}
+  for(const item of (items.length?items.slice(0,30):[{name:'Учебный железный меч'}])){const line=document.createElement('div');line.style.cssText='padding:9px;border:1px solid #576274;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between';const name=document.createElement('span');name.textContent=String(item.name||item.title||'Предмет');const btn=document.createElement('button');btn.textContent='Оценить';btn.style.cssText='padding:8px;color:#fbe2b0;background:#345064;border:1px solid #9b835d;border-radius:6px';btn.onclick=()=>{const value=prompt('Укажи цену в золоте (минимум 10):','10');if(value===null)return;const price=Number(value);if(!Number.isSafeInteger(price)||price<10){alert('Минимальная цена — 10 золота.');return}alert('Предварительный расчёт: цена '+price+' золота; сбор за размещение '+Math.ceil(price*.02)+' золота; комиссия при продаже '+Math.ceil(price*.05)+' золота; выручка '+(price-Math.ceil(price*.05))+' золота. Выставление пока недоступно: общий серверный рынок ещё не подключён.');if(tutorialStep===3&&marketLessonStage()==='practice'){localStorage.setItem(marketLessonKey,'priced');updateQuestTracker();const tip=document.createElement('p');tip.textContent='✓ Расчёт выполнен. Вернись к Риану, чтобы завершить поручение.';tip.style.color='#bde8b8';d.insertBefore(tip,close)}};line.append(name,btn);inventory.append(line)}
   const close=document.createElement('button');close.textContent='Закрыть рынок';close.style.cssText='width:100%;padding:12px;background:#3d594f;color:#fff;border:1px solid #9eac83;border-radius:8px';close.onclick=()=>d.close();
   d.append(heading,notice,rules,inventory,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
  }
