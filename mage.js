@@ -11,10 +11,10 @@ import {skillArt} from './skill-art.js?v=1';
 import {showSpecialization,validSpecialization,updateSpecializationHUD,specializations} from './specialization.js?v=1';
 import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
-import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=alertstack4';
+import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=gear45a';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js?v=balance2';
-import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=hud4';
+import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=gear45a';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
 <header><div><small id="level">AshRealm</small><h1>Маг стихий</h1><div id="vitals"></div><div id="mana" aria-label="Мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
