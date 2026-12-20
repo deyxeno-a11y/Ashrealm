@@ -112,3 +112,24 @@ form,#profile{display:grid;max-width:360px;margin:12px auto 0;padding:0 12px;gri
 #profile #who::before{content:'♛';margin-right:8px;color:#e4b86e}
 #profile #accountHeroes{min-height:42px;border:1px solid #7e6a4b66;border-radius:8px;padding:8px 12px;color:#d5bd93;background:#101927}
 #retry:not([hidden]){display:block;margin:12px auto 0;padding:8px 18px;border:1px solid #c99d63;border-radius:8px;background:#192438;color:#ffdda4;cursor:pointer}
+
+/* Character sheet: keep equipment slots outside the portrait and prevent stat overlap. */
+#sheet.character-window{width:min(1050px,calc(100vw - 28px))}
+#sheet .character-layout{grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:22px}
+#sheet .character-stage{overflow:hidden}
+#sheet .character-doll{grid-template-columns:minmax(90px,112px) minmax(0,1fr) minmax(90px,112px);gap:12px}
+#sheet .character-portrait-frame{width:100%;max-width:340px;justify-self:center;aspect-ratio:4/5}
+#sheet .character-slots{min-width:0;position:relative;z-index:2}
+#sheet .gear-slot{box-sizing:border-box;width:100%;min-width:0;overflow:hidden}
+#sheet .gear-slot small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:block}
+#sheet .character-sheet{min-width:0}
+#sheet .character-sheet #sheetRows{grid-template-columns:minmax(0,1fr) auto}
+#sheet .character-sheet dt{min-width:0;padding-right:12px}
+#sheet .character-sheet dd{white-space:nowrap}
+@media(max-width:760px){
+ #sheet .character-layout{grid-template-columns:1fr;gap:12px}
+ #sheet .character-doll{grid-template-columns:minmax(55px,76px) minmax(0,1fr) minmax(55px,76px);gap:7px}
+ #sheet .character-portrait-frame{max-width:300px;aspect-ratio:4/5}
+ #sheet .character-stage{padding:10px}
+ #sheet .character-sheet{padding:13px}
+}
