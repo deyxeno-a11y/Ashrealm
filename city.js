@@ -16,12 +16,41 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const hero={x:836,y:700},target={...hero};
  let raf,last=0,scale=1,ox=0,oy=0,camX=hero.x,camY=BH/2,width=1,height=1,ratio=1;
  let walking=false,face=1,motion=0,arrival=null,dialogue=null,stopped=false,metGuide=false;
+ const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
+ let tutorialStep=0;
+ try{tutorialStep=Math.max(0,Math.min(4,Number(localStorage.getItem(tutorialKey))||0))}catch{}
+ const tutorialObjectives=[
+  'Обучение · поговори с Элирой',
+  'Обучение · открой характеристики героя',
+  'Обучение · открой инвентарь',
+  'Обучение · поговори с Элирой о вратах',
+  'Обучение завершено · продолжай испытания'
+ ];
+ function tutorialObjective(){el('cityObjective').textContent=tutorialObjectives[tutorialStep]}
+ function advanceTutorial(step){
+  if(tutorialStep!==step-1)return;
+  tutorialStep=step;
+  try{localStorage.setItem(tutorialKey,String(step))}catch{}
+  tutorialObjective();
+  if(step===2||step===3){
+   const toast=document.createElement('div');
+   toast.textContent=step===2?'✓ Характеристики изучены. Теперь открой инвентарь.':'✓ Инвентарь изучен. Вернись к Элире.';
+   toast.style.cssText='position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:9999;max-width:90vw;padding:12px 18px;border:1px solid #c9a66c;border-radius:10px;background:#132535;color:#f6e4b8;box-shadow:0 8px 28px #0009;font:600 14px system-ui;text-align:center;pointer-events:none';
+   document.body.append(toast);setTimeout(()=>toast.remove(),3500);
+  }
+ }
+ function tutorialClick(e){
+  if(stopped)return;
+  if(tutorialStep===1&&e.target.closest('#cityDetails'))advanceTutorial(2);
+  else if(tutorialStep===2&&e.target.closest('#cityBag'))advanceTutorial(3);
+ }
+ document.addEventListener('click',tutorialClick,true);
  const keys=new Set();
  el('cityHeroName').textContent=nickname;
  el('cityHeroClass').textContent=label+' · Ур. '+(state.level||1);
  goldAmount(el('cityGold'),state.gold);el('cityPower').textContent='⚔ БМ '+combatPower(gearStats(attributes(id,state.level||1,state.bonus||0),gear(nickname,id))).toLocaleString('ru-RU');
  el('cityDialog').hidden=true;
- el('cityObjective').textContent='Поговори с хранительницей Элирой';
+ tutorialObjective();
  el('cityDetails').onclick=onDetails;
  el('cityExit').onclick=onExit;
  el('cityReplay').onclick=onReplay;
@@ -47,10 +76,27 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    metGuide=true;
    el('trialChain')?.remove();
    el('cityDialogName').textContent='Элира · Хранительница';
-   el('cityDialogText').textContent='Добро пожаловать в Эшгард, '+nickname+'. Ты в безопасности. Древняя Печать ослабла, но пока её свет защищает город. Осмотрись, а когда будешь готов, врата откроют путь к испытаниям.';
-   el('cityDialogAction').textContent='К порталу ›';
-   el('cityDialogAction').onclick=()=>approach(gate,'gate');
-   el('cityObjective').textContent='Осмотрись или отправляйся к порталу';
+   if(tutorialStep===0){
+    el('cityDialogText').textContent='Добро пожаловать в Эшгард, '+nickname+'. Печать ослабла, но её свет ещё защищает нас. Прежде чем идти к вратам, узнай, на что способен твой герой. Открой окно характеристик: там показаны твои сила, защита и развитие.';
+    el('cityDialogAction').textContent='Понятно · открыть героя';
+    el('cityDialogAction').onclick=()=>{advanceTutorial(1);closeDialogue();onDetails()};
+   }else if(tutorialStep===1){
+    el('cityDialogText').textContent='Посмотри на характеристики своего героя. С каждым уровнем ты будешь становиться сильнее. Нажми кнопку персонажа в городе, чтобы открыть его параметры.';
+    el('cityDialogAction').textContent='Открыть характеристики';
+    el('cityDialogAction').onclick=()=>{closeDialogue();onDetails()};
+   }else if(tutorialStep===2){
+    el('cityDialogText').textContent='Хорошо. Теперь изучи снаряжение. Открой инвентарь: найденные в боях вещи можно надевать, сравнивать и улучшать. Сила экипировки поможет пройти испытания.';
+    el('cityDialogAction').textContent='Открыть инвентарь';
+    el('cityDialogAction').onclick=()=>{closeDialogue();el('cityBag').click()};
+   }else if(tutorialStep===3){
+    el('cityDialogText').textContent='Ты готов к первому испытанию. За вратами герой сражается с волнами врагов, получает опыт, золото и добычу. Автобой помогает сражаться, но следить за умениями, здоровьем и экипировкой предстоит тебе. Возвращайся ко мне, если потребуется совет.';
+    el('cityDialogAction').textContent='Завершить обучение · к вратам';
+    el('cityDialogAction').onclick=()=>{advanceTutorial(4);approach(gate,'gate')};
+   }else{
+    el('cityDialogText').textContent='С возвращением, '+nickname+'. Врата испытаний ждут тебя. Помни: после боя проверяй экипировку, улучшай умения и распределяй характеристики.';
+    el('cityDialogAction').textContent='К порталу ›';
+    el('cityDialogAction').onclick=()=>approach(gate,'gate');
+   }
   }else if(kind==='alchemist'){el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';el('cityDialogText').textContent='Приветствую, '+nickname+'. Принеси мне шесть ненужных вещей, и я превращу их в одну новую. Чем ценнее вложение, тем сильнее может оказаться результат.';el('cityDialogAction').textContent='Обмен экипировки';el('cityDialogAction').onclick=()=>{keys.clear();closeDialogue();openAlchemy(nickname,id)};
   }else{
    el('cityDialogName').textContent='Врата испытаний';
@@ -229,6 +275,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  resize();raf=requestAnimationFrame(draw);
  return {stop(){
   el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
+  document.removeEventListener('click',tutorialClick,true);
   el('cityDialog').hidden=true;
  }}
 }
