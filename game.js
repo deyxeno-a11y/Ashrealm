@@ -5,11 +5,11 @@ const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=primaryonly3';
 import {startCity} from './city.js?v=smallnames3';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
-import mage from './mage.js?v=cityvitals16';
-import archer from './archer.js?v=cityvitals16';
-import warrior from './warrior.js?v=entryfix1';
+import mage from './mage.js?v=towerart1';
+import archer from './archer.js?v=towerart1';
+import warrior from './warrior.js?v=towerart1';
 import necromancerPortrait from './necromancer.js?v=20261220-walk1';
-import necromancerArena from './necromancer-arena.js?v=passivequest14';
+import necromancerArena from './necromancer-arena.js?v=towerart1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer:necromancerArena},portraitsByClass={mage,archer,warrior,necromancer:necromancerPortrait};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин',necromancer:'Некромант'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк',necromancer:'Призыв скелетов  ·  Взрыв трупов  ·  Проклятие смерти  ·  Костяной голем'};
@@ -141,6 +141,7 @@ let currentTowerFloor=null, towerInitialKills=0, towerClearTimer=null, towerClea
 const towerFloorEnemyCount=floor=>10+Math.min(15,Math.floor((floor-1)/5)*2);
 function openFight(floor=null){
  currentTowerFloor=floor;
+ if(floor===2)document.documentElement.dataset.ashTowerFloor='2';else delete document.documentElement.dataset.ashTowerFloor;
  towerCleared=false;clearInterval(towerClearTimer);
  closeCity();
  active=selected;const state=cityState||user.heroes?.[active]||{};cityState=null;
@@ -228,7 +229,7 @@ async function leave(){
  try{finalState=battle.snapshot()}catch(e){console.error('Battle snapshot:',e);finalState=cityState||user.heroes?.[active]||{}}
  try{write(localKey(),{rev:user.rev,state:finalState})}catch{}
  try{const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;if(towerCleared&&currentTowerFloor===1&&localStorage.getItem(quest)==='13')localStorage.setItem(quest+'.tower1','complete');if(towerCleared&&currentTowerFloor===2&&localStorage.getItem(quest)==='18')localStorage.setItem(quest+'.tower2','complete')}catch(e){console.warn('Tower quest tracking:',e)}
- currentTowerFloor=null;
+ currentTowerFloor=null;delete document.documentElement.dataset.ashTowerFloor;
  try{battle.stop()}catch(e){console.warn('Battle stop:',e)}
  battle=null;
  try{
