@@ -12,7 +12,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const canvas=el('cityCanvas'),c=canvas.getContext('2d',{alpha:false});
  const sprite=document.createElement('canvas');sprite.width=420;sprite.height=380;
  const drawHero=classes[id](sprite);
- const guide={x:970,y:545},gate={x:890,y:361},alchemist={x:650,y:565};
+ const guide={x:836,y:540},gate={x:890,y:361},alchemist={x:570,y:615};
  const hero={x:836,y:700},target={...hero};
  let raf,last=0,scale=1,ox=0,oy=0,camX=hero.x,camY=BH/2,width=1,height=1,ratio=1;
  let walking=false,face=1,motion=0,arrival=null,dialogue=null,stopped=false,metGuide=false;
