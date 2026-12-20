@@ -116,7 +116,7 @@ const loadout=gear(nickname,'warrior');
 const statsNow=()=>{const st=gearStats(attributes('warrior',level,bonus,time<rage),loadout);if(skillData.ascension===0)st.defense*=1.25;if(skillData.ascension===1)st.attack*=1.15;if(skillData.ascension===2)st.health=Math.round(st.health*1.2);if(time<ultimateUntil)st.attack*=1.3;return applyPassives('warrior',st,skillData,level)};
 function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
- const {crit,value}=hit(statsNow(),n,rand(),skill);
+ const {crit,value}=hit(statsNow(),n*(document.documentElement.dataset.ashTowerFloor==='2'?1.18:1),rand(),skill);
  if(specialization()===2&&time<rage&&hp>0){const heal=Math.min(statsNow().health-hp,Math.min(m.hp,value)*.1);if(heal>0){hp+=heal;glowHealAt=time}}
  if(hp>0)hp=Math.min(statsNow().health,hp+Math.min(m.hp,value)*(statsNow().lifesteal||0));m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
