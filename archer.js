@@ -123,7 +123,7 @@ const loadout=gear(nickname,'archer');
 const statsNow=()=>{const st=gearStats(attributes('archer',level,bonus,false),loadout);if(skillData.ascension===0)st.chance=Math.min(1,st.chance+.10);if(skillData.ascension===1){st.rate*=1.15;st.speed*=1.15;st.windup/=1.15;st.recovery/=1.15}if(skillData.ascension===2)st.multiplier+=.30;if(time<ultimateUntil){st.rate*=1.5;st.speed*=1.5;st.windup/=1.5;st.recovery/=1.5}return applyPassives('archer',st,skillData,level)};
 function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
- const st=statsNow();const {crit,value}=hit(st,n*(document.documentElement.dataset.ashTowerFloor==='2'?.78:1),rand(),skill);
+ const st=statsNow();const {crit,value}=hit(st,n*(document.documentElement.dataset.ashTowerFloor==='2'?.78:floor3()?.75:1),rand(),skill);
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
