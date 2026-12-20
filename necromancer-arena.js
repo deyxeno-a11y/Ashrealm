@@ -377,6 +377,14 @@ function renderEffect(f){
  for(let i=0;i<14;i++){c.rotate(tau/14);line([0,r*.53,0,r*(1.12+.17*Math.sin(7*i))],col,1.7)}
  }end()
 }
+const combatPortrait=document.createElement('canvas');combatPortrait.width=420;combatPortrait.height=380;
+const renderCombatPortrait=necromancerPortrait(combatPortrait);let portraitFrame=-1;
+function battleHero(){
+ const frame=Math.floor(time*24);
+ if(frame!==portraitFrame){renderCombatPortrait(time,true);portraitFrame=frame}
+ c.save();c.translate(hero.x,hero.y);if(action)c.rotate(Math.sin(Math.min(1,(time-action.start)/action.duration)*Math.PI)*-.055);
+ c.drawImage(combatPortrait,-75,-116,150,136);c.restore()
+}
 function draw(){
  c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);
  c.setTransform(S*ratio,0,0,S*ratio,(X+R(shake)-shake/2)*ratio,(Y+R(shake)-shake/2)*ratio);
@@ -386,7 +394,7 @@ function draw(){
  if(d.tier){const g=c.createLinearGradient(0,0,0,-78);g.addColorStop(0,col);g.addColorStop(1,col+'00');poly([-3,0,-6,-78,6,-78,3,0],g)}
  poly([0,-9,6,-1,0,6,-6,-1],col);line([-4,-2,0,-7,3,-2],'#fff',1.5);end()}
  for(const f of fx)if(f.type==='burn')renderEffect(f);
- warnings(c,mobs,time);mobs.forEach(demon);for(const m of mobs)if(m.frozen>time&&specialization()===1){ring(m.x,m.y+12,m.boss?36:22,'#8ce9ff',2);glow(m.x,m.y,30,'#68d6ff44')}if(!revive){drawNecromancer();necro.draw(c)}
+ warnings(c,mobs,time);mobs.forEach(demon);for(const m of mobs)if(m.frozen>time&&specialization()===1){ring(m.x,m.y+12,m.boss?36:22,'#8ce9ff',2);glow(m.x,m.y,30,'#68d6ff44')}if(!revive){battleHero();necro.draw(c)}
  c.globalCompositeOperation='lighter';
  for(const b of bolts){const a=Math.atan2(b.m.y-b.y,b.m.x-b.x);fireball(b.x,b.y,a)}
  if(false){const p=(time-rewindAt)/1.4;c.save();c.globalAlpha=1-p;at(0,-20,-p*tau);glow(0,0,95,'#bd82ff88');ring(0,0,62,'#ffdf9a',3);ring(0,0,70,'#cda0ff',2);rune(66,12,'#ffe3b0');for(let j=0;j<12;j++){at(0,0,j*tau/12);line([0,-52,0,-59],'#fff1c9',2);end()}line([0,0,0,-43],'#ffe0a0',4);line([0,0,28,12],'#cda0ff',3);end();c.restore()}
