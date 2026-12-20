@@ -21,7 +21,7 @@ const monitor=document.createElement('div');
 monitor.id='ash-performance';
 monitor.setAttribute('aria-label','Производительность игры');
 monitor.style.cssText='position:fixed;top:12px;right:12px;z-index:9999;display:none;pointer-events:none;background:rgba(9,16,28,.82);border:1px solid rgba(232,190,112,.4);border-radius:9px;padding:7px 11px;color:#e8d9b8;font:600 12px/1.5 system-ui,sans-serif;box-shadow:0 4px 18px #0006;backdrop-filter:blur(5px);font-variant-numeric:tabular-nums';
-monitor.innerHTML='<span id="ash-fps">FPS: —</span> &nbsp; <span id="ash-ping">Пинг: —</span>';
+monitor.innerHTML='<span id="ash-fps">FPS: —</span>';
 document.body.append(monitor);
 let pingMs=null,frames=0,frameStart=performance.now();
 function performanceTick(now){
@@ -29,7 +29,6 @@ function performanceTick(now){
  if(now-frameStart>=1000){
   const fps=Math.round(frames*1000/(now-frameStart));
   monitor.querySelector('#ash-fps').textContent='FPS: '+fps;
-  monitor.querySelector('#ash-ping').textContent='Пинг: '+(pingMs===null?'—':pingMs+' мс');
   frames=0;frameStart=now;
  }
  requestAnimationFrame(performanceTick);
