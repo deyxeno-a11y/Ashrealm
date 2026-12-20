@@ -188,12 +188,27 @@ async function save(){
 }
 async function leave(){
  if(!battle||$('back').disabled)return;
- $('back').disabled=true;clearInterval(timer);battle.stop();
- await pending;await save();
- if(last!==JSON.stringify(battle.snapshot())&&!$('message').textContent)$('message').textContent='Нет связи. Прогресс сохранён на устройстве.';
- $('bagClose').click();const finalState=battle.snapshot();
- try{const k='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active+'.battle';if(['started','completed'].includes(localStorage.getItem(k)))localStorage.setItem(k,'returned')}catch{}
- monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;openCity(finalState)
+ $('back').disabled=true;
+ clearInterval(timer);
+ const exitingBattle=battle;
+ let finalState;
+ try{finalState=exitingBattle.snapshot()}catch(error){console.error('Arena snapshot failed:',error);finalState=cityState||user.heroes?.[active]||{}}
+ try{exitingBattle.stop()}catch(error){console.error('Arena stop failed:',error)}
+ // Never hold the player inside the trial while a remote save is stalled.
+ // Preserve a local recovery copy before attempting the server request.
+ try{write(localKey(),{rev:user.rev,state:finalState})}catch(error){console.warn('Local battle backup failed:',error)}
+ try{
+  const currentSave=pending||save();
+  if(currentSave)await Promise.race([Promise.resolve(currentSave).catch(error=>console.warn('Arena save failed:',error)),new Promise(resolve=>setTimeout(resolve,4500))]);
+ }catch(error){console.warn('Arena exit save failed:',error)}
+ try{
+  const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;
+  if(localStorage.getItem(quest+'.battle')==='completed')localStorage.setItem(quest+'.battle','returned');
+ }catch{}
+ $('bagClose').click();
+ monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;
+ $('back').disabled=false;
+ openCity(finalState);
 }
 async function play(){
  if(!user||busy)return;
