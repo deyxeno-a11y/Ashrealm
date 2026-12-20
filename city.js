@@ -296,35 +296,42 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  // The two silent wardens flank the infernal portal; they are decorative NPCs.
  const gateGuards=[{x:gate.x-153,y:gate.y+33,side:-1},{x:gate.x+153,y:gate.y+33,side:1}];
  function drawGateGuard(t,g){
-  c.save();c.translate(g.x,g.y);c.scale(1.32,1.32);c.lineJoin='round';c.lineCap='round';
-  const dark='#111923',steel='#8797a4',edge='#263442',silver='#d4dce0',gold='#b38a52';
-  oval(0,1,26,7,'#0309109a');
-  c.translate(0,Math.sin(t*1.8+g.side)*.55);
-  // Long ceremonial halberd and its dark steel blade.
-  line([g.side*24,1,g.side*24,-106],dark,7);
-  line([g.side*24,1,g.side*24,-106],gold,2.6);
-  poly([g.side*24,-119,g.side*31,-103,g.side*24,-90,g.side*17,-103],silver,edge,2);
-  poly([g.side*24,-104,g.side*39,-99,g.side*33,-89,g.side*24,-94],steel,edge,1.6);
-  // Layered plate boots, armored skirt and breastplate.
-  poly([-19,-7,-11,-36,11,-36,19,-7,11,2,-11,2],dark,edge,2);
-  for(const x of [-12,12]){
-   poly([x-7,-15,x+5,-15,x+7,0,x-7,0],steel,edge,2);
-   poly([x-9,-1,x+7,-1,x+11,4,x-10,4],dark,gold,1);
+  // Compact, readable human silhouette matching the city's painted fantasy NPCs.
+  c.save();c.translate(g.x,g.y);c.scale(.96,.96);c.lineJoin='round';c.lineCap='round';
+  const ink='#18212c',shadow='#303c48',metal='#8194a2',shine='#d0d9d8',trim='#bd9960',cloth='#3d5261';
+  oval(0,2,24,6,'#07101a85');
+  c.translate(0,Math.sin(t*1.5+g.side)*.5);
+  // Spear held at the outer shoulder, away from the face.
+  const sx=g.side*29;
+  line([sx,0,sx,-111],ink,6);line([sx,0,sx,-111],trim,2.6);
+  poly([sx,-125,sx-6,-111,sx,-98,sx+6,-111],shine,shadow,1.5);
+  // Separate legs, boots and knee plates.
+  for(const x of [-10,10]){
+   poly([x-7,-30,x+7,-30,x+6,-7,x-6,-7],cloth,ink,1.7);
+   poly([x-7,-17,x+7,-17,x+6,-7,x-6,-7],metal,shadow,1.3);
+   poly([x-8,-8,x+7,-8,x+11,2,x-10,2],ink,trim,1.2);
   }
-  poly([-25,-63,-18,-79,18,-79,25,-63,20,-27,0,-19,-20,-27],dark,steel,2.3);
-  poly([-17,-67,-11,-73,11,-73,17,-67,14,-37,0,-30,-14,-37],steel,edge,2);
-  poly([-7,-68,0,-73,7,-68,5,-40,0,-35,-5,-40],dark,gold,1.4);
-  poly([-29,-72,-17,-82,-8,-71,-13,-58,-25,-56],steel,edge,2);
-  poly([29,-72,17,-82,8,-71,13,-58,25,-56],steel,edge,2);
-  line([-24,-58,-21,-30],steel,11);line([24,-58,21,-30],steel,11);
-  oval(-21,-28,5,7,dark);oval(21,-28,5,7,dark);
-  // Fully enclosed angular helm with a glowing narrow visor.
-  poly([-16,-82,-18,-98,-9,-111,9,-111,18,-98,16,-82,0,-75],dark,steel,2.2);
-  poly([-11,-96,-6,-105,6,-105,11,-96,9,-86,-9,-86],steel,edge,1.5);
-  poly([-11,-95,0,-92,11,-95,8,-89,-8,-89],'#60d3c7',dark,1);
-  poly([-4,-113,0,-121,4,-113,4,-102,-4,-102],gold,edge,1);
+  // Tunic, waist belt, distinct chest armor and shoulder pads.
+  poly([-19,-68,19,-68,22,-27,14,-19,-14,-19,-22,-27],cloth,ink,2);
+  poly([-17,-64,17,-64,14,-36,0,-30,-14,-36],metal,ink,2);
+  poly([-8,-62,0,-66,8,-62,6,-41,0,-37,-6,-41],shadow,trim,1);
+  line([-19,-33,19,-33],ink,6);line([-19,-33,19,-33],trim,2);
+  poly([-26,-68,-17,-76,-9,-66,-13,-57,-23,-56],metal,ink,1.7);
+  poly([26,-68,17,-76,9,-66,13,-57,23,-56],metal,ink,1.7);
+  // Clearly articulated arms and gauntlets.
+  line([-21,-57,-19,-35],cloth,11);line([21,-57,19,-35],cloth,11);
+  oval(-19,-32,5,6,metal);oval(19,-32,5,6,metal);
+  // Neck and recognizable helmet with visible face instead of a featureless block.
+  poly([-7,-79,7,-79,6,-69,-6,-69],'#b99578',ink,1);
+  oval(0,-87,12,15,'#b99578');
+  poly([-15,-92,-13,-105,-6,-112,7,-112,14,-105,15,-92,9,-96,-9,-96],metal,ink,2);
+  poly([-15,-92,-18,-84,-11,-82,-9,-95],shadow,ink,1);
+  poly([15,-92,18,-84,11,-82,9,-95],shadow,ink,1);
+  poly([-9,-102,0,-109,9,-102,7,-98,-7,-98],shine,trim,1);
+  line([-7,-88,-3,-88],ink,1.5);line([3,-88,7,-88],ink,1.5);
+  line([-3,-80,3,-80],shadow,1.5);
   c.restore();
-  labelAt(g.x,g.y-147,'Страж врат',null,'#c8d9e0');
+  labelAt(g.x,g.y-119,'Страж врат',null,'#c8d9e0');
  }
  function drawPlayer(t){
   drawHero(t,false,{moving:walking,stride:motion});
