@@ -52,7 +52,7 @@ export default function necromancer(canvas){
   const hem=Math.sin(t*3)*3+Math.sin(t*10)*5*stride;
   path([[-34,-172],[-60,-108],[-80-hem,-4],[-32,9],[0,-5],[43,8],[74+hem,-4],[54,-110],[32,-172]],robe,'#687b6e');
   for(let i=-2;i<=2;i++)path([[i*15,-130],[i*25-9-hem*.3,-5],[i*25+9+hem*.3,-3]],'#162229','#394f43',.7);
-  const lift=casting*.095+Math.sin(t*2.4)*.012;
+  const lift=casting*.095+swing*.16+Math.sin(t*2.4)*.012;
   c.save();c.translate(0,-145);c.rotate(lift);c.translate(0,145);
   // The far arm trails on a walk and rises to summon.
   limb(-1,Math.sin(t*10)*stride,casting,metal);
@@ -67,12 +67,12 @@ export default function necromancer(canvas){
   path([[-3,-213],[3,-213],[0,-207]],'#26332d');
   for(let i=-2;i<=2;i++){c.fillStyle='#333c35';c.fillRect(i*4-1,-202,2,7)}
   // Both hands follow the staff grip. The shoulder winds up, strikes, then settles.
-  c.save();c.translate(43,-153);c.rotate(-.08+swing*.62+gesture+Math.sin(t*10)*stride*.07);
+  c.save();c.translate(43,-153);c.rotate(-.08+swing*1.05+gesture+Math.sin(t*10)*stride*.07);
   path([[-15,-15],[10,-18],[17,11],[2,35],[-16,18]],metal,'#9fb4a4');
   path([[0,25],[14,24],[7,51],[-11,61],[-20,47]],'#182520','#637b67');
   line([[7,27],[0,47],[-15,55]],'#9db5a0',2);
   // Staff is anchored at the right palm, behind the fingers.
-  c.save();c.translate(-15,58);c.rotate(-.10+swing*.35+gesture*.55+Math.sin(t*2.9)*.018);
+  c.save();c.translate(-15,58);c.rotate(-.10+swing*.48+gesture*.55+Math.sin(t*2.9)*.018);
   line([[0,130],[0,-155]],'#172720',10);
   line([[-1,130],[-1,-155]],'#879e85',4);
   line([[1,117],[1,-135]],'#d0c9a4',1.5);
@@ -91,7 +91,7 @@ export default function necromancer(canvas){
    // The off hand reaches across to steady the staff during a spell.
    const reach=Math.min(1,(casting-.18)*1.65);
    c.save();c.globalAlpha=reach;
-   const angle=-.08+swing*.62+gesture+Math.sin(t*10)*stride*.07;
+   const angle=-.08+swing*1.05+gesture+Math.sin(t*10)*stride*.07;
    const gripX=43-15*Math.cos(angle)-58*Math.sin(angle);
    const gripY=-153-15*Math.sin(angle)+58*Math.cos(angle);
    line([[-49,-132],[-20,-113],[gripX-5,gripY-10]],'#18251f',15);
