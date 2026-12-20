@@ -220,6 +220,7 @@ function fight(dt){
  action={i,t:time,d:i<0?statsNow().windup:(i===0?1.02:.73)/statsNow().speed,hits:0}
 }
 function boundHero(){
+ if(floor3()){hero.x=clamp(hero.x,-W/S*.5+12,W/S*.5-12);hero.y=clamp(hero.y,(H*350/650-Y)/S,(H*.97-Y)/S);return;}
  const mx=W/S*.5-66,my=H/S*.5-Math.min(135,H/S*.22);
  hero.x=clamp(hero.x,-mx,mx);hero.y=clamp(hero.y,-my,my)
 }
@@ -279,7 +280,7 @@ function step(dt){if(pendingAscension())return;
   if(!hp){revive=time+5;document.getElementById('sheet')?.close();deathMenu(5,wave);action=null;queue.length=0;streak=0;lastKill=-10;for(const mob of mobs)mob.swing=null}
  },()=>{shake=Math.max(shake,11);});
  receive();
- floor3Bounds(hero);for(const m of mobs)floor3Bounds(m);
+ for(const m of mobs)floor3Bounds(m);
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
  sparks=sparks.filter(p=>p.l>0);
