@@ -1,4 +1,4 @@
-import necromancerPortrait from './necromancer.js?v=20261220-anim1';
+import necromancerPortrait from './necromancer.js?v=20261220-swing2';
 import {createNecroSkills,necroSkills} from './necromancer-skills.js?v=3';
 import {necroProgress,necroSkillMenu} from './necromancer-progress.js?v=1';
 import {necroAscensionPanel} from './necromancer-ascension-ui.js?v=1';
@@ -383,12 +383,10 @@ const renderCombatPortrait=necromancerPortrait(combatPortrait);let portraitFrame
 function battleHero(){
  const frame=Math.floor(time*24);
  if(frame!==portraitFrame){
-  const elapsed=time-castAt,phase=elapsed/.9;
-  const spell=phase>=0&&phase<1?Math.sin(Math.PI*phase):0;
-  const strike=phase<.36?-Math.sin(Math.PI*phase/.36):phase<.7?Math.sin(Math.PI*(phase-.36)/.34):0;
-  const attackPhase=(time*statsNow().rate)%1;
-  const basicSwing=mobs.length&&auto?(attackPhase<.38?-.48*Math.sin(Math.PI*attackPhase/.38):attackPhase<.72?.7*Math.sin(Math.PI*(attackPhase-.38)/.34):0):0;
-  renderCombatPortrait(time,true,{combat:true,cast:Math.max(spell,mobs.length&&auto?.3:0),swing:spell?strike:basicSwing,skill:castSkill});portraitFrame=frame
+  const elapsed=time-castAt;
+  const spell=elapsed<.85?Math.sin(Math.PI*elapsed/.85):0;
+  const attack=mobs.length&&auto?Math.max(0,Math.sin(time*statsNow().rate*Math.PI*2))*.42:0;
+  renderCombatPortrait(time,true,{combat:true,cast:Math.max(spell,attack),skill:castSkill});portraitFrame=frame
  }
  c.save();c.translate(hero.x,hero.y);if(action)c.rotate(Math.sin(Math.min(1,(time-action.start)/action.duration)*Math.PI)*-.055);
  c.drawImage(combatPortrait,-75,-116,150,136);c.restore()
