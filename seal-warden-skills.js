@@ -44,6 +44,33 @@ export function drawSealWardenSkills(c,mobs,time){
     c.save();c.translate(Math.cos(a)*runeR,Math.sin(a)*runeR);c.rotate(a);
     c.strokeStyle='#ffca7a';c.lineWidth=2;c.beginPath();c.moveTo(-6,-7);c.lineTo(0,7);c.lineTo(6,-7);c.stroke();c.restore();
    }
+   // Directional blade eruption: three layered, jagged flaming cuts rather than just a circle.
+   if(p>.62){
+    const sweep=s.done?1:Math.min(1,(p-.62)/.38);
+    c.save();c.rotate(-.55+sweep*.85);c.globalAlpha=s.done?Math.max(0,1-burst):.45+.5*sweep;
+    for(let layer=0;layer<3;layer++){
+     const length=radius*(.68+layer*.12),thick=12+layer*7;
+     c.shadowColor=layer?'#ff552c':'#fff2ba';c.shadowBlur=layer?20:10;
+     c.strokeStyle=['#fff5c5','#ffb54c','#d93d30'][layer];c.lineWidth=thick;c.lineCap='round';
+     c.beginPath();c.moveTo(-length*.7,-38+layer*8);
+     c.quadraticCurveTo(0,-length*.7-layer*5,length*.8,16+layer*8);c.stroke();
+    }
+    for(let i=0;i<16;i++){
+     const a=-2.6+i*.27,dist=30+sweep*(40+i%4*14);
+     c.fillStyle=i%3?'#ff9d4d':'#fff2b8';c.fillRect(Math.cos(a)*dist,Math.sin(a)*dist-20,3+i%4,3+i%4);
+    }
+    c.restore();
+   }
+   // Rising embers and jets of flame in the charging ground fissures.
+   if(!s.done){
+    for(let i=0;i<18;i++){
+     const a=i*2.399,rad=25+(i%5)*16,jet=(time*42+i*17)%38;
+     c.globalAlpha=(.25+.7*charge)*(1-jet/45);
+     c.fillStyle=i%3?'#ff8c39':'#ffe6a3';
+     c.beginPath();c.ellipse(Math.cos(a)*rad,Math.sin(a)*rad-jet,2+charge*2,5+charge*5,0,0,Math.PI*2);c.fill();
+    }
+    c.globalAlpha=1;
+   }
    if(s.done){
     c.globalAlpha=Math.max(0,1-burst);
     const flash=c.createRadialGradient(0,0,4,0,0,90+burst*55);
