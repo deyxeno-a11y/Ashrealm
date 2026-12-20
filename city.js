@@ -1,7 +1,7 @@
 import {gear,gearStats} from './equipment.js?v=24';
 import {openAlchemy} from './alchemy.js?v=5';
 import {goldAmount} from './currency.js?v=1';
-import {attributes,combatPower} from './attributes.js?v=hud3';
+import {attributes,combatPower} from './attributes.js?v=hud4';
 const BW=1672,BH=941;
 const background=new Image();
 background.src=new URL('./assets/eshgard.webp',import.meta.url).href;
