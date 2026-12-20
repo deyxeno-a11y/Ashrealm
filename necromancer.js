@@ -30,7 +30,7 @@ export default function necromancer(canvas){
   const w=canvas.width,h=canvas.height,combat=!!pose.combat;
   c.clearRect(0,0,w,h);c.save();c.translate(w/2,h*.83);
   c.scale(Math.min(w/420,h/380),Math.min(w/420,h/380));
-  const stride=pose.walk||0,casting=Math.max(0,Math.min(1,pose.cast||0));
+  const stride=pose.walk||Number(!!pose.moving),casting=Math.max(0,Math.min(1,pose.cast||0));
   const breath=Math.sin(t*2.4)*2.3,walkBob=Math.abs(Math.sin(t*10))*2.5*stride;
   c.translate(0,breath-walkBob);
   const robe=c.createLinearGradient(-70,-190,70,8);
