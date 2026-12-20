@@ -136,12 +136,12 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   const button=document.createElement('button');button.type='button';button.textContent='Изучить';button.style.cssText='padding:9px 12px;min-height:40px;color:#eaffed;background:#285343;border:1px solid #79bb92;border-radius:7px';button.onclick=openCitySkills;
   info.append(heading,description);note.append(info,button);
  }
- cityAlertTimer=setInterval(updateCityAlerts,1300);
- updateCityAlerts();
+ // Start alerts only after tutorialStep and all city state are initialized.
 
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
+ cityAlertTimer=setInterval(()=>{try{updateCityAlerts()}catch(error){console.warn('City alerts:',error)}},1300);
  try{tutorialStep=Math.max(0,Math.min(14,Number(localStorage.getItem(tutorialKey))||0))}catch{}
  const tutorialObjectives=[
   'Обучение · поговори с Элирой',
