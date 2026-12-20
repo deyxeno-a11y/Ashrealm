@@ -1,4 +1,4 @@
-import {gear,icon,qualityPercent,exchangeAvailable,exchangeOdds,exchangeGear,exchangeRarities,exchangeItemLevel} from './equipment.js?v=24';
+import {gear,icon,qualityPercent,exchangeAvailable,exchangeOdds,exchangeGear,exchangeRarities,exchangeItemLevel,storeGear,catalog,greenCatalog,blueCatalog,redCatalog,goldCatalog} from './equipment.js?v=24';
 
 const colors=['#d8dce4','#87d99b','#82baff','#f38a88','#f0cf72','#ff9f50'];
 const labels=['Обычная','Улучшенная','Редкая','Героическая','Золотая','Уникальная'];
@@ -62,6 +62,22 @@ export function openAlchemy(nick,id){
   document.body.append(overlay);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)later(finish,200);
  }
+ const testGrant=make('button','alchemySubmit','🎁 Получить 60 предметов для теста');testGrant.type='button';testGrant.style.cssText='margin-top:9px;background:linear-gradient(110deg,#384b68,#735b35);border:1px solid #c7a369';
+ testGrant.onclick=()=>{
+  if(busy)return;
+  loadout=gear(nick,id);
+  const pools=[catalog(id),greenCatalog(id),blueCatalog(id),redCatalog(id),goldCatalog(id)];
+  const available=Math.max(0,120-loadout.items.length),amount=Math.min(60,available);
+  if(!amount){result.hidden=false;result.textContent='Инвентарь заполнен. Освободи место для тестовых предметов.';return}
+  const stamp=Date.now();
+  for(let i=0;i<amount;i++){
+   const pool=pools[Math.floor(i/12)%pools.length],base=pool[i%pool.length];
+   loadout.items.push({...base,uid:'alchemy-test-'+stamp+'-'+i+'-'+Math.random().toString(36).slice(2,7),quality:1+(i%5)*3});
+  }
+  storeGear(nick,id,loadout);chosen=[];render();
+  result.hidden=false;result.classList.remove('error');result.textContent='✓ Добавлено '+amount+' тестовых предметов разной редкости. Выбирай любые шесть для обмена.';
+ };
+ left.append(testGrant);
  filter.onchange=render;
  submit.onclick=()=>{
   if(busy||chosen.length!==6)return;
