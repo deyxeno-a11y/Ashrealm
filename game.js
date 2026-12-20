@@ -3,7 +3,7 @@ import {equipment,icon,gear,gearStats,equip,canEquip,delta,breakthrough,qualityP
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=primaryonly3';
-import {startCity} from './city.js?v=questskillicons10';
+import {startCity} from './city.js?v=questreward12';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
 import mage from './mage.js?v=starterlocked8';
 import archer from './archer.js?v=starterlocked8';
