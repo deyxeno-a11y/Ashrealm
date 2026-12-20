@@ -193,23 +193,37 @@ async function leave(){
  const exitingBattle=battle;
  let finalState;
  try{finalState=exitingBattle.snapshot()}catch(error){console.error('Arena snapshot failed:',error);finalState=cityState||user.heroes?.[active]||{}}
- try{exitingBattle.stop()}catch(error){console.error('Arena stop failed:',error)}
- // Never hold the player inside the trial while a remote save is stalled.
- // Preserve a local recovery copy before attempting the server request.
+ // Persist the final snapshot before tearing down the arena; never block rendering on network.
  try{write(localKey(),{rev:user.rev,state:finalState})}catch(error){console.warn('Local battle backup failed:',error)}
- try{
-  const currentSave=pending||save();
-  if(currentSave)await Promise.race([Promise.resolve(currentSave).catch(error=>console.warn('Arena save failed:',error)),new Promise(resolve=>setTimeout(resolve,4500))]);
- }catch(error){console.warn('Arena exit save failed:',error)}
+ try{exitingBattle.stop()}catch(error){console.error('Arena stop failed:',error)}
  try{
   const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;
   if(localStorage.getItem(quest+'.battle')==='completed')localStorage.setItem(quest+'.battle','returned');
  }catch{}
- $('bagClose').click();
+ try{$('bagOverlay').hidden=true}catch{}
  monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;
  $('back').disabled=false;
- openCity(finalState);
+ try{openCity(finalState)}catch(error){
+  console.error('City return failed:',error);
+  try{closeCity()}catch{}
+  $('arena').hidden=true;$('prologue').hidden=true;$('hall').hidden=false;
+  document.title='AshRealm · Выбор героя';
+  try{profile()}catch(e){console.error('Profile recovery failed:',e)}
+  requestAnimationFrame(animate);
+  $('message').textContent='Не удалось загрузить город. Выбери героя и войди повторно.';
+ }
+ // The UI is already visible. Finish saving in the background, retaining local recovery on failure.
+ try{
+  const prior=pending;
+  if(prior)await Promise.race([Promise.resolve(prior).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,4500))]);
+  const currentRev=user.rev;
+  const saved=await session('save',finalState);
+  Object.assign(user,saved);rememberAccount();
+  const cached=read(localKey());
+  if(cached?.rev===currentRev&&JSON.stringify(cached.state)===JSON.stringify(finalState))write(localKey(),null);
+ }catch(error){console.warn('Battle exit sync deferred:',error)}
 }
+
 async function play(){
  if(!user||busy)return;
  active=selected;lock(true);$('message').textContent='';
