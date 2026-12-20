@@ -25,5 +25,20 @@ export function drawSealWarden(c,m,time){
   }
   c.restore();
  }
+ if(skill?.kind==='nova'){
+  const p=Math.min(1,(time-skill.at)/skill.duration);
+  c.save();c.translate(m.x,m.y-75);c.globalAlpha=skill.done?.4:1;
+  c.shadowColor='#c26dff';c.shadowBlur=24;
+  for(let i=0;i<7;i++){
+   const a=time*(i%2?2:-2)+i*Math.PI*2/7,r=18+45*p;
+   const x=Math.cos(a)*r,y=Math.sin(a)*r*.55;
+   c.fillStyle=i%2?'#e7aaff':'#a44ce8';c.beginPath();c.arc(x,y,4+3*p,0,Math.PI*2);c.fill();
+   c.strokeStyle='#df9dff';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x*.35,y*.35);c.stroke();
+  }
+  const orb=c.createRadialGradient(0,0,0,0,0,23+22*p);
+  orb.addColorStop(0,'#fff3ff');orb.addColorStop(.3,'#d99bff');orb.addColorStop(1,'#7834cb00');
+  c.fillStyle=orb;c.beginPath();c.arc(0,0,23+22*p,0,Math.PI*2);c.fill();
+  c.restore();
+ }
  c.save();c.translate(m.x,m.y);c.font='bold 15px Georgia,serif';c.textAlign='center';c.strokeStyle='#130d19';c.lineWidth=4;c.strokeText('СТРАЖ ПЕЧАТИ',0,-160);c.fillStyle='#ffce91';c.fillText('СТРАЖ ПЕЧАТИ',0,-160);c.restore();
 }
