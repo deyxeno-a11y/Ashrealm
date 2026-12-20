@@ -18,7 +18,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const canvas=el('cityCanvas'),c=canvas.getContext('2d',{alpha:false});
  const sprite=document.createElement('canvas');sprite.width=420;sprite.height=380;
  const drawHero=classes[id](sprite);
- const guide={x:836,y:540},gate={x:890,y:361},alchemist={x:390,y:605};
+ const guide={x:836,y:540},gate={x:890,y:361},alchemist={x:390,y:605},archivist={x:1140,y:640};
  function grantAlchemyQuestItems(){
   const key='ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id;
   if(localStorage.getItem(key))return false;
@@ -122,7 +122,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Обучение · поговори с Элирой',
   'Обучение · открой характеристики героя',
   'Обучение · открой инвентарь',
-  'Обучение · поговори с Элирой о вратах',
+  'Глава I · поговори с летописцем о Затмении',
   'Квест · Первое испытание: вернись из боя',
   'Обучение · поговори с Элирой после испытания',
   'Глава II · открой умения в меню города',
@@ -150,10 +150,11 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   return wrap;
  }
  const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done'];
- const shortQuests=['Поговорить с Элирой','Открыть характеристики','Открыть инвентарь','Узнать о Вратах','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире'];
+ const shortQuests=['Поговорить с Элирой','Открыть характеристики','Открыть инвентарь','Узнать тайну Печати у Сайры','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире'];
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
-  if([0,3,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
+  if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
+  if(tutorialStep===3)return [archivist,'archivist'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===4)return [gate,'gate'];
   return null;
@@ -300,6 +301,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  function approach(p,kind){
   if(kind==='guide'){move(p.x-76,p.y+39,()=>showDialogue('guide'))}
+  else if(kind==='archivist')move(p.x-70,p.y+36,()=>showDialogue('archivist'));
   else if(kind==='alchemist')move(p.x+65,p.y+40,()=>showDialogue('alchemist'));
   else if(kind==='guardLeft'||kind==='guardRight')move(p.x,p.y+100,()=>showDialogue(kind));
   else move(p.x,p.y+23,()=>showDialogue('gate'));
@@ -307,7 +309,17 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  function showDialogue(kind){
   dialogue=kind;
   el('trialChain')?.remove();
-  if(kind==='guardLeft'||kind==='guardRight'){
+  if(kind==='archivist'){
+   el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
+   const lines=[
+    'Ты пришёл от Элиры? Тогда послушай. В ночь Пепельного Затмения город лишился не только защитников. Из хроник исчезло имя того, кто расколол Печать.',
+    'Но вчера в архиве проявился знак, которого не было сотню лет. Он похож на искру, что я вижу вокруг тебя. Это не случайность.',
+    'Элира должна узнать об этом. Я передам ей запись. А тебе предстоит проверить, отзывается ли твоя сила на разлом у Врат. Не ради добычи — ради ответа.'
+   ];
+   let page=0;
+   const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{if(tutorialStep===3){advanceTutorial(4);showQuestCompletion('Сайра раскрыла тайну исчезнувшего имени.',()=>approach(guide,'guide'))}else closeDialogue()}}};
+   next();
+  }else if(kind==='guardLeft'||kind==='guardRight'){
    const left=kind==='guardLeft';
    const lines=left?[
     'Остановись, путник. Перед тобой Врата ада. Когда-то они были дорогой между мирами, пока Затмение не разорвало древнюю Печать.',
@@ -340,11 +352,11 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent='Открыть инвентарь';
     el('cityDialogAction').onclick=()=>{closeDialogue();el('cityBag').click()};
    }else if(tutorialStep===3){
-    el('cityDialogText').textContent='Ты готов к первому испытанию. За вратами герой сражается с волнами врагов, получает опыт, золото и добычу. Автобой помогает сражаться, но следить за умениями, здоровьем и экипировкой предстоит тебе. Возвращайся ко мне, если потребуется совет.';
-    el('cityDialogAction').textContent='Завершить обучение · к вратам';
-    el('cityDialogAction').onclick=()=>{advanceTutorial(4);showQuestCompletion('Подготовка героя завершена.',()=>approach(gate,'gate'))};
+    el('cityDialogText').textContent='Прежде чем приблизиться к Вратам, найди Сайру, хранительницу городских хроник. После Затмения она обнаружила странную запись о твоей искре. Узнай, что ей известно об исчезнувшем имени.';
+    el('cityDialogAction').textContent='Найти летописца Сайру';
+    el('cityDialogAction').onclick=()=>approach(archivist,'archivist');
    }else if(tutorialStep===4){
-    el('cityDialogText').textContent='Первое испытание ждёт тебя за вратами. Включи автобой, наблюдай за здоровьем и умениями, затем вернись в Эшгард. Я расскажу, как развивать твою силу.';
+    el('cityDialogText').textContent='Сайра передала мне запись. Значит, твоя искра действительно связана с расколотой Печатью. Теперь у нас есть причина исследовать разлом. У Врат будь осторожен: твоя задача — вернуться с ответом, а не доказать силу.';
     el('cityDialogAction').textContent='К испытанию';
     el('cityDialogAction').onclick=()=>approach(gate,'gate');
    }else if(tutorialStep===5){
@@ -407,6 +419,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  function nearestInteraction(x,y){
   for(const g of gateGuards){if(Math.hypot(x-g.x,y-(g.y-65))<66){approach(g,g.side<0?'guardLeft':'guardRight');return true}}
+  if(Math.hypot(x-archivist.x,y-(archivist.y-65))<95){approach(archivist,'archivist');return true}
   if(Math.hypot(x-alchemist.x,y-(alchemist.y-65))<95){approach(alchemist,'alchemist');return true}
   if(Math.hypot(x-guide.x,y-(guide.y-65))<100){approach(guide,'guide');return true}
   if(Math.abs(x-gate.x)<145&&y<385){approach(gate,'gate');return true}
@@ -425,6 +438,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    e.preventDefault();
    const nearGuard=gateGuards.find(g=>Math.hypot(hero.x-g.x,hero.y-g.y)<155);
    if(nearGuard)approach(nearGuard,nearGuard.side<0?'guardLeft':'guardRight');
+   else if(Math.hypot(hero.x-archivist.x,hero.y-archivist.y)<140)approach(archivist,'archivist');
    else if(Math.hypot(hero.x-guide.x,hero.y-guide.y)<140)approach(guide,'guide');
    else if(Math.hypot(hero.x-alchemist.x,hero.y-alchemist.y)<140)approach(alchemist,'alchemist');else if(Math.hypot(hero.x-gate.x,hero.y-gate.y)<120)approach(gate,'gate');
   }
@@ -506,6 +520,18 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  for(let j=0;j<3;j++)oval(34+Math.sin(t*2+j)*3,-46-((t*8+j*5)%15),1.2,1.2,'#d6ffbd');
  oval(0,-59,12,15,'#bd9876');poly([-13,-60,-12,-72,0,-79,13,-71,15,-59,7,-65,-7,-65],'#d4d1ba','#4a5044');poly([-10,-55,-5,-51,0,-54,6,-51,11,-56,9,-44,0,-37,-9,-44],'#c7c6b5','#777c70');line([-9,-59,-2,-59,2,-59,9,-59],'#473b2b',1.5);oval(-5,-59,3,3,'#c6e8cb');oval(6,-59,3,3,'#c6e8cb');line([-10,-59,10,-59],'#b99857',.8);
  c.restore();labelAt(alchemist.x,alchemist.y-119,'Мерид','Алхимик','#bce6a2');
+ }
+ function drawArchivist(t){
+  c.save();c.translate(archivist.x,archivist.y);c.scale(1.15,1.15);c.translate(0,Math.sin(t*1.7)*1.2);
+  oval(0,1,29,7,'#050b1688');
+  poly([-16,-63,16,-63,23,-10,29,0,-27,0,-23,-10],'#35334e','#141c31',2);
+  poly([-12,-60,12,-60,15,-8,0,-4,-15,-8],'#68617e','#b69b6a',1.5);
+  poly([-15,-70,15,-70,21,-52,10,-43,-11,-43,-21,-52],'#242d46','#bd9c67',2);
+  oval(0,-82,13,16,'#c6a18a');poly([-17,-90,-9,-108,10,-108,18,-90,12,-96,-12,-96],'#34354f','#bca478',2);
+  line([-8,-84,-3,-84], '#342d38',1.5);line([3,-84,8,-84],'#342d38',1.5);
+  poly([17,-51,39,-59,48,-24,24,-19],'#e0caa0','#69573f',1.5);
+  line([29,-51,37,-29],'#89653b',2);
+  c.restore();labelAt(archivist.x,archivist.y-124,'Сайра','Летописец','#e6d0f3');
  }
  // The two silent wardens flank the infernal portal; they are decorative NPCs.
  const gateGuards=[{x:gate.x-155,y:gate.y+13,side:-1},{x:gate.x+155,y:gate.y+13,side:1}];
@@ -605,7 +631,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    c.strokeStyle='#f6cf8690';c.lineWidth=1.7;c.beginPath();c.ellipse(target.x,target.y,18+Math.sin(t*6)*3,8,0,0,Math.PI*2);c.stroke();
   }
   labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
-  [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
+  [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   refreshPointer();
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
