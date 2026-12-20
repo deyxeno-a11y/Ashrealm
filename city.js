@@ -782,7 +782,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   poly([-32,-111,-20,-117,20,-117,32,-111,24,-105,-24,-105],'#344c50','#c3a36b',2);
   poly([-3,-123,3,-123,6,-115,-6,-115],'#c39b56','#71512f',1);
   c.restore();labelAt(merchant.x,merchant.y-145,'Риан · Торговец',null,'#f2cf91');
-  c.save();c.translate(asterion.x,asterion.y+Math.sin(t*1.25)*1.3);c.lineJoin='round';c.lineCap='round';
+  c.save();c.translate(asterion.x,asterion.y+Math.sin(t*1.25)*1.3);c.scale(.72,.72);c.lineJoin='round';c.lineCap='round';
   const pulse=.5+.5*Math.sin(t*2.4),flutter=Math.sin(t*1.7)*3;
   oval(0,3,37,10,'#030b16b0');
   // Torn indigo cloak, separated from the armored silhouette.
@@ -818,15 +818,21 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   oval(45,-144,5+pulse*2,7+pulse*2,'#9adbe2');
   // Neck, uncovered older face and short silver beard.
   poly([-9,-105,9,-105,8,-89,-8,-89],'#a38c7d','#273140',1.5);
-  oval(0,-112,15,20,'#c2aa92');
-  poly([-12,-106,-7,-96,0,-89,7,-96,12,-106,7,-94,0,-86,-7,-94],'#b5b6b0','#485563',1.3);
+  oval(0,-112,15,20,'#bca48f');
+  // Aged face: heavy eyebrows, crow's feet, deep wrinkles and a long white beard.
+  line([-12,-117,-5,-120],'#e3e0d4',3);line([5,-120,12,-117],'#e3e0d4',3);
+  line([-14,-111,-10,-107],'#826f65',1.5);line([10,-107,14,-111],'#826f65',1.5);
+  line([-8,-103,-3,-105],'#8b7769',1.2);line([3,-105,8,-103],'#8b7769',1.2);
+  poly([-12,-106,-10,-91,-4,-77,0,-72,5,-79,11,-92,12,-106,5,-99,0,-96,-5,-99],'#e0ded2','#6c737a',1.6);
+  line([-5,-96,-2,-82],'#aeb5b3',1.3);line([5,-96,2,-82],'#aeb5b3',1.3);
+  
   oval(-6,-113,2,2,'#2a343d');oval(6,-113,2,2,'#2a343d');
   line([-10,-119,-3,-121],'#666c71',2);line([3,-121,10,-119],'#666c71',2);
   // Ancient hood with an open face, crowned by a fractured golden crest.
   poly([-19,-115,-21,-131,-10,-142,10,-142,21,-131,19,-115,14,-123,0,-130,-14,-123],'#3a4057','#141e2e',2.5);
   poly([-8,-140,-2,-152,5,-143,11,-149,9,-133,-9,-133],'#b9a477','#4d4851',1.5);
   line([-18,-127,-13,-133],'#8993a1',2);line([13,-133,18,-127],'#8993a1',2);
-  c.restore();labelAt(asterion.x,asterion.y-177,'Астерион · Смотритель',null,'#d7d0ba');
+  c.restore();labelAt(asterion.x,asterion.y-131,'Астерион · Смотритель',null,'#d7d0ba');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
