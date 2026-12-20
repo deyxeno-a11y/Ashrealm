@@ -1,3 +1,4 @@
+import {updateSealWardenSkills,drawSealWardenSkills} from './seal-warden-skills.js?v=1';
 import {drawSealWarden} from './seal-warden-model.js?v=1';
 import {drawCorruptedKeeper} from './corrupted-keeper-model.js?v=1';
 import {drawCursedKnight} from './cursed-knight-model.js?v=1';
@@ -261,6 +262,14 @@ function step(dt){if(pendingAscension())return;
  }
  fight(dt);
  while(shockwaves.length&&shockwaves[0].at<=time){const e=shockwaves.shift();splitEarth(e.a,e,.5)}
+ updateSealWardenSkills(mobs,time,hero,(amount,kind)=>{
+  if(revive||hp<=0)return;
+  const loss=Math.max(1,Math.round(amount*(1-(statsNow().damageReduction||0))));
+  hp=Math.max(0,hp-loss);shake=Math.max(shake,6);
+  effect('text',hero.x,hero.y-55,.9,'#ff6969',{value:'−'+loss,crit:true});
+  burst(hero.x,hero.y,kind==='nova'?'#bd7bff':'#ff9b60',18,180);
+  if(!hp){revive=time+5;document.getElementById('sheet')?.close();deathMenu(5,wave);action=null;queue.length=0;streak=0;lastKill=-10;for(const mob of mobs)mob.swing=null}
+ });
  receive();
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
@@ -475,7 +484,7 @@ function draw(){
  if(d.tier){const g=c.createLinearGradient(0,0,0,-78);g.addColorStop(0,col);g.addColorStop(1,col+'00');poly([-3,0,-6,-78,6,-78,3,0],g)}
  poly([0,-9,6,-1,0,6,-6,-1],col);line([-4,-2,0,-7,3,-2],'#fff',1.5);end()}
  for(const f of fx)if(f.type==='crack')renderEffect(f);
- warnings(c,mobs,time);
+ drawSealWardenSkills(c,mobs,time);warnings(c,mobs,time);
  for(const mob of mobs){
   c.save();
   try{demon(mob)}
