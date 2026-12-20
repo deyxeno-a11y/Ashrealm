@@ -13,7 +13,7 @@ export default function create(portrait,state,nickname){
 <button class="skill" title="Четыре удара вокруг воина" style="--c:#ffd283"><b>⚔</b>Вихрь<i></i><em></em></button>
 <button class="skill" title="Раскол земли перед воином" style="--c:#ff842e"><b>ϟ</b>Раскол<i></i><em></em></button>
 <button class="skill" title="На 5 секунд повышает скорость атаки и урон" style="--c:#ff5649"><b>♨</b>Берсерк<i></i><em></em></button>
-<button id="pause" aria-label="Пауза">Ⅱ</button><span class="potionSlot" id="mpPotionSlot" title="Зелье маны · автоматически"><small></small></span></footer>
+<button class="skill" style="--c:#ffb35c"><b>✦</b>Аватар<i></i><em></em></button><button id="pause" aria-label="Пауза">Ⅱ</button><span class="potionSlot" id="mpPotionSlot" title="Зелье маны · автоматически"><small></small></span></footer>
 `;
  
 'use strict';
@@ -69,7 +69,7 @@ function resize(){
 
 let time=0,auto=true,paused=false,kills=0,gold=0,level=1,xp=0,wave=0,left=0,spawnAt=0,nextWave=0,shake=0,banner=0,bonus=0,streak=0,lastKill=-5;
 let mobs=[],fx=[],sparks=[],drops=[],feed=[];
-const skills=[3.6,4.5,12],ready=[.38,1.8,3],rarity=['#ffc763','#68e2ff','#de92ff','#ff9e42'];
+const skills=[3.6,4.5,12,24],ready=[.38,1.8,3,0],rarity=['#ffc763','#68e2ff','#de92ff','#ff9e42'];
 const dist=(a,b={x:0,y:0})=>Math.hypot(a.x-b.x,a.y-b.y);
 function say(s){$('notice').textContent=s;banner=time+1.65}
 function spawn(boss=false,initial=false){
@@ -85,7 +85,7 @@ function spawn(boss=false,initial=false){
  const hp=(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
  mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
-let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[9,20,25];
+let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[9,20,25,50];
 function start(clear=false){
  if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*(level<10?.18:.10)));
  wave++;left=Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
@@ -102,8 +102,8 @@ function effect(type,x,y,d,color,data={}){
  fx.push({type,x,y,d,t:time,color,...data})
 }
 const loadout=gear(nickname,'warrior');
- const skillNames=["Вихрь клинков","Раскол земли","Берсерк"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.warrior';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const ascended=()=>[0,1,2].includes(skillData.ascension);const pendingAscension=()=>level>=10&&!ascended();const unlocked=i=>i===0||(i===1&&ascended())||(i===2&&level>=20)||skillData.ranks[i]>0;const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);
-const statsNow=()=>{const st=gearStats(attributes('warrior',level,bonus,time<rage),loadout);if(skillData.ascension===0)st.defense*=1.25;if(skillData.ascension===1)st.attack*=1.15;if(skillData.ascension===2)st.health=Math.round(st.health*1.2);return st};
+ const skillNames=["Вихрь клинков","Раскол земли","Берсерк","Аватар войны"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.warrior';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const ascended=()=>[0,1,2].includes(skillData.ascension);const pendingAscension=()=>level>=10&&!ascended();const unlocked=i=>i===3?level>=30:i===0||(i===1&&ascended())||(i===2&&level>=20)||skillData.ranks[i]>0;const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);let ultimateUntil=0;const cooldown=i=>(i===3?24-(rank(3)-1)*.5:skills[i])*(1-statsNow().cooldownReduction);
+const statsNow=()=>{const st=gearStats(attributes('warrior',level,bonus,time<rage),loadout);if(skillData.ascension===0)st.defense*=1.25;if(skillData.ascension===1)st.attack*=1.15;if(skillData.ascension===2)st.health=Math.round(st.health*1.2);if(time<ultimateUntil)st.attack*=1.3;return st};
 function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
  const {crit,value}=hit(statsNow(),n,rand(),skill);
@@ -124,6 +124,7 @@ const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 function cast(i){
  if(!unlocked(i)||mp<manaCosts[i])return;
  if(revive||paused||ready[i]>time||queue.includes(i))return;
+ if(i===3){if(!mobs.some(m=>m.hp>0)||time<ultimateUntil)return;mp-=manaCosts[3];ultimateUntil=time+6;ready[3]=time+cooldown(3);burst(hero.x,hero.y,'#ffb35c',48,180);say('Аватар войны · 6 сек');return}
  if(i===2){
   mp-=manaCosts[i];rage=time+5*boost(2);ready[i]=time+skills[i]*(1-statsNow().cooldownReduction);burst(hero.x,hero.y,'#ff3b22',28);
   say('Берсерк · 5 сек');return
@@ -153,7 +154,7 @@ function splitEarth(a){
  }
 }
 function fight(dt){
- running=false;
+ running=false;if(auto)cast(3);
  if(unlocked(2)&&auto&&mobs.length&&time>=ready[2])cast(2);
  if(manual&&manual.hp<=0)manual=null;
  if(action){
@@ -205,13 +206,13 @@ function boundHero(){
  hero.x=clamp(hero.x,-mx,mx);hero.y=clamp(hero.y,-my,my)
 }
 function receive(){
- const loss=attacks(mobs,hero,time,wave,statsNow().defense)*(wave<10?.85:1);
+ const loss=attacks(mobs,hero,time,wave,statsNow().defense)*(wave<10?.85:1)*(time<ultimateUntil?.7:1);
  if(!loss)return;
  hp=Math.max(0,hp-Math.round(loss));shake=Math.max(shake,3);
  effect('text',hero.x,hero.y-42,.84,'#ff5252',{value:'−'+loss,crit:true});
  burst(hero.x,hero.y,'#ff5439',12,120);
  if(!hp){
-  revive=time+5;document.getElementById('sheet')?.close();deathMenu(5,wave);action=null;queue.length=0;streak=0;lastKill=-10;
+  ultimateUntil=0;revive=time+5;document.getElementById('sheet')?.close();deathMenu(5,wave);action=null;queue.length=0;streak=0;lastKill=-10;
   running=false;locked=manual=null;rage=0;
   for(const m of mobs)m.swing=null
  }
@@ -224,7 +225,7 @@ function step(dt){if(pendingAscension())return;
   mobs=[];fx=[];sparks=[];hero.x=hero.y=0;ready.fill(time);
   $('notice').textContent='';banner=0;start();return
  }
- const vit=statsNow();mp=Math.min(vit.mana,mp+dt*vit.mana*.025);if(hp>0&&hp<=vit.health*.8&&time>=hpPotAt&&usePotion(nickname,'warrior',loadout,'hpPotion')){hp=Math.min(vit.health,hp+Math.round(vit.health*.25));hpPotAt=time+8}if(mp<=vit.mana*.8&&time>=mpPotAt&&usePotion(nickname,'warrior',loadout,'mpPotion')){mp=Math.min(vit.mana,mp+vit.mana*.30);mpPotAt=time+8}
+ const vit=statsNow();if(time<ultimateUntil&&hp>0)hp=Math.min(vit.health,hp+dt*vit.health*.05);mp=Math.min(vit.mana,mp+dt*vit.mana*.025);if(hp>0&&hp<=vit.health*.8&&time>=hpPotAt&&usePotion(nickname,'warrior',loadout,'hpPotion')){hp=Math.min(vit.health,hp+Math.round(vit.health*.25));hpPotAt=time+8}if(mp<=vit.mana*.8&&time>=mpPotAt&&usePotion(nickname,'warrior',loadout,'mpPotion')){mp=Math.min(vit.mana,mp+vit.mana*.30);mpPotAt=time+8}
  if(left&&time>=spawnAt&&mobs.length<(level<10?8:16)){spawn();left--;spawnAt=time+(level<10?.65:.45)}
  if(!left&&!mobs.length){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
  for(const m of mobs){
@@ -402,7 +403,7 @@ function warrior(){
  arm(-1,-7);arm(1,4);
  if(spin||action&&swing>.06&&swing<1){
   at(0,-9,a);c.scale(1,spin?1:slam?side:combo);
-  c.globalCompositeOperation='lighter';
+  c.globalCompositeOperation='lighter';if(!revive&&time<ultimateUntil){at(hero.x,hero.y-12);glow(0,0,72,'#ff9b3455');for(let j=0;j<3;j++){const ang=time*2.5+j*tau/3;ring(0,0,38+j*7,'#ffb35c',2,ang,ang+1.2);at(0,0,ang);line([40,-5,53,0,40,5],'#ffe2a2',2);end()}end()}
   for(let j=0;j<(spin?2:1);j++){
    c.rotate(j*pi);
    for(let k=0;k<12;k++){
@@ -466,7 +467,7 @@ function draw(){
  for(const f of fx)if(f.type==='text')renderEffect(f)
 }
 let uiAt=0;
-function openSkillUpgrade(){if(revive)return;const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});function render(){d.replaceChildren();const h=document.createElement('h3');h.textContent='Умения · Золото '+gold;d.append(h);skillNames.forEach((name,i)=>{const r=rank(i),cost=100*r*r;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #504738';const info=document.createElement('div');info.style.flex='1';info.textContent=name+' · '+(r?r+'/10':'Не изучено')+' · Книг: '+skillData.books[i]+(r?' · '+(i===2&&'warrior'==='warrior'?'Длительность':'Урон')+' +'+((r-1)*10)+'%':' · Ур. '+(i===2?20:10)+' или книга');const b=document.createElement('button');b.textContent=!r?'Изучить':r===10?'Максимум':'↑ '+cost+' зол.';b.disabled=r===10||(!r?!skillData.books[i]:gold<cost);b.onclick=()=>{if(!r){if(!skillData.books[i])return;skillData.books[i]--;skillData.ranks[i]=1}else{if(gold<cost||r>=10)return;gold-=cost;skillData.ranks[i]=r+1}saveSkills();render();ui()};row.append(info,b);d.append(row)});const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close)}render();d.showModal()}
+function openSkillUpgrade(){if(revive)return;const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});function render(){d.replaceChildren();const h=document.createElement('h3');h.textContent='Умения · Золото '+gold;d.append(h);skillNames.forEach((name,i)=>{const r=rank(i),cost=100*r*r;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #504738';const info=document.createElement('div');info.style.flex='1';info.textContent=name+' · '+(r?r+'/10':'Не изучено')+(i===3?'':' · Книг: '+skillData.books[i])+(i===3?(r?' · КД '+(24-(r-1)*.5)+' сек.':' · Ур. 30'):r?' · '+(i===2&&'warrior'==='warrior'?'Длительность':'Урон')+' +'+((r-1)*10)+'%':' · Ур. '+(i===2?20:10)+' или книга');const b=document.createElement('button');b.textContent=!r?'Изучить':r===10?'Максимум':'↑ '+cost+' зол.';b.disabled=r===10||(!r?!skillData.books[i]:gold<cost);b.onclick=()=>{if(!r){if(!skillData.books[i])return;skillData.books[i]--;skillData.ranks[i]=1}else{if(gold<cost||r>=10)return;gold-=cost;skillData.ranks[i]=r+1}saveSkills();render();ui()};row.append(info,b);d.append(row)});const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close)}render();d.showModal()}
 function ui(){for(const [slot,type] of [['hpPotionSlot','hpPotion'],['mpPotionSlot','mpPotion']]){const el=$(slot);if(el){if(!el.querySelector('canvas'))el.prepend(potionIcon({icon:type,rarity:'white',name:type==='hpPotion'?'Зелье здоровья':'Зелье маны'},'warrior'));const n=loadout.items.find(a=>a.icon===type)?.count||0;el.querySelector('small').textContent=n;el.classList.toggle('empty',!n)}}
  updateVitals({...statsNow(),currentMana:mp},xp,hp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
@@ -475,7 +476,7 @@ function ui(){for(const [slot,type] of [['hpPotionSlot','hpPotion'],['mpPotionSl
  $('notice').textContent=revive?'':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
- buttons.forEach((b,i)=>{b.hidden=!unlocked(i);b.style.display=b.hidden?'none':'';b.disabled=b.hidden||mp<manaCosts[i];let v=Math.max(0,ready[i]-time);b.classList.toggle('on',i===2&&rage>time||queue.includes(i));b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=i===2&&rage>time?'+'+Math.ceil(rage-time):v?v.toFixed(1):''})
+ buttons.forEach((b,i)=>{b.hidden=!unlocked(i);b.style.display=b.hidden?'none':'';b.disabled=b.hidden||mp<manaCosts[i];let v=Math.max(0,ready[i]-time);b.classList.toggle('on',i===2&&rage>time||queue.includes(i));b.querySelector('i').style.width=(1-v/(cooldown(i)))*90+'%';b.querySelector('em').textContent=i===2&&rage>time?'+'+Math.ceil(rage-time):v?v.toFixed(1):''})
 }
 if(portrait){
   return (now,selected,cityOptions=null)=>{
