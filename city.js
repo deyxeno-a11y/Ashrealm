@@ -154,7 +154,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
-  if(tutorialStep===3)return [archivist,'archivist'];
+  if(tutorialStep===3)return [guide,'guide'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===4)return [gate,'gate'];
   return null;
@@ -189,32 +189,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   node.style.display='flex';node.style.alignItems='center';node.style.gap='7px';
   updateQuestTracker();
  }
- // Contextual tutorial pointer: highlights the real control without intercepting clicks.
- let hintTarget=null;
- const hint=document.createElement('div');
- hint.id='cityTutorialPointer';
- hint.setAttribute('aria-hidden','true');
- hint.style.cssText='position:fixed;z-index:12000;pointer-events:none;display:none;transform:translate(-50%,-100%);padding:7px 11px;border:1px solid #e9c47d;border-radius:9px;background:#142635ed;color:#ffe2a3;font:700 13px system-ui;white-space:nowrap;box-shadow:0 4px 20px #000b';
- hint.textContent='▼ Нажми сюда';
- document.body.append(hint);
- const pointerStyle=document.createElement('style');
- pointerStyle.textContent='@keyframes cityHintPulse{0%,100%{box-shadow:0 0 0 3px #e8c06b,0 0 12px #f8c86d88}50%{box-shadow:0 0 0 7px #e8c06b77,0 0 25px #f8c86dcc}}.cityTutorialFocus{position:relative!important;z-index:11999!important;animation:cityHintPulse 1.2s ease-in-out infinite!important;border-radius:8px!important}@media(prefers-reduced-motion:reduce){.cityTutorialFocus{animation:none!important;outline:3px solid #e8c06b!important}}';
- document.head.append(pointerStyle);
- function pointTo(id){
-  const next=id?el(id):null;
-  if(hintTarget!==next){hintTarget?.classList.remove('cityTutorialFocus');hintTarget=next;hintTarget?.classList.add('cityTutorialFocus')}
-  if(!next||!next.getClientRects().length){hint.style.display='none';return}
-  const rect=next.getBoundingClientRect();
-  hint.style.display='block';
-  hint.style.left=clamp(rect.left+rect.width/2,85,innerWidth-85)+'px';
-  hint.style.top=Math.max(42,rect.top-9)+'px';
- }
- function refreshPointer(){
-  if(stopped)return;
-  const target=tutorialStep===1?'cityDetails':tutorialStep===2?'cityBag':tutorialStep===6||tutorialStep===7||tutorialStep===9?'citySkills':null;
-  if(el('citySkillDialog')?.open||el('sheet')?.open||!el('bagOverlay')?.hidden){pointTo(null);return}
-  pointTo(target);
- }
+ // Quest directions are delivered through the same modal as quest rewards.
+ function refreshPointer(){}
  function decorateDialogueAction(){
   const button=el('cityDialogAction');
   const type=({1:'hero',2:'bag',5:'skill',6:'skill',7:'skill',8:'passive',9:'passive',10:'bag',11:'bag'})[tutorialStep];
@@ -252,12 +228,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   try{localStorage.setItem(tutorialKey,String(step))}catch{}
   tutorialObjective();refreshPointer();
   if(step===8){showQuestCompletion('Первое активное умение изучено.',()=>approach(guide,'guide'));}
-  if(step===2||step===3){
-   const toast=document.createElement('div');
-   toast.textContent=step===2?'✓ Основной стат: '+classPrimary.name+'. Следующий шаг — инвентарь.':'✓ Инвентарь изучен. Вернись к Элире.';
-   toast.style.cssText='position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:9999;max-width:90vw;padding:12px 18px;border:1px solid #c9a66c;border-radius:10px;background:#132535;color:#f6e4b8;box-shadow:0 8px 28px #0009;font:600 14px system-ui;text-align:center;pointer-events:none';
-   document.body.append(toast);setTimeout(()=>toast.remove(),3500);
-  }
+  if(step===2)showQuestCompletion('Основная характеристика изучена. Теперь узнай, как хранить добычу, сравнивать оружие и использовать снаряжение.',()=>approach(guide,'guide'));
+  if(step===3)showQuestCompletion('Инвентарь открыт. Здесь будут храниться трофеи, экипировка и материалы для алхимии.',()=>approach(guide,'guide'));
  }
  function tutorialSheetClosed(){if(!stopped&&tutorialStep===1)advanceTutorial(2)}
  el('sheet').addEventListener('close',tutorialSheetClosed);
@@ -632,7 +604,6 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   }
   labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
-  refreshPointer();
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
  }
