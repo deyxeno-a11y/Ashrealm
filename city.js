@@ -257,7 +257,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  tutorialObjective();
  if([5,8,10,12].includes(tutorialStep))setTimeout(()=>{if(!stopped)approach(guide,'guide')},450);
  el('cityDetails').onclick=onDetails;
- el('cityExit').onclick=onExit;
+ el('cityExit').onclick=e=>{e.preventDefault();e.stopPropagation();onExit()};
+ el('cityExit').onpointerdown=e=>e.stopPropagation();
  el('cityReplay').onclick=onReplay;
  el('cityTalk').onclick=()=>approach(guide,'guide');
  el('cityGate').onclick=()=>approach(gate,'gate');const shortcut=document.createElement('button');shortcut.id='cityAlchemist';shortcut.className=el('cityTalk').className;shortcut.textContent='⚗ К алхимику';shortcut.onclick=()=>approach(alchemist,'alchemist');el('cityTalk').after(shortcut);
