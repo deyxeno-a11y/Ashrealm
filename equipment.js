@@ -59,7 +59,8 @@ export function canImprove(a){return a.rarity!=='unique'&&a.slot!=='Матери
 export function crystalCount(g){return g.items.filter(a=>a.icon==='qualityCrystal').reduce((n,a)=>n+(a.count||1),0)}
 export function improveQuality(nick,id,g,a,n){n=Math.floor(Number(n));if(!canImprove(a)||!Number.isFinite(n)||n<1||n>25-qualityPercent(a)||n>crystalCount(g)||!g.items.includes(a))return false;a.qualityPct=qualityPercent(a)+n;for(let i=g.items.length-1;i>=0&&n>0;i--){const x=g.items[i];if(x.icon!=='qualityCrystal')continue;const used=Math.min(n,x.count||1);x.count=(x.count||1)-used;n-=used;if(!x.count)g.items.splice(i,1)}if(g.worn[a.slot]?.uid===a.uid)g.worn[a.slot]=a;storeGear(nick,id,g);return true}
 export function rollAffix(a){if(a.rarity==='unique'){const used=new Set([...(a.chaosStats||[]),...(a.chaosBonus||[])].map(f=>f.key));const pool=[['attack',5,35],['defense',3,18],['health',25,130],['chance',1,5],['skillDamage',1,6],['cooldownReduction',1,4],['multiplier',3,15],['passiveHaste',1,5],['passiveVitality',1,4],['passiveMight',1,4]].filter(([key])=>!used.has(key));const [key,min,max]=pool[Math.floor(Math.random()*pool.length)];return {key,value:(min+Math.floor(Math.random()*(max-min+1)))/(['attack','defense','health'].includes(key)?1:100)}}const options=[['attack',3,8],['defense',2,5],['health',20,50],['chance',1,3],['skillDamage',1,3],['cooldownReduction',1,2],['multiplier',3,8]].filter(([k])=>!(k in baseItemStats(a))&&k!==a.randomStat?.key&&k!==a.randomStat2?.key&&k!==a.randomStat3?.key&&k!==a.randomStat4?.key&&k!==a.randomStat5?.key&&k!==a.extraStat?.key);const [key,min,max]=options[Math.floor(Math.random()*options.length)];const n=Math.round((min+Math.floor(Math.random()*(max-min+1)))*(a.rarity==='gold'?3:a.rarity==='red'?2.5:a.rarity==='blue'?2:a.rarity==='green'?1.5:1));return {key,value:['chance','skillDamage','cooldownReduction','multiplier'].includes(key)?n/100:n}}
-export function itemStats(a){const base=baseItemStats(a),p=(itemLevel(a)-1)/44,scale=.15+.85*Math.pow(p,1.3);const affixes=a.rarity==='unique'?[...(a.chaosStats||[]),...(a.chaosBonus||[])]:[a.randomStat,a.randomStat2,a.randomStat3,a.randomStat4,a.randomStat5,a.extraStat];for(const f of affixes)if(f&&Number.isFinite(f.value))base[f.key]=(base[f.key]||0)+Math.round(f.value*scale*10000)/10000;return base}
+export function affixValue(a,f){return Math.round(f.value*(.15+.85*Math.pow((itemLevel(a)-1)/44,1.3))*10000)/10000}
+export function itemStats(a){const base=baseItemStats(a);const affixes=a.rarity==='unique'?[...(a.chaosStats||[]),...(a.chaosBonus||[])]:[a.randomStat,a.randomStat2,a.randomStat3,a.randomStat4,a.randomStat5,a.extraStat];for(const f of affixes)if(f&&Number.isFinite(f.value))base[f.key]=(base[f.key]||0)+affixValue(a,f);return base}
 export function breakthrough(nick,id,g,a){if(a.uniqueBreakthroughDone||a.extraStat||a.goldBreakthroughDone||a.icon==='breakthrough')return false;const i=g.items.findIndex(x=>x.icon==='breakthrough'&&(x.rarity||'white')===(a.rarity||'white'));if(i<0)return false;if(a.rarity==='unique'){const r=Math.random();a.uniqueBreakthroughDone=true;a.chaosBonus=[];for(let j=0;j<(r<.05?2:r<.25?1:0);j++)a.chaosBonus.push(rollAffix(a));a.uniqueSkillCount=r>=.25&&r<.30?2:r>=.30&&r<.50?1:0}else if(a.rarity==='gold'){const roll=Math.random();a.goldBreakthroughDone=true;a.goldSkillCount=roll<.05?2:roll<.25?1:0}else a.extraStat=rollAffix(a);if(a.rarity==='red')a.heroicSkillUnlocked=Math.random()<.1;if(g.worn[a.slot]?.uid===a.uid)g.worn[a.slot]=a;g.items.splice(i,1);storeGear(nick,id,g);return true}
 export function gearStats(stats,g){const out={...stats};for(const a of Object.values(g.worn)){if(itemLevel(a)>stats.level)continue;for(const [k,v] of Object.entries(itemStats(a)))out[k]=(out[k]||0)+v*(k==='attack'&&stats.rage?1.5:1)}out.attack*=1+(out.passiveMight||0);out.health=Math.round(out.health*(1+(out.passiveVitality||0)));const haste=1+(out.passiveHaste||0);out.rate*=haste;out.speed*=haste;out.recovery/=haste;out.windup/=haste;out.cooldownReduction=Math.min(.5,out.cooldownReduction||0);out.chance=Math.min(1,out.chance);return out}
 export function canEquip(id,a,level=45){return !!a&&itemLevel(a)<=level&&a.slot!=='Материал'&&(a.slot!=='Оружие'||a.icon===({mage:'staff',archer:'bow',warrior:'sword',necromancer:'staff'}[id]))}
@@ -87,6 +88,7 @@ export function exchangeEligible(g,a){
 }
 export function exchangeAvailable(g,a){return exchangeEligible(g,a)&&!Object.values(g.worn).some(x=>x?.uid===a.uid)}
 export function exchangeItemLevel(a){return itemLevel(a)}
+export function exchangeResultLevel(items){return Math.max(1,Math.floor(items.reduce((sum,a)=>sum+itemLevel(a),0)/Math.max(1,items.length)))}
 export function exchangeOdds(items){
  const base=[75,19,4.8,1,0.18,0.02],best=[30,25,20,15,8,2];
  const score=items.reduce((sum,a)=>{
@@ -94,7 +96,7 @@ export function exchangeOdds(items){
   return sum+rank*.7+(exchangeItemLevel(a)-1)/44*1.4+qualityPercent(a)/25*.8;
  },0)/34.2;
  // Increasing rarity/quality raises all five non-white probabilities.
- return base.map((p,i)=>p+(best[i]-p)*Math.min(1,Math.max(0,score)));
+ const level=exchangeResultLevel(items),limits=[1,11,21,31,41,45];const odds=base.map((p,i)=>p+(best[i]-p)*Math.min(1,Math.max(0,score)));for(let i=1;i<odds.length;i++)if(level<limits[i]){odds[0]+=odds[i];odds[i]=0}return odds;
 }
 export function exchangeGear(nick,id,uids){
  if(!['mage','archer','warrior','necromancer'].includes(id)||!Array.isArray(uids)||uids.length!==6||new Set(uids).size!==6)return null;
@@ -104,8 +106,8 @@ export function exchangeGear(nick,id,uids){
  let roll=Math.random()*100,rank=0;
  while(rank<5&&roll>=odds[rank])roll-=odds[rank++];
  const pools=[catalog,greenCatalog,blueCatalog,redCatalog,goldCatalog,uniqueCatalog];
- const lootClass=['mage','archer','warrior'][Math.floor(Math.random()*3)];const pool=pools[rank](lootClass),base=pool[Math.floor(Math.random()*pool.length)];
- const result={...base,quality:1+(base.tier||0)*3+Math.floor(Math.random()*3),qualityPct:0,uid:globalThis.crypto?.randomUUID?.()||('exchange-'+Date.now()+'-'+Math.random())};
+ const lootClass=['mage','archer','warrior'][Math.floor(Math.random()*3)];const resultLevel=exchangeResultLevel(inputs);const pool=pools[rank](lootClass).filter(a=>(a.minLevel||1)<=resultLevel),base=pool[Math.floor(Math.random()*pool.length)];
+ const result={...base,itemLevel:resultLevel,quality:1+(base.tier||0)*3+Math.floor(Math.random()*3),qualityPct:0,uid:globalThis.crypto?.randomUUID?.()||('exchange-'+Date.now()+'-'+Math.random())};
  if(rank===5){result.chaosStats=[];for(let j=0;j<6;j++)result.chaosStats.push(rollAffix(result))}
  else for(let j=1;j<=rank+1;j++)result['randomStat'+(j===1?'':j)]=rollAffix(result);
  const chosen=new Set(uids);
