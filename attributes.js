@@ -2,6 +2,7 @@
 const profiles={
  mage:{name:'Маг',unit:69,health:700,attack:120,defense:10,chance:.15,multiplier:1.7,rate:1.5},
  archer:{name:'Лучник',unit:64,health:900,attack:85,defense:20,chance:.30,multiplier:2,rate:2.5},
+ necromancer:{name:'Некромант',unit:69,health:850,attack:90,defense:15,chance:.15,multiplier:1.7,rate:1.4},
  warrior:{name:'Воин',unit:98,health:1500,attack:100,defense:45,chance:.10,multiplier:1.5,rate:1.8}
 };
 export function attributes(id,level=1,bonus=0,rage=false){
@@ -12,7 +13,7 @@ export function attributes(id,level=1,bonus=0,rage=false){
  const recovery=id==='warrior'?0:.115/speed;
  return {
   name:base.name,level,base:base.unit,rage,
-  health:base.health+steps*75,mana:({mage:350,archer:250,warrior:200}[id]+steps*15),defense:base.defense+steps*2,
+  health:base.health+steps*75,mana:({mage:350,archer:250,warrior:200,necromancer:400}[id]+steps*15),defense:base.defense+steps*2,
   attack:base.attack*(1+steps*.15)*(rage?1.5:1),
   skillDamage:0,cooldownReduction:0,speed,rate,recovery,windup:1/rate-recovery,chance:base.chance,multiplier:base.multiplier
  }
@@ -71,7 +72,7 @@ export function showSheet(stats,xp=0,hp=stats.health){
  $('characterName').textContent=nicknameProvider?.()||stats.name;
  $('characterLevel').textContent='Уровень '+stats.level;
  $('characterPower').textContent=combatPower(stats).toLocaleString('ru-RU');
- const id=stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior';characterPortrait(id);renderEquipped(id);
+ const id=stats.name==='Некромант'?'necromancer':stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior';characterPortrait(id);renderEquipped(id);
  $('sheetXP').textContent='Опыт  '+xp+' / '+stats.level*95+(stats.rage?'   ·   Берсерк':'');
  const rows=[
   ['Здоровье',hp+' / '+stats.health],
