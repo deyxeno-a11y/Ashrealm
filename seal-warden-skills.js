@@ -1,5 +1,5 @@
 // Shared telegraphed abilities for the final boss of Tower floor II.
-export function updateSealWardenSkills(mobs,time,hero,damage){
+export function updateSealWardenSkills(mobs,time,hero,damage,onImpact){
  for(const m of mobs){
   if(m.type!=='sealwarden'||m.hp<=0)continue;
   if(!m.skillNext)m.skillNext=time+2.2;
@@ -13,6 +13,7 @@ export function updateSealWardenSkills(mobs,time,hero,damage){
   const s=m.skill;if(!s)continue;
   if(!s.done&&time>=s.at+s.duration){
    s.done=true;
+   if(s.kind==='meteor')onImpact?.(s);
    const d=Math.hypot(hero.x-(s.kind==='meteor'?s.targetX:m.x),hero.y-(s.kind==='meteor'?s.targetY:m.y));
    const radius=s.kind==='cleave'?110:s.kind==='meteor'?75:145;
    if(d<radius)damage(Math.round((s.kind==='nova'?19:s.kind==='meteor'?23:26)*(s.phase===2?1.3:1)),s.kind);
