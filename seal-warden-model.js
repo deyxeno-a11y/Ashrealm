@@ -1,4 +1,4 @@
-import {drawAshGuard} from './ash-guard-model.js?v=2';
+import {drawAshGuard} from './ash-guard-model.js?v=cleave1';
 export function drawSealWarden(c,m,time){
  c.save();c.translate(m.x,m.y);
  const pulse=Math.sin(time*2.4+m.phase);
