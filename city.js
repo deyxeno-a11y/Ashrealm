@@ -244,6 +244,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  try{const action=localStorage.getItem(tutorialKey+'.action');if((tutorialStep===6&&action==='skills')||(tutorialStep===7&&action==='upgraded')||(tutorialStep===9&&action==='passives')){tutorialStep++;localStorage.setItem(tutorialKey,String(tutorialStep));localStorage.removeItem(tutorialKey+'.action')}}catch{}
  el('cityHeroName').textContent=nickname;
  el('cityHeroClass').textContent=label+' · Ур. '+(state.level||1);
+ el('cityMobileLevel').textContent='Ур. '+(state.level||1);
  const cityStats=gearStats(attributes(id,state.level||1,state.bonus||0),gear(nickname,id));
  goldAmount(el('cityGold'),state.gold);el('cityPower').textContent='⚔ БМ '+combatPower(cityStats).toLocaleString('ru-RU');
  const hp=Math.max(0,Math.min(cityStats.health,Number(state.hp??cityStats.health)));
