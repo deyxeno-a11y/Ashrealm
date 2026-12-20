@@ -70,5 +70,6 @@ export function drawNecromancerModel(c,{time:t=0,swing=0,cast=0,skill=-1,x=0,y=0
  end();end()
 }
 
+ mageRig();
  c.restore();
 }
