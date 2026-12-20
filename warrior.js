@@ -224,7 +224,7 @@ function boundHero(){
  hero.x=clamp(hero.x,-mx,mx);hero.y=clamp(hero.y,-my,my)
 }
 function receive(){
- const loss=attacks(mobs,hero,time,wave,statsNow().defense)*(wave<10?.85:1)*(time<ultimateUntil?.7:1)*(1-(statsNow().damageReduction||0));
+ const loss=attacks(mobs,hero,time,wave,statsNow().defense)*(floor3()?0.45:1)*(wave<10?.85:1)*(time<ultimateUntil?.7:1)*(1-(statsNow().damageReduction||0));
  if(!loss)return;
  hp=Math.max(0,hp-Math.round(loss));shake=Math.max(shake,3);
  effect('text',hero.x,hero.y-42,.84,'#ff5252',{value:'−'+loss,crit:true});
