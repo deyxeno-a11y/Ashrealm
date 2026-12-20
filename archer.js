@@ -1,3 +1,4 @@
+import {drawCorruptedKeeper} from './corrupted-keeper-model.js?v=1';
 import {drawCursedKnight} from './cursed-knight-model.js?v=1';
 import {drawAshGuard} from './ash-guard-model.js?v=2';
 import {drawTowerSecondFloor} from './tower-floor-art.js?v=1';
@@ -86,11 +87,11 @@ function spawn(boss=false,initial=false){
  const unlocked=Math.min(types.length,enemyLevel);
  // The current hero level always has a featured enemy; older enemies remain in the mix.
  const featured=types[(enemyLevel-1)%types.length];
- const type=!boss&&document.documentElement.dataset.ashTowerFloor==='2'?(rand()<.5?'ashguard':'cursedknight'):boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
+ const type=!boss&&document.documentElement.dataset.ashTowerFloor==='2'?(['ashguard','cursedknight','corruptedkeeper'][Math.floor(R(3))]):boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
  const variant=boss?enemyLevel:type===featured?enemyLevel:1+Math.floor(R(enemyLevel));
- const healthFactor={cursedknight:1.12,ashguard:1.65,hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
+ const healthFactor={corruptedkeeper:1.28,cursedknight:1.12,ashguard:1.65,hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
  const hp=(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
- mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({cursedknight:105,ashguard:49,hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
+ mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({corruptedkeeper:57,cursedknight:105,ashguard:49,hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
 let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[10,24,18,50];
 const hero={x:0,y:0};
@@ -227,6 +228,7 @@ function step(dt){if(pendingAscension())return;
 function demon(m){
  if(m.type==='ashguard'){drawAshGuard(c,m,time);return;}
  if(m.type==='cursedknight'){drawCursedKnight(c,m,time);return;}
+ if(m.type==='corruptedkeeper'){drawCorruptedKeeper(c,m,time);return;}
  const names={hunter:'Теневой волк',guardian:'Каменный голем',cultist:'Культист Бездны',frost:'Ледяной элементаль',necromancer:'Некромант',phantom:'Призрачный рыцарь'};
  const colors={hunter:'#d89b85',guardian:'#e9bd76',cultist:'#d69af8',frost:'#a8f4ff',necromancer:'#91e8b0',phantom:'#a9a5ff'};
  const kind=m.type||'hunter',accent=colors[kind]||'#e9bd76',phase=time*9+m.phase,walk=Math.sin(phase),bob=Math.sin(phase*2)*1.2;
