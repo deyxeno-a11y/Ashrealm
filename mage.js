@@ -123,7 +123,7 @@ const loadout=gear(nickname,'mage');
 const statsNow=()=>{const st=gearStats(attributes('mage',level,bonus,false),loadout);if(skillData.ascension===0)st.attack*=1.15;if(skillData.ascension===1)st.cooldownReduction=Math.min(.5,1-(1-st.cooldownReduction)*.85);return applyPassives('mage',st,skillData,level)};
 function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
- const {crit,value}=hit(statsNow(),n*(document.documentElement.dataset.ashTowerFloor==='2'?1.45:1),rand(),skill);
+ const {crit,value}=hit(statsNow(),n*(document.documentElement.dataset.ashTowerFloor==='2'?1.45:floor3()?1.5:1),rand(),skill);
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
