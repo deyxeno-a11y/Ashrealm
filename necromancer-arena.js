@@ -422,7 +422,29 @@ function draw(){
 }
 let uiAt=0;
 function openSkillUpgrade(){if(revive)return;const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';d.append(necroSkillMenu(progress,level,()=>gold,n=>{gold-=n}));const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close);document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});d.showModal()}
-function ui(){refreshGearAlerts(nickname,'necromancer',loadout,attributes('necromancer',level,bonus),combatPower);for(const [slot,type] of [['hpPotionSlot','hpPotion'],['mpPotionSlot','mpPotion']]){const el=$(slot);if(el){if(!el.querySelector('canvas'))el.prepend(potionIcon({icon:type,rarity:'white',name:type==='hpPotion'?'Зелье здоровья':'Зелье маны'},'necromancer'));const n=loadout.items.find(a=>a.icon===type)?.count||0;el.querySelector('small').textContent=n;el.classList.toggle('empty',!n)}}
+function refreshSkillUpgradeAlert(){
+ const d=progress.data,choices=[];
+ for(let i=0;i<necroSkills.length;i++){
+  const skill=necroSkills[i],rank=level>=skill.level?Math.max(1,Math.min(10,Number(d.ranks?.[i])||1)):0;
+  if(rank&&rank<10&&(gold>=100*rank*rank||(Number(d.books?.[i])||0)>0))choices.push({name:skill.name,i,passive:false});
+ }
+ for(let i=0;i<5;i++){
+  const required=[1,10,20,30,40][i],rank=level>=required?Math.max(1,Math.min(10,Number(d.passiveRanks?.[i])||1)):0;
+  if(rank&&rank<10&&(gold>=100*rank*rank||(Number(d.passiveBooks?.[i])||0)>0))choices.push({name:['Сила нежити','Костяная защита','Поглощение душ','Власть над смертью','Тёмное наследие'][i],i,passive:true});
+ }
+ let toast=document.getElementById('necroSkillToast');
+ if(!choices.length){toast?.remove();return}
+ const signature=choices.map(x=>(x.passive?'p':'a')+x.i).join(',');
+ if(toast?.dataset.signature===signature)return;
+ if(!toast){toast=document.createElement('aside');toast.id='necroSkillToast';toast.style.cssText='position:fixed;left:12px;bottom:16px;z-index:1000;display:flex;align-items:center;gap:9px;max-width:min(280px,75vw);padding:8px 10px;background:#101b29ed;border:1px solid #68bb94;border-radius:7px;color:#e0fbe8;font:12px system-ui;box-shadow:0 0 18px #44d69a22';document.body.append(toast)}
+ toast.dataset.signature=signature;
+ const art=necroSkillIcon(choices[0].i);art.style.cssText='width:42px;height:42px;flex:none';
+ const info=document.createElement('div');const title=document.createElement('strong');title.textContent='Доступно улучшение умения';title.style.color='#9df0be';
+ const subtitle=document.createElement('div');subtitle.textContent=choices.length===1?choices[0].name:'Доступно улучшений: '+choices.length;
+ const btn=document.createElement('button');btn.type='button';btn.textContent='Улучшить';btn.style.cssText='margin-top:4px;padding:5px 8px;color:#eaffed;background:#285343;border:1px solid #79bb92;border-radius:4px;cursor:pointer';btn.onclick=openSkillUpgrade;
+ info.append(title,subtitle,btn);toast.replaceChildren(art,info);
+}
+function ui(){refreshSkillUpgradeAlert();refreshGearAlerts(nickname,'necromancer',loadout,attributes('necromancer',level,bonus),combatPower);for(const [slot,type] of [['hpPotionSlot','hpPotion'],['mpPotionSlot','mpPotion']]){const el=$(slot);if(el){if(!el.querySelector('canvas'))el.prepend(potionIcon({icon:type,rarity:'white',name:type==='hpPotion'?'Зелье здоровья':'Зелье маны'},'necromancer'));const n=loadout.items.find(a=>a.icon===type)?.count||0;el.querySelector('small').textContent=n;el.classList.toggle('empty',!n)}}
  updateVitals({...statsNow(),currentMana:mp},xp,hp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(statsNow()).toLocaleString('ru-RU')+'</strong><br>Убито '+kills;
@@ -467,5 +489,5 @@ function loop(now){
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
  resize();start();ui();frame=requestAnimationFrame(loop);
- return {loadout,statsNow,snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('ascensionDialog')?.remove();document.getElementById('skillUpgradeDialog')?.remove();deathMenu(0,wave);document.getElementById('gearToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
+ return {loadout,statsNow,snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('ascensionDialog')?.remove();document.getElementById('skillUpgradeDialog')?.remove();deathMenu(0,wave);document.getElementById('gearToast')?.remove();document.getElementById('necroSkillToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
 }
