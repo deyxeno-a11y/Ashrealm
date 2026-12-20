@@ -1,287 +1,39 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AshRealm · Выбор героя</title>
-<link rel="stylesheet" href="./fight.css?v=mobilehud1"><link rel="stylesheet" href="./hall.css"><link rel="stylesheet" href="./city.css?v=20261219-city1">
-<style>.bagContent{display:flex;align-items:flex-start;gap:10px;position:relative}#bagGrid{flex:1;min-width:0}#bagItemPanel[hidden]{display:none!important}#bagItemPanel{flex:0 0 230px;position:sticky;top:0;background:linear-gradient(145deg,#233247,#101923);border:1px solid #a68b55;border-radius:7px;padding:10px;color:#e9d9bc;font:12px system-ui;box-shadow:0 5px 18px #0008}.itemPanelHead{display:flex;gap:7px;align-items:center;padding-bottom:10px;border-bottom:1px solid #776747}.itemPanelHead strong{display:block;font:600 14px Georgia;color:#fff1d7}.itemPanelHead small{display:block;font:10px system-ui;letter-spacing:0;color:#b6bdc6;margin-top:4px}.itemPanelHead button{margin-left:auto;align-self:flex-start;background:transparent;color:#e9d9bc;border:0;font-size:18px}.itemStat{display:flex;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid #ffffff12}.itemStat strong{font:600 13px system-ui;color:#e6d1a2}.itemComparison{padding:8px 0;color:#a9b5c3}.itemEquip{display:block;margin:10px 0 0 auto;padding:6px 12px;background:#344b3b;color:#e9f1df;border:1px solid #80976a;border-radius:4px;font:12px system-ui}.itemEquip:disabled{opacity:.55}@media(max-width:600px){#bagItemPanel{flex-basis: min(175px,45%);padding:7px}.itemPanelHead{flex-wrap:wrap}.itemPanelHead canvas{width:40px!important;height:40px!important}.bagContent:has(#bagItemPanel:not([hidden])) #bagGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#city .city-quest-tracker{position:absolute;right:clamp(12px,3vw,42px);top:clamp(105px,20vh,205px);z-index:4;width:min(272px,39vw);padding:11px;border:1px solid #9d8154aa;border-radius:12px;background:linear-gradient(150deg,#172b39eb,#0b1521e8);box-shadow:0 7px 28px #0008;color:#ead7ac;pointer-events:auto}
-.city-quest-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#f1d28f}.city-quest-top small{color:#a8b8c2}.city-quest-tracker #cityQuestTrack{width:100%;display:flex;flex-direction:column;gap:5px;text-align:left;padding:10px 2px;background:transparent;border:0;color:#f4e5c8;cursor:pointer}.city-quest-tracker #cityQuestTrack strong{font-size:13px;line-height:1.4}.city-quest-tracker #cityQuestTrack small{font-size:11px;color:#9ed6c8}.city-quest-actions{display:flex;gap:6px}.city-quest-actions button{flex:1;min-width:0;padding:8px 4px;font-size:11px;border:1px solid #8e7653;border-radius:7px;background:#263747;color:#ecd6a6;cursor:pointer}.city-quest-actions button[aria-pressed=true]{background:#516345;color:#fff3c7;border-color:#d6c17b}
-@media(max-width:600px){#city .city-quest-tracker{top:clamp(120px,21vh,175px);right:8px;width:min(210px,51vw);padding:8px}.city-quest-top{font-size:10px}.city-quest-actions button{font-size:10px;padding:7px 2px}}
-
-#city .city-profile{min-width:205px;max-width:min(290px,42vw)}#city .city-vitals{display:grid;gap:7px;margin-top:10px}.city-vital{position:relative;display:flex;justify-content:space-between;align-items:center;isolation:isolate;overflow:hidden;min-height:21px;border:1px solid #a9a1a166;border-radius:5px;background:#091624;padding:0 7px;font:11px system-ui}.city-vital span,.city-vital strong{position:relative;z-index:1;font-size:11px;color:#fff0d7;text-shadow:0 1px 3px #000}.city-vital-fill{position:absolute;inset:0 auto 0 0;width:0;z-index:0;transition:width .35s}.city-hp .city-vital-fill{background:linear-gradient(90deg,#792335,#e65365)}.city-mp .city-vital-fill{background:linear-gradient(90deg,#224b99,#52adfa)}.city-xp .city-vital-fill{background:linear-gradient(90deg,#806128,#e9c36c)}@media(max-width:600px){#city .city-profile{min-width:145px;max-width:44vw}.city-vital{min-height:18px;padding:0 4px}.city-vital span,.city-vital strong{font-size:9px}}
-</style><style>
-.alchemyWindow{box-sizing:border-box;width:min(900px,95vw);max-height:91dvh;overflow:auto;padding:20px;background:linear-gradient(145deg,#1b2b2d,#0d161e 70%);color:#eee4cf;border:1px solid #9b895a;border-radius:12px;box-shadow:0 24px 80px #000e;font:14px system-ui;touch-action:pan-y}
-.alchemyWindow::backdrop{background:#02070bdc}
-.alchemyHead,.alchemyInvHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.alchemyHead h2{font:28px Georgia;color:#f3d7a0;margin:0}.alchemyClose{font:24px system-ui!important;min-width:40px;min-height:40px}
-.alchemyWindow button,.alchemyWindow select{font:inherit;background:#15252e;color:#e9d6ad;border:1px solid #657365;border-radius:6px;cursor:pointer}.alchemyWindow button:disabled{opacity:.4;cursor:default}
-.alchemyInfo{color:#aebdc0;font-size:12px;line-height:1.5;margin:8px 0 12px}
-.alchemyLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
-.alchemySection{min-width:0;padding:12px;border:1px solid #42544d;background:#09131baa;border-radius:8px}
-.alchemySection h3{font:600 14px system-ui;color:#e5cb96;margin:0 0 10px}.alchemyInvHead h3{margin:0}.alchemyInvHead select{max-width:48%;padding:6px}
-.alchemySlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
-.alchemyWindow .alchemyTile,.alchemyEmptySlot{min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:4px;border:1px solid var(--rarity,#40574f);background:#101e26;color:var(--rarity,#9ab3a8);border-radius:5px;overflow:hidden}
-.alchemyWindow .alchemyTile canvas{width:min(100%,62px)!important;height:auto!important;aspect-ratio:1;flex:none}.alchemyItemName{font:10px/1.25 system-ui;min-height:25px;text-align:center;overflow-wrap:anywhere}.alchemyQuality{position:absolute;top:4px;right:4px;font:bold 10px system-ui;background:#122426e8;padding:2px;border-radius:3px;color:#a7f2cc}
-.alchemyWindow .alchemyTile.chosen{outline:2px solid #b2eabd;outline-offset:-3px;background:#214336}.alchemyEmptySlot{height:96px;justify-content:center;border-style:dashed;font-size:24px}
-.alchemyOdd{display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid #ffffff10;font-variant-numeric:tabular-nums}
-.alchemyWindow .alchemySubmit{width:100%;min-height:44px;background:linear-gradient(#d9bc80,#9c7842);color:#19150d;font-weight:700;border-color:#e1c38b;padding:9px}
-.alchemyInventory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:52dvh;overflow:auto;align-content:start;padding:3px}
-.alchemyResult{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px;border:1px solid var(--rarity);border-radius:6px;color:var(--rarity);background:#101d24}.alchemyResult[hidden]{display:none}.alchemyResult canvas{width:56px!important;height:56px!important;flex:none}.alchemyResult div{display:grid;gap:3px}.alchemyResult.error{border-color:#b86b65;color:#ffaaa0}.alchemyResult small{color:#bac8c4}.alchemyResult strong{font-size:14px}
-@media(max-width:650px){.alchemyWindow{padding:11px;max-height:94dvh}.alchemyHead h2{font-size:22px}.alchemyLayout{grid-template-columns:1fr;gap:8px}.alchemySection{padding:9px}.alchemySlots{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.alchemyEmptySlot{height:70px}.alchemySlots .alchemyItemName{display:none}.alchemyInventory{max-height:35dvh}.alchemyOdd{padding:2px 0}.alchemyWindow .alchemyTile canvas{max-width:52px}}
-
-/* Compact alchemist workbench */
-.alchemyWindow{width:min(720px,96vw);max-height:94dvh;padding:12px;background:radial-gradient(ellipse at 12% 0%,#50623b55,transparent 48%),radial-gradient(ellipse at 100% 100%,#98704433,transparent 55%),repeating-linear-gradient(115deg,#ffffff03 0 1px,transparent 1px 5px),linear-gradient(145deg,#26362b,#151c20 65%,#29251d);border:1px solid #b39a62;box-shadow:inset 0 0 0 3px #171e1c,inset 0 0 45px #0008,0 16px 60px #000c;font-size:12px;margin:auto}
-.alchemyWindow::backdrop{background:#050a0caa;backdrop-filter:blur(3px)}
-.alchemyHead{border-bottom:1px solid #b39a6255;padding-bottom:5px}.alchemyHead h2{font-size:21px}.alchemyClose{min-width:30px;min-height:30px}
-.alchemyInfo{font-size:11px;line-height:1.3;margin:5px 0 7px}.alchemyLayout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:7px}.alchemySection{padding:7px;background:#0b1519bb;border-color:#85764c77}.alchemySection h3{font-size:12px;margin-bottom:5px}
-.alchemySlots{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-bottom:7px}.alchemySlots .alchemyItemName{display:none}.alchemySlots .alchemyTile,.alchemyEmptySlot{height:auto;aspect-ratio:1;box-sizing:border-box;padding:2px}.alchemyEmptySlot{font-size:18px}
-.alchemyWindow .alchemyTile canvas{width:min(100%,44px)!important}.alchemyInventory{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-height:45dvh}.alchemyItemName{font-size:9px;min-height:22px}.alchemyOdd{padding:2px 0;font-size:11px}.alchemyWindow .alchemySubmit{min-height:32px;padding:5px}.alchemyResult{margin-top:5px;padding:5px}.alchemyResult canvas{width:36px!important;height:36px!important}.alchemyQuality{font-size:9px;top:1px;right:1px}
-@media(max-width:520px) and (orientation:portrait){.alchemyLayout{grid-template-columns:1fr}.alchemyInventory{max-height:28dvh;grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-height:480px) and (orientation:landscape){.alchemyWindow{padding:7px}.alchemyHead h2{font-size:18px}.alchemyInventory{max-height:49dvh}.alchemyInfo{font-size:10px;margin:3px 0}.alchemySection{padding:5px}.alchemyOdd{padding:1px 0}.alchemySlots{margin-bottom:4px}}
-.alchemyHead h2{display:none}.alchemyHead{justify-content:flex-end;border-bottom:0;padding-bottom:0;margin-bottom:-3px}
-.gear-slot[data-equip-slot]{position:relative;min-height:48px;padding:3px;gap:2px}.gear-slot[data-equip-slot] canvas{width:38px!important;height:38px!important}.gear-slot[data-equip-slot] small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.equippedQuality{position:absolute;top:2px;right:3px;font:700 9px system-ui;color:#a7f2cc;background:#10251e;border-radius:3px;padding:1px 2px}
-</style><style>.dismantleTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:11px}.dismantleTools button{padding:5px 8px;background:#253343;color:#e8d1a4;border:1px solid #8b7955;border-radius:5px}.dismantleTools button[aria-pressed=true]{background:#72512d}</style><style>html.ash-city-resuming #hall{display:none!important}html.ash-city-resuming body::after{content:"Возвращение в Эшгард…";position:fixed;inset:0;display:grid;place-items:center;background:#101e2d;color:#f0d5a2;font:600 17px system-ui;z-index:2147483646;pointer-events:none}</style><script>try{if(sessionStorage.getItem('ash.resume.city.v1'))document.documentElement.classList.add('ash-city-resuming')}catch{}</script></head><body>
-
-<main id="hall">
-<div class="wrap">
-<div class="brand">ASH<span>✦</span>REALM</div>
-<div class="rule">ВЫБОР ГЕРОЯ</div>
-<div id="classes" role="group" aria-label="Класс героя">
-<button class="card" data-key="warrior" style="--t:#ffc967" aria-pressed="false">
-<canvas width="420" height="380"></canvas><strong>Воин</strong><span>Ближний бой</span><small></small></button>
-<button class="card" data-key="archer" style="--t:#69dfb5" aria-pressed="false">
-<canvas width="420" height="380"></canvas><strong>Лучник</strong><span>Дальний бой</span><small></small></button>
-<button class="card" data-key="mage" style="--t:#ff8955" aria-pressed="true">
-<canvas width="420" height="380"></canvas><strong>Маг</strong><span>Стихии</span><small></small></button>
-<button class="card" data-key="necromancer" style="--t:#7de7a8" aria-pressed="false"><canvas width="420" height="380"></canvas><strong>Некромант</strong><span>Призыв нежити</span><small></small></button>
-</div>
-<p id="spec"></p><button id="inspect" type="button">Характеристики героя</button>
-<div id="login">
-<div class="tabs"><button id="register" aria-pressed="true">Регистрация</button><button id="enter" aria-pressed="false">Вход</button></div>
-<form id="credentials" method="post">
-<label>Ник<input name="nick" id="nick" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="18" placeholder="3–18 символов"></label>
-<label>Пароль<input id="pass" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="От 8 символов"></label>
-<button class="primary" id="submit">Создать героя</button>
-</form>
-</div>
-<div id="profile" hidden><button type="button" id="who" title="Выбор персонажа"></button><button type="button" id="accountHeroes" hidden>Выбрать персонажа</button><button class="primary" id="play">Начать бой</button><button id="logout">Выйти из аккаунта</button></div>
-<div id="message" role="status" aria-live="polite"></div><button id="retry" type="button" hidden>↻ Повторить подключение</button>
-</div></main>
-<dialog id="sheet" class="character-window" aria-labelledby="sheetTitle"><article class="character-panel">
-<div class="character-top"><div><small class="character-eyebrow">ASH ✦ REALM / ГЕРОЙ</small><h2 id="sheetTitle"></h2><p id="sheetXP"></p></div><button type="button" aria-label="Закрыть окно персонажа" id="dismiss">×</button></div>
-<div class="character-layout">
-<section class="character-stage" aria-label="Портрет героя и экипировка">
-<div class="character-stage-heading"><span id="characterName"></span><span id="characterLevel"></span></div>
-<div class="character-doll">
-<div class="character-slots character-slots-left">
-<button class="gear-slot" type="button" data-equip-slot="Голова"><span>◇</span><small>Голова</small></button>
-<button class="gear-slot" type="button" data-equip-slot="Тело"><span>◇</span><small>Тело</small></button>
-<button class="gear-slot" type="button" data-equip-slot="Руки"><span>◇</span><small>Руки</small></button>
-<button class="gear-slot" type="button" data-equip-slot="Ноги"><span>◇</span><small>Ноги</small></button>
-<button class="gear-slot" type="button" data-equip-slot="Пояс"><span>◇</span><small>Пояс</small></button></div>
-<div class="character-portrait-frame"><div class="portrait-halo"></div><canvas id="characterPortrait" width="420" height="380" aria-label="Игровой портрет выбранного героя"></canvas></div>
-<div class="character-slots character-slots-right">
-<button class="gear-slot" type="button" data-equip-slot="Оружие"><span>◇</span><small>Оружие</small></button>
-<button class="gear-slot" type="button" data-equip-slot="Амулет"><span>◇</span><small>Амулет</small></button>
-<button class="gear-slot" type="button" data-equip-slot="Кольцо"><span>◇</span><small>Кольцо</small></button>
-<button class="gear-slot" type="button" data-equip-slot="Кольцо 2" aria-label="Второй слот кольца"><span>◇</span><small>Кольцо</small></button>
-<button class="gear-slot" type="button" data-equip-slot="Серьги"><span>◇</span><small>Серьги</small></button>
-<button class="gear-slot" type="button" data-equip-slot="Серьги 2" aria-label="Второй слот серёг"><span>◇</span><small>Серьги</small></button></div></div>
-<div class="character-gear-note">Надетая экипировка</div>
-</section>
-<section class="character-sheet"><div id="characterPrimaryStat" class="character-primary-stat" aria-label="Основная характеристика класса"></div><div class="character-sheet-head"><small>БОЕВЫЕ ПАРАМЕТРЫ</small><div>Боевая мощь <strong id="characterPower"></strong></div></div><dl id="sheetRows"></dl><p class="character-sheet-note">Защита снижает входящий урон. После волны восстанавливается 10% здоровья.</p></section>
-</div>
-</article></dialog>
-<section id="prologue" hidden aria-label="Пролог Последняя печать">
-<canvas id="prologueCanvas" aria-hidden="true"></canvas>
-<div class="cinema-shade" aria-hidden="true"></div>
-<div class="cinema-toolbar"><div class="cinema-mark">ASH<span>✦</span>REALM</div><button id="prologueSkip" type="button">Пропустить вступление <span aria-hidden="true">›</span></button></div>
-<div id="prologueTitle" hidden><span>Пролог</span><h1>Последняя печать</h1></div>
-<div id="prologueLoading" hidden role="status">Загрузка сцены…</div>
-<div class="cinema-subtitles"><p id="prologueText" aria-live="off"></p></div>
-<div class="cinema-timeline" aria-hidden="true"><div id="prologueProgress"></div></div>
-</section>
-<style>
-#prologue{position:fixed;inset:0;z-index:1500;background:#020710;overflow:hidden;color:#f4f0e8;font-family:Georgia,serif;isolation:isolate}
-#prologue[hidden],#prologue [hidden]{display:none!important}
-#prologueCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cinema-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(1,4,11,.97) 0%,rgba(1,5,13,.76) 11%,rgba(1,5,13,.12) 35%,transparent 57%,rgba(1,5,13,.4) 100%),radial-gradient(ellipse at 50% 43%,transparent 38%,rgba(0,5,13,.39) 100%)}
-.cinema-toolbar{position:absolute;top:max(16px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:12px}
-.cinema-mark{font:clamp(13px,1.5vw,20px) Georgia;letter-spacing:.16em;color:#f8e4b4;text-shadow:0 2px 10px #000;white-space:nowrap}
-.cinema-mark span{color:#d5ad66;font-size:.6em;margin:0 .16em}
-#prologueSkip{font:13px/1.2 system-ui,sans-serif;min-height:40px;padding:9px 14px;background:#07131ea8;color:#e4e6e5;border:1px solid #c6b48c60;box-shadow:0 4px 24px #03071050;border-radius:5px;white-space:nowrap}
-#prologueSkip span{color:#e9c887;font-size:18px;margin-left:6px}
-#prologueTitle{position:absolute;top:16%;left:5%;right:5%;text-align:center;color:#fff3d3;text-shadow:0 2px 24px #000,0 2px 6px #000;animation:cinemaTitle .9s ease both}
-#prologueTitle span{font:600 11px system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#f2d9a5}
-#prologueTitle h1{font:400 clamp(28px,4vw,52px)/1.2 Georgia,serif;letter-spacing:.085em;text-transform:uppercase;margin:8px 0}
-@keyframes cinemaTitle{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-#prologueLoading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:14px system-ui,sans-serif;background:#081825e9;border:1px solid #8ca5ad55;padding:12px 20px;border-radius:7px}
-.cinema-subtitles{position:absolute;bottom:max(36px,7.5vh);left:50%;transform:translateX(-50%);width:min(960px,92vw);text-align:center;pointer-events:none}
-#prologueText{font:400 clamp(19px,2.05vw,29px)/1.5 Georgia,serif;color:#fff6e6;text-shadow:0 2px 3px #000,0 3px 12px #000,0 0 20px #000;margin:0;min-height:3em;display:grid;align-content:end;text-wrap:pretty}
-#prologueText.subtitle-in{animation:subtitleIn .5s ease-out both}
-@keyframes subtitleIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-.cinema-timeline{position:absolute;left:50%;transform:translateX(-50%);bottom:max(19px,env(safe-area-inset-bottom));height:2px;width:min(490px,80vw);background:#8292a64a}
-.cinema-timeline div{height:100%;width:0;background:#e8c584;box-shadow:0 0 8px #f6d795}
-@media(max-width:600px) and (orientation:portrait){.cinema-toolbar{left:12px;right:12px;top:max(14px,env(safe-area-inset-top))}.cinema-subtitles{bottom:12vh;width:90vw}#prologueText{font-size:20px;line-height:1.55;min-height:4.6em}#prologueTitle{top:13%}#prologueTitle h1{font-size:28px}.cinema-timeline{bottom:8vh}#prologueSkip{font-size:11px;min-height:35px;padding:7px 9px}}
-@media(max-height:480px) and (orientation:landscape){.cinema-toolbar{top:6px;left:10px;right:10px}#prologueSkip{min-height:30px;padding:5px 9px;font-size:11px}.cinema-subtitles{bottom:23px}#prologueText{font-size:17px;line-height:1.35;min-height:0}.cinema-timeline{bottom:9px}#prologueTitle{top:12%}#prologueTitle h1{font-size:26px}}
-@media(prefers-reduced-motion:reduce){#prologueText.subtitle-in,#prologueTitle{animation:none}}
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>AshRealm Reborn — Prototype</title><style>
+*{box-sizing:border-box}body{margin:0;background:#090d19;color:#f4e8d0;font-family:system-ui,Arial;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}.hud{position:fixed;top:12px;left:12px;background:#111827cc;border:1px solid #a77a4670;border-radius:12px;padding:10px 14px;pointer-events:none}.title{font-family:Georgia,serif;color:#e9c58d;font-size:19px}.hp{height:9px;background:#33222b;border-radius:8px;margin-top:7px;width:170px;overflow:hidden}.hp i{display:block;height:100%;background:linear-gradient(90deg,#a72c39,#ef6468);width:100%}.sub{font-size:12px;color:#b9b8c8;margin-top:5px}.skills{position:fixed;bottom:18px;right:18px;display:flex;gap:9px}.skills button{width:62px;height:62px;border:1px solid #bb8551;border-radius:13px;color:#fff1d6;background:linear-gradient(145deg,#4d2930,#181c32);font-size:26px;box-shadow:0 4px 20px #0009;touch-action:manipulation}.skills button:disabled{opacity:.4}.skills small{display:block;font-size:10px}.joystick{position:fixed;left:28px;bottom:28px;width:118px;height:118px;border:2px solid #a7a5b455;border-radius:50%;background:#121a2a70;touch-action:none}.stick{position:absolute;left:39px;top:39px;width:38px;height:38px;border-radius:50%;background:#e9b76caa;pointer-events:none}.notice{position:fixed;top:20px;left:50%;transform:translateX(-50%);color:#e7cda0;font:16px Georgia,serif;text-align:center;pointer-events:none}.footer{position:fixed;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;color:#a5a5b0;pointer-events:none}@media(min-width:850px){.joystick{opacity:.45}}
+</style></head><body><canvas id="game"></canvas><div class="hud"><div class="title">ASHREALM · REBORN</div><div class="sub">Маг пепла · Уровень 1</div><div class="hp"><i id="hp"></i></div><div class="sub" id="status">Арена пробуждения · Волна 1</div></div><div class="notice" id="notice">Используй WASD / джойстик для движения</div><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="skills"><button id="bolt" aria-label="Огненная стрела">🔥<small>1 · Стрела</small></button><button id="meteor" aria-label="Метеориты">☄️<small>2 · Метеоры</small></button></div><div class="footer">Тестовая сборка · управление мышью, клавиатурой и касанием</div><script>
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1;function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const hero={x:0,y:0,hp:100,dir:1,cast:0,step:0},keys={},fx=[],enemies=[];let wave=1,last=performance.now(),lastBolt=-9999,lastMeteor=-9999,noticeUntil=performance.now()+4500;const rand=(a,b)=>a+Math.random()*(b-a);
+function spawn(){enemies.length=0;for(let i=0;i<Math.min(3+wave,9);i++){let a=i*Math.PI*2/Math.min(3+wave,9),r=230+Math.random()*70;enemies.push({x:Math.cos(a)*r,y:Math.sin(a)*r,hp:45+wave*12,max:45+wave*12,hit:0,phase:rand(0,6)})}document.querySelector('#status').textContent='Арена пробуждения · Волна '+wave}
+spawn();
+function show(t){document.querySelector('#notice').textContent=t;noticeUntil=performance.now()+2400}
+function nearest(){return enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0]}
+function bolt(){let now=performance.now();if(now-lastBolt<650)return;let e=nearest();if(!e)return;lastBolt=now;hero.dir=e.x>=hero.x?1:-1;hero.cast=.35;fx.push({type:'bolt',x:hero.x,y:hero.y-46,tx:e.x,ty:e.y-26,t:0,d:.27,target:e})}
+function meteor(){let now=performance.now();if(now-lastMeteor<5500)return;let e=nearest();if(!e)return;lastMeteor=now;hero.cast=.6;for(let i=0;i<3;i++)fx.push({type:'meteor',x:e.x+rand(-32,32),y:e.y+rand(-20,20),t:-i*.37,d:.48,done:false})}
+document.querySelector('#bolt').onclick=bolt;document.querySelector('#meteor').onclick=meteor;addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='1'||e.key===' ')bolt();if(e.key==='2')meteor()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joyX=0,joyY=0;const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');function moveJoy(e){const r=joy.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),l=Math.max(1,Math.hypot(x,y)),m=Math.min(43,l);joyX=x/l*(m/43);joyY=y/l*(m/43);stick.style.transform='translate('+joyX*43+'px,'+joyY*43+'px)'}joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))moveJoy(e)});function resetJoy(){joyX=joyY=0;stick.style.transform=''}joy.addEventListener('pointerup',resetJoy);joy.addEventListener('pointercancel',resetJoy);
+function damage(e,n){if(!e||e.hp<=0)return;e.hp-=n;e.hit=.22;fx.push({type:'spark',x:e.x,y:e.y-30,t:0,d:.45});if(e.hp<=0&&enemies.every(m=>m.hp<=0)){wave++;hero.hp=Math.min(100,hero.hp+25);show('Волна очищена! +25 здоровья');setTimeout(spawn,1200)}}
+function ground(x,y){ctx.save();ctx.translate(x,y);ctx.scale(1,.48);let g=ctx.createRadialGradient(0,0,12,0,0,410);g.addColorStop(0,'#40334b');g.addColorStop(.7,'#222337');g.addColorStop(1,'#0b1323');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,410,0,7);ctx.fill();for(let r of [130,245,360]){ctx.strokeStyle='#c48c5060';ctx.lineWidth=r===130?5:2;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke()}for(let i=0;i<16;i++){let a=i*Math.PI/8;ctx.save();ctx.rotate(a);ctx.fillStyle='#db9b6050';ctx.fillRect(-3,290,6,32);ctx.restore()}ctx.restore()}
+function mage(x,y,t){ctx.save();ctx.translate(x,y);ctx.scale(hero.dir,1);ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,0,24,8,0,0,7);ctx.fill();let bob=Math.sin(t*7)*2*(Math.abs(hero.step)>.1?1:.3);ctx.translate(0,bob);ctx.fillStyle='#20213c';ctx.beginPath();ctx.moveTo(-16,-58);ctx.lineTo(-28,-5);ctx.quadraticCurveTo(0,5,28,-5);ctx.lineTo(16,-58);ctx.fill();ctx.fillStyle='#774353';ctx.beginPath();ctx.moveTo(-14,-57);ctx.lineTo(0,-75);ctx.lineTo(14,-57);ctx.lineTo(17,-27);ctx.lineTo(-17,-27);ctx.fill();ctx.strokeStyle='#d9a46d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-67);ctx.lineTo(0,-24);ctx.stroke();ctx.fillStyle='#c9a1a0';ctx.beginPath();ctx.ellipse(0,-80,10,13,0,0,7);ctx.fill();ctx.fillStyle='#282039';ctx.beginPath();ctx.moveTo(-17,-82);ctx.lineTo(0,-109);ctx.lineTo(17,-82);ctx.lineTo(11,-72);ctx.lineTo(-11,-72);ctx.fill();ctx.fillStyle='#efae66';ctx.fillRect(-8,-80,5,2);ctx.fillRect(4,-80,5,2);ctx.strokeStyle='#71503e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(19,-55);ctx.lineTo(30,-28);ctx.stroke();ctx.strokeStyle='#aa7850';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(30,-25);ctx.lineTo(30,-111);ctx.stroke();ctx.fillStyle='#ffb456';ctx.shadowColor='#ff752f';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(30,-115,8+Math.sin(t*5)*2,0,7);ctx.fill();ctx.restore()}
+function drawEnemy(e,t){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,0,24,8,0,0,7);ctx.fill();ctx.translate(0,Math.sin(t*3+e.phase)*3);ctx.fillStyle=e.hit>0?'#f2b08b':'#4c5861';ctx.beginPath();ctx.moveTo(-20,-10);ctx.lineTo(-25,-40);ctx.lineTo(-14,-69);ctx.lineTo(0,-84);ctx.lineTo(17,-67);ctx.lineTo(24,-40);ctx.lineTo(20,-10);ctx.fill();ctx.fillStyle='#171b27';ctx.beginPath();ctx.moveTo(-18,-65);ctx.lineTo(0,-91);ctx.lineTo(18,-65);ctx.fill();ctx.fillStyle='#f27a4b';ctx.fillRect(-10,-64,7,3);ctx.fillRect(4,-64,7,3);ctx.fillStyle='#1b1522';ctx.fillRect(-25,-105,50,5);ctx.fillStyle='#d14f52';ctx.fillRect(-25,-105,50*Math.max(0,e.hp/e.max),5);ctx.restore()}
+function frame(now){let dt=Math.min(.035,(now-last)/1000);last=now;let t=now/1000;ctx.clearRect(0,0,W,H);let bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1426');bg.addColorStop(1,'#1e1725');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(W/2-hero.x,H*.57-hero.y*.58);ground(0,0);let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joyY,l=Math.hypot(dx,dy);hero.step=l;if(l>.05){hero.x+=dx/l*145*dt;hero.y+=dy/l*145*dt;hero.x=Math.max(-340,Math.min(340,hero.x));hero.y=Math.max(-340,Math.min(340,hero.y));if(Math.abs(dx)>.1)hero.dir=Math.sign(dx)}hero.cast=Math.max(0,hero.cast-dt);
+for(const e of enemies){if(e.hp<=0)continue;let ex=hero.x-e.x,ey=hero.y-e.y,dist=Math.hypot(ex,ey);if(dist>47){e.x+=ex/dist*(28+wave*2)*dt;e.y+=ey/dist*(28+wave*2)*dt}else if(Math.random()<dt*.45){hero.hp=Math.max(0,hero.hp-7);if(hero.hp===0){hero.hp=100;hero.x=hero.y=0;wave=1;spawn();show('Ты возродился у рунического круга')}}e.hit=Math.max(0,e.hit-dt)}
+const actors=[...enemies.filter(e=>e.hp>0).map(e=>({y:e.y,draw:()=>drawEnemy(e,t)})),{y:hero.y,draw:()=>mage(hero.x,hero.y,t)}];actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
+for(let i=fx.length-1;i>=0;i--){let f=fx[i];f.t+=dt;if(f.t<0)continue;ctx.save();if(f.type==='bolt'){let p=Math.min(1,f.t/f.d),x=f.x+(f.tx-f.x)*p,y=f.y+(f.ty-f.y)*p;ctx.shadowBlur=24;ctx.shadowColor='#ff7a22';ctx.fillStyle='#ffc56a';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();if(p>=1){damage(f.target,26);fx.splice(i,1)}}else if(f.type==='meteor'){let p=Math.min(1,f.t/f.d);ctx.strokeStyle='#ff8836';ctx.lineWidth=10*(1-p)+2;ctx.shadowColor='#ff6d22';ctx.shadowBlur=28;ctx.beginPath();ctx.moveTo(f.x+95*(1-p),f.y-260*(1-p)-24);ctx.lineTo(f.x,f.y-12);ctx.stroke();if(p>=1&&!f.done){f.done=true;enemies.filter(e=>e.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<105).forEach(e=>damage(e,32));fx.push({type:'blast',x:f.x,y:f.y,t:0,d:.45});fx.splice(i,1)}}else if(f.type==='spark'||f.type==='blast'){let p=f.t/f.d;ctx.strokeStyle=f.type==='blast'?'#ff984d':'#ffd5a0';ctx.globalAlpha=1-p;ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.x,f.y,(f.type==='blast'?75:22)*p,0,7);ctx.stroke()}ctx.restore();if(f.t>=f.d&&f.type!=='bolt'&&f.type!=='meteor')fx.splice(i,1)}
+ctx.restore();document.querySelector('#hp').style.width=hero.hp+'%';document.querySelector('#bolt').disabled=now-lastBolt<650;document.querySelector('#meteor').disabled=now-lastMeteor<5500;document.querySelector('#notice').style.opacity=now<noticeUntil?'1':'0';requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script><style>
+body:not(.reborn-ready) canvas,body:not(.reborn-ready) .hud,body:not(.reborn-ready) .skills,body:not(.reborn-ready) .joystick,body:not(.reborn-ready) .notice,body:not(.reborn-ready) .footer{visibility:hidden}
+#authScreen{position:fixed;inset:0;z-index:999;background:radial-gradient(ellipse at 50% 28%,#433047,#0b1121 68%);display:grid;place-items:center;padding:20px}
+body.reborn-ready #authScreen{display:none}
+.authCard{width:min(420px,100%);background:linear-gradient(145deg,#1c2738,#101523);border:1px solid #b58c57;border-radius:18px;padding:30px;box-shadow:0 24px 75px #000a;text-align:center}
+.authCard h1{font:30px Georgia,serif;color:#f2cc90;margin:0 0 8px}.authCard p{color:#bcb4bb;font-size:13px}
+.authTabs{display:flex;gap:8px;margin:22px 0}.authTabs button{flex:1}.authCard button{padding:12px;border:1px solid #a17c55;border-radius:9px;background:#2a2a3b;color:#f5e2c8;cursor:pointer}.authTabs button.active,.authCard button.primary{background:linear-gradient(110deg,#895035,#bd8450);color:#fff}
+.authCard label{display:block;text-align:left;font-size:13px;margin:13px 0;color:#d4c3ac}.authCard input{display:block;width:100%;margin-top:6px;background:#0b1221;border:1px solid #665b61;border-radius:8px;color:white;padding:13px;font-size:16px}
+.authCard .primary{width:100%;margin-top:12px;font-weight:700}.authCard #authMessage{min-height:20px;color:#f0a79e;margin-top:14px}
+#accountBadge{position:fixed;top:13px;right:13px;z-index:20;background:#101827e8;border:1px solid #987349;border-radius:9px;padding:7px 10px;font-size:12px;display:none;align-items:center;gap:10px}body.reborn-ready #accountBadge{display:flex}#accountBadge button{background:none;color:#e5c492;border:0;cursor:pointer}
 </style>
-<section id="city" hidden aria-label="Город Эшгард">
-<canvas id="cityCanvas" aria-label="Городская площадь"></canvas>
-<div class="city-hud">
-<div class="city-profile"><strong id="cityHeroName"></strong><span id="cityHeroClass"></span><span id="cityMobileLevel" aria-label="Уровень"></span><span id="cityGold"></span><span id="cityPower" style="color:#f2ce85;font-weight:700"></span><div class="city-vitals"><div class="city-vital city-hp"><span>♥ HP</span><strong id="cityHPText"></strong><div class="city-vital-fill" id="cityHPFill"></div></div><div class="city-vital city-mp"><span>◆ MP</span><strong id="cityMPText"></strong><div class="city-vital-fill" id="cityMPFill"></div></div><div class="city-vital city-xp"><span>✦ XP</span><strong id="cityXPText"></strong><div class="city-vital-fill" id="cityXPFill"></div></div></div></div>
-<div class="city-title"><h1>ЭШГАРД</h1><span>Безопасная зона</span></div>
-<div class="city-menu"><button id="cityBag" type="button" title="Инвентарь" aria-label="Инвентарь"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h22l-2 15H7L5 12Z"/><path d="M10 12V9a6 6 0 0 1 12 0v3"/><path d="M12 19h8M16 16v6"/></svg></button><button id="citySkills" type="button" title="Умения" aria-label="Умения"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h9c3 0 5 2 5 5v17c-2-2-4-3-7-3H6zM20 11c1-3 3-5 6-5v19c-3 0-5 1-6 3M11 12l2 4 4 1-4 2-2 4-1-4-3-2 3-1z"/></svg></button><button id="cityQuests" type="button" title="Задания" aria-label="Журнал заданий"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h16v24H8zM12 10h8m-8 5h8m-8 5h5M4 9v4m0 5v4"/></svg></button><button id="cityDetails" type="button" title="Герой" aria-label="Герой"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l8 3v8c0 6-4 10-8 13-4-3-8-7-8-13V7l8-3Z"/><path d="M16 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM10 23c1-3 3-4 6-4s5 1 6 4"/></svg></button><button hidden style="display:none!important" id="cityReplay" type="button">Пролог</button><button id="cityExit" type="button" title="Выход" aria-label="Выход"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10"/><path d="M12 16h15m-6-6 6 6-6 6"/><path d="M17 9V7"/></svg></button></div>
-</div>
-<aside class="city-quest-tracker" aria-label="Автоматические задания"><div class="city-quest-top"><span>✦ Сюжетное задание</span><small id="cityQuestProgress">1 / 13</small></div><button type="button" id="cityQuestTrack" title="Построить путь к заданию"><strong id="cityQuestShort">Поговорить с Элирой</strong><small id="cityQuestRoute">Нажми для автопути →</small></button><div class="city-quest-actions"><button type="button" id="cityAutoPath" aria-pressed="false">➤ Автопуть</button><button type="button" id="cityAutoQuest" aria-pressed="false">✦ Автоквест</button></div></aside>
-<div class="city-bottom">
-<div id="cityDialog" hidden role="region" aria-live="polite"><button id="cityDialogClose" type="button" aria-label="Закрыть диалог">×</button><div id="cityDialogName"></div><p id="cityDialogText"></p><button type="button" class="city-primary" id="cityDialogAction"></button></div>
-<div id="cityObjective"></div>
-<div class="city-controls"><button id="cityTalk" type="button" class="city-primary">К Элире</button><button id="cityGate" type="button">К порталу</button></div>
-<div class="city-hint">Нажми на землю для перемещения или используй WASD</div>
-</div></section>
-<section id="arena" hidden></section>
-<script type="module" src="./game.js?v=city-resume2"></script>
-<div id="bagOverlay" hidden><section id="bagWindow" role="dialog" aria-modal="true" aria-labelledby="bagTitle"><div class="bagHead"><div><small>ASH ✦ REALM</small><h2 id="bagTitle">Инвентарь</h2></div><button id="bagClose" type="button" aria-label="Закрыть">×</button></div><div class="bagMeta"><span>Предметы</span><span>0 / 120</span></div><div class="bagContent"><div id="bagGrid" aria-label="120 ячеек инвентаря"></div><aside id="bagItemPanel" hidden></aside></div><footer>Здесь будет храниться добыча и экипировка героя.</footer></section></div>
-<style>
-#cityBag,#citySkills,#cityQuests,#cityDetails,#cityExit{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:42px;padding:7px!important;line-height:1}
-#cityBag svg,#citySkills svg,#cityQuests svg,#cityDetails svg,#cityExit svg{display:block;flex:none;filter:drop-shadow(0 1px 3px #0008)}
-#city .city-menu{position:relative;z-index:5;pointer-events:auto}#cityBag{pointer-events:auto;touch-action:manipulation;cursor:pointer}#bagWindow{box-sizing:border-box;width:min(760px,94vw);max-height:88dvh;margin:auto;padding:18px;color:#f3e2bd;background:linear-gradient(145deg,#192737,#0a111d);border:1px solid #a88b55;border-radius:12px;box-shadow:0 18px 90px #000c;overflow:auto;z-index:3000}#bagOverlay[hidden]{display:none!important}#bagOverlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#02060ce8;pointer-events:auto;touch-action:pan-y}#bagWindow{position:relative;touch-action:pan-y}#bagWindow footer{position:static}#city .city-hud{z-index:10}.bagHead,.bagMeta{display:flex;align-items:center;justify-content:space-between;gap:12px}.bagHead small{font:10px system-ui;letter-spacing:.2em;color:#b99b64}.bagHead h2{font:28px Georgia;margin:5px 0 12px}.bagHead button{font-size:24px;background:#111d2a;color:#e8d5ac;border:1px solid #746344;border-radius:6px;min-width:40px;min-height:40px}.bagMeta{font:13px system-ui;color:#c3b08a;padding:10px 0;border-top:1px solid #b99b6438}#bagGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}.bagSlot{aspect-ratio:1;background:radial-gradient(ellipse at top,#243346,#101925 80%);border:1px solid #526075;border-radius:5px;box-shadow:inset 0 0 8px #0006;display:grid;place-items:center;color:#526075;font-size:12px}#bagWindow footer{font:12px system-ui;color:#9aa9b8;margin-top:14px}@media(max-width:600px){#bagWindow{padding:12px}#bagGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.city-menu{flex-wrap:wrap;justify-content:flex-end}.city-menu #cityBag{font-size:12px}}
-</style><script>
-(()=>{const d=document.getElementById('bagWindow'),g=document.getElementById('bagGrid');for(let i=0;i<120;i++){const e=document.createElement('div');e.className='bagSlot';e.title='Пустая ячейка '+(i+1);e.setAttribute('aria-label',e.title);g.append(e)}const o=document.getElementById('bagOverlay');o.addEventListener('click',e=>{if(e.target===o)o.hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape')o.hidden=true});})();
-</script>
-<style id="ashrealm-mobile-city-layout">
-/* Portrait phones: keep the center of the city visible and the controls thumb-friendly. */
-@media (max-width:650px) and (orientation:portrait){
- #city{--mobile-pad:clamp(8px,2.5vw,14px)}
- #city .city-hud{top:max(8px,env(safe-area-inset-top));left:var(--mobile-pad);right:var(--mobile-pad);gap:8px;align-items:flex-start}
- #city .city-profile{box-sizing:border-box;flex:0 1 48%;width:48%;min-width:0;max-width:190px;padding:9px 10px;border-radius:10px}
- #city .city-profile strong{font-size:clamp(16px,4.3vw,20px);line-height:1.15}
- #city .city-profile span{font-size:11px;line-height:1.2;margin-top:4px}
- #city .city-vitals{gap:4px;margin-top:7px}
- #city .city-vital{min-height:17px;padding:0 5px}
- #city .city-vital span,#city .city-vital strong{font-size:10px;margin:0}
- #city .city-menu{box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,42px));gap:6px;max-width:none;width:auto;flex:none;justify-content:end;align-content:start}
- #city .city-menu button:not([hidden]){box-sizing:border-box;width:42px;min-width:42px;min-height:42px;height:42px;padding:7px!important;border-radius:9px}
- #city .city-menu svg{width:23px;height:23px}
- #city #cityExit{position:relative;z-index:20;touch-action:manipulation;pointer-events:auto}
- #city .city-title{top:clamp(155px,24vh,205px);left:50%;width:100%;max-width:100%;transform:translateX(-50%);z-index:2}
- #city .city-title h1{font-size:clamp(21px,6vw,29px);margin:0 0 2px;letter-spacing:.13em}
- #city .city-title span{font-size:10px}
- #city .city-quest-tracker{box-sizing:border-box;position:absolute;top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 72px);left:var(--mobile-pad);right:var(--mobile-pad);width:auto;max-width:none;padding:9px 11px;border-radius:11px;z-index:5;background:linear-gradient(135deg,#172b39f5,#0a1520f5)}
- #city .city-quest-top{font-size:11px;align-items:center}
- #city .city-quest-tracker #cityQuestTrack{padding:5px 0 7px;gap:1px}
- #city .city-quest-tracker #cityQuestTrack strong{font-size:13px;line-height:1.2}
- #city .city-quest-tracker #cityQuestTrack small{font-size:10px;line-height:1.2}
- #city .city-quest-actions{gap:8px}
- #city .city-quest-actions button{min-height:37px;padding:6px 5px;font-size:12px}
- #city .city-bottom{box-sizing:border-box;bottom:max(10px,env(safe-area-inset-bottom));left:var(--mobile-pad);right:var(--mobile-pad);width:auto;transform:none;gap:0}
- #city #cityObjective,#city .city-hint{display:none}
- #city .city-controls{display:flex;gap:8px}
- #city .city-controls button{box-sizing:border-box;min-width:0;max-width:none;flex:1;min-height:48px;padding:8px 6px;font-size:clamp(12px,3.6vw,15px);line-height:1.2;white-space:normal}
- #city #cityDialog:not([hidden]){position:relative;z-index:8;margin-bottom:8px;max-height:45dvh;overflow-y:auto;padding:12px}
- #city #cityDialogName{font-size:17px}
- #city #cityDialogText{font-size:13px;line-height:1.4}
-}
-@media(max-width:370px) and (orientation:portrait){
- #city .city-profile{flex-basis:46%;width:46%;padding:7px}
- #city .city-menu{grid-template-columns:repeat(3,36px);gap:4px}
- #city .city-menu button:not([hidden]){width:36px;min-width:36px;min-height:38px;height:38px;padding:5px!important}
- #city .city-menu svg{width:21px;height:21px}
- #city .city-title{top:148px}
-}
-@media(max-height:660px) and (orientation:portrait){
- #city .city-title{top:135px}
- #city .city-quest-tracker{padding:7px 9px;bottom:calc(max(7px,env(safe-area-inset-bottom)) + 62px)}
- #city .city-quest-tracker #cityQuestTrack{padding:3px 0}
- #city .city-quest-actions button{min-height:32px}
- #city .city-bottom{bottom:max(7px,env(safe-area-inset-bottom))}
- #city .city-controls button{min-height:44px}
-}
-</style>
-
-<style id="ashrealm-compact-mobile-navigation">
-@media(max-width:650px) and (orientation:portrait){
- #city .city-bottom{bottom:max(7px,env(safe-area-inset-bottom))}
- #city .city-controls{gap:6px;justify-content:center}
- #city .city-controls button{flex:0 1 auto;min-width:0;max-width:45%;min-height:36px;padding:6px 12px;font-size:12px;line-height:1.15;border-radius:7px}
- #city .city-quest-tracker{bottom:calc(max(7px,env(safe-area-inset-bottom)) + 47px);padding:7px 9px;border-radius:9px}
- #city .city-quest-top{font-size:10px}
- #city .city-quest-tracker #cityQuestTrack{padding:3px 0 4px}
- #city .city-quest-tracker #cityQuestTrack strong{font-size:12px}
- #city .city-quest-tracker #cityQuestTrack small{font-size:9px}
- #city .city-quest-actions{gap:6px}
- #city .city-quest-actions button{min-height:31px;padding:4px 7px;font-size:11px}
- #city #cityDialog:not([hidden]){margin-bottom:6px}
-}
-</style>
-
-<style id="ashrealm-side-quest-mobile">
-@media(max-width:650px) and (orientation:portrait){
- #city .city-quest-tracker{position:absolute;top:clamp(205px,30dvh,295px);right:8px;left:auto;bottom:auto;width:min(190px,48vw);max-width:190px;padding:7px 8px;border-radius:9px;z-index:6;box-shadow:0 4px 14px #0009}
- #city .city-quest-top{font-size:10px;gap:3px;padding-right:20px}
- #city .city-quest-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #city .city-quest-top small{font-size:9px;white-space:nowrap}
- #city .city-quest-tracker #cityQuestTrack{padding:4px 0 0;min-height:0}
- #city .city-quest-tracker #cityQuestTrack strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.25}
- #city .city-quest-tracker #cityQuestTrack small{display:none}
- #city .city-quest-actions{display:none;flex-direction:column;gap:5px;margin-top:6px}
- #city .city-quest-tracker.is-expanded .city-quest-actions{display:flex}
- #city .city-quest-tracker.is-expanded #cityQuestTrack small{display:block}
- #city .city-quest-actions button{min-height:32px;font-size:11px}
- #city .city-quest-toggle{position:absolute;top:4px;right:4px;width:24px;min-width:24px!important;min-height:24px!important;height:24px;padding:0!important;font-size:14px!important;line-height:1!important;border-radius:5px}
- #city .city-bottom{z-index:7}
-}
-</style>
-<script id="ashrealm-side-quest-toggle">
-(()=>{
- const panel=document.querySelector('#city .city-quest-tracker');
- if(!panel||panel.querySelector('.city-quest-toggle'))return;
- const toggle=document.createElement('button');toggle.type='button';toggle.className='city-quest-toggle';toggle.textContent='⌄';toggle.title='Развернуть задания';toggle.setAttribute('aria-label','Развернуть задания');toggle.setAttribute('aria-expanded','false');
- toggle.addEventListener('click',()=>{const expanded=panel.classList.toggle('is-expanded');toggle.textContent=expanded?'⌃':'⌄';toggle.title=expanded?'Свернуть задания':'Развернуть задания';toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(expanded))});
- panel.append(toggle);
-})();
-</script>
-
-<style id="ashrealm-mobile-profile-compact">
-#cityMobileLevel{display:none}
-@media(max-width:650px) and (orientation:portrait){
- #city .city-profile{flex:0 0 auto;width:clamp(135px,39vw,172px);max-width:42vw;min-width:0;padding:7px 8px;border-radius:9px}
- #city .city-profile #cityHeroName,#city .city-profile #cityHeroClass,#city .city-profile #cityGold{display:none}
- #city .city-profile #cityMobileLevel{display:block;margin:0 0 3px;font:600 12px/1.2 system-ui;color:#f1d49b}
- #city .city-profile #cityPower{display:block;margin:0 0 5px!important;font:700 12px/1.2 system-ui;color:#f2ce85}
- #city .city-profile .city-vitals{gap:3px;margin:0}
- #city .city-profile .city-vital{min-height:16px;padding:0 4px;border-radius:4px}
- #city .city-profile .city-vital span,#city .city-profile .city-vital strong{font-size:9px;line-height:1.2}
-}
-</style>
-
-<style id="ashrealm-mobile-profile-ultracompact">
-@media(max-width:650px) and (orientation:portrait){
- #city .city-profile{position:relative;box-sizing:border-box;width:clamp(132px,38vw,165px);max-width:42vw;padding:6px 7px 7px;border-radius:8px}
- #city .city-profile #cityMobileLevel{display:inline-block;width:42px;margin:0 3px 5px 0;font:600 10px/14px system-ui;vertical-align:middle;white-space:nowrap}
- #city .city-profile #cityPower{display:inline-block!important;margin:0 0 5px!important;font:700 10px/14px system-ui;vertical-align:middle;white-space:nowrap}
- #city .city-profile .city-vitals{gap:2px;margin:0}
- #city .city-profile .city-vital{min-height:13px;padding:0 3px;border-radius:3px}
- #city .city-profile .city-vital span,#city .city-profile .city-vital strong{font-size:8px;line-height:12px}
-}
-</style>
-
-<style id="ashrealm-phone-dialog-sheet">
-@media(max-width:650px) and (orientation:portrait){
- #city .city-bottom{position:absolute;left:0;right:0;bottom:0;transform:none;width:100%;max-width:none;box-sizing:border-box;padding:0 9px max(9px,env(safe-area-inset-bottom));gap:5px;z-index:15}
- #city .city-bottom:has(#cityDialog:not([hidden])){z-index:30}
- #city .city-bottom:has(#cityDialog:not([hidden]))::before{content:'';position:fixed;inset:0;background:#030913a8;pointer-events:none;z-index:-1}
- #city #cityDialog:not([hidden]){display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-height:min(72dvh,610px);min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 12px;border:1px solid #b99761;border-radius:18px 18px 12px 12px;background:linear-gradient(155deg,#203749 0%,#101c2b 65%,#0a1420 100%);box-shadow:0 -12px 45px #000c;text-align:left;gap:0;float:none}
- #city #cityDialog:not([hidden])::before{content:'';width:38px;height:4px;border-radius:5px;background:#b79c6d;opacity:.75;align-self:center;margin:-7px 0 12px;flex:none}
- #city #cityDialogName{font:600 clamp(16px,4.5vw,19px)/1.3 Georgia,serif;padding-right:38px;min-height:24px;margin:0 0 4px;overflow-wrap:anywhere}
- #city #cityDialogText{font:400 14px/1.55 system-ui,sans-serif;margin:8px 0 12px;max-height:none;overflow-wrap:anywhere;white-space:normal}
- #city #cityDialogClose{position:absolute;right:10px;top:10px;width:36px;height:36px;min-height:36px!important;padding:0!important;display:grid;place-items:center;border-radius:10px;font-size:23px;z-index:2}
- #city #cityDialogAction{float:none;display:block;align-self:stretch;width:100%;min-height:46px!important;margin-top:9px;padding:10px 12px!important;border-radius:10px;font:700 14px/1.3 system-ui;white-space:normal;flex:none}
- #city #trialChain{flex:none;max-height:min(37dvh,300px)!important;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
- #city .city-bottom:has(#cityDialog:not([hidden])) #cityObjective,#city .city-bottom:has(#cityDialog:not([hidden])) .city-controls,#city .city-bottom:has(#cityDialog:not([hidden])) .city-hint{display:none}
-}
-@media(max-width:650px) and (orientation:landscape){#city #cityDialog:not([hidden]){max-height:72dvh;overflow-y:auto}#city #cityDialogAction{min-height:40px}}
-</style>
-</body></html>
-
+<div id="authScreen"><div class="authCard"><h1>ASHREALM REBORN</h1><p>Новый мир. Новая история.</p><div class="authTabs"><button id="authRegister" class="active" type="button">Регистрация</button><button id="authLogin" type="button">Вход</button></div><form id="authForm"><label>Никнейм<input id="authNick" required minlength="3" maxlength="18" autocomplete="username" pattern="[A-Za-z0-9_-]{3,18}" placeholder="3–18 символов"></label><label>Пароль<input id="authPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Не менее 8 символов"></label><button id="authSubmit" class="primary" type="submit">Создать аккаунт</button></form><div id="authMessage" role="status"></div></div></div>
+<div id="accountBadge"><span id="accountName"></span><button id="accountLogout" type="button">Выйти</button></div>
+<script>
+(()=>{'use strict';const base='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/reborn_auth',apikey='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI',storage='ashreborn.session.v1';let action='register',busy=false;const el=id=>document.getElementById(id),message=t=>el('authMessage').textContent=t;const errors={nickname_taken:'Этот ник уже занят.',invalid_credentials:'Ник: 3–18 латинских символов, цифр, _ или -. Пароль: 8–72 байта.',invalid_login:'Неверный ник или пароль.',session_expired:'Сессия закончилась. Войди снова.'};async function rpc(p){const response=await fetch(base,{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({p_action:p.action,p_nickname:p.nickname||null,p_password:p.password||null,p_token:p.token||null}),signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('Сервер авторизации недоступен ('+response.status+').');return response.json()}function ready(nick){el('accountName').textContent=nick;document.body.classList.add('reborn-ready')}function mode(m){action=m;el('authRegister').classList.toggle('active',m==='register');el('authLogin').classList.toggle('active',m==='login');el('authSubmit').textContent=m==='register'?'Создать аккаунт':'Войти';el('authPassword').autocomplete=m==='register'?'new-password':'current-password';message('')}el('authRegister').onclick=()=>mode('register');el('authLogin').onclick=()=>mode('login');el('authForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const nickname=el('authNick').value.trim(),password=el('authPassword').value;if(!/^[a-z0-9_-]{3,18}$/i.test(nickname)||password.length<8||new TextEncoder().encode(password).length>72){message(errors.invalid_credentials);return}busy=true;el('authSubmit').disabled=true;message('Подключение…');try{const data=await rpc({action,nickname,password});if(!data.ok){message(errors[data.error]||'Ошибка авторизации.');return}localStorage.setItem(storage,JSON.stringify({token:data.token,nickname:data.nickname}));el('authPassword').value='';ready(data.nickname)}catch(err){message(err.message||'Ошибка соединения.')}finally{busy=false;el('authSubmit').disabled=false}};el('accountLogout').onclick=async()=>{const old=JSON.parse(localStorage.getItem(storage)||'null');localStorage.removeItem(storage);document.body.classList.remove('reborn-ready');mode('login');if(old?.token)try{await rpc({action:'logout',token:old.token})}catch{}};(async()=>{let old;try{old=JSON.parse(localStorage.getItem(storage)||'null')}catch{}if(!old?.token)return;message('Восстанавливаем сессию…');try{const data=await rpc({action:'resume',token:old.token});if(data.ok){ready(data.nickname);return}localStorage.removeItem(storage)}catch{message('Нет связи с сервером. Войди повторно.');return}mode('login')})();})();
+</script></body></html>
