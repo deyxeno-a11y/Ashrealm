@@ -4,7 +4,7 @@ import {necroPassives,necroPassiveIcon} from './necromancer-passive-art.js?v=1';
 import {skillDetails} from './skill-catalog.js?v=1';
 import {skillArt} from './skill-art.js?v=2';
 import {necroSkillIcon} from './necromancer-skill-art.js?v=1';
-import {gear,gearStats,storeGear,catalog} from './equipment.js?v=questalchemy25';
+import {gear,gearStats,storeGear,catalog,refreshGearAlerts} from './equipment.js?v=questalchemy25';
 import {openAlchemy} from './alchemy.js?v=notestgrant9';
 import {goldAmount} from './currency.js?v=1';
 import {attributes,combatPower} from './attributes.js?v=hud4';
@@ -114,6 +114,31 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   render();d.showModal();
  }
  el('citySkills').onclick=openCitySkills;
+ // City notifications share the combat equipment-upgrade card and add a learnable-skill reminder.
+ let cityAlertTimer;
+ function updateCityAlerts(){
+  if(stopped)return;
+  const loadout=gear(nickname,id);
+  const stats=attributes(id,state.level||1,state.bonus||0);
+  const power=gearStats(stats,loadout);
+  refreshGearAlerts(nickname,id,loadout,stats,power);
+  const learned=starterSkillData();
+  const available=Number(learned.ranks?.[0]||0)===0&&tutorialStep>=6;
+  let note=el('cityLearnToast');
+  if(!available){note?.remove();return}
+  if(!note){note=document.createElement('aside');note.id='cityLearnToast';note.style.cssText='position:fixed;left:12px;bottom:108px;z-index:1000;display:flex;align-items:center;gap:9px;width:min(280px,calc(100vw - 24px));box-sizing:border-box;min-height:68px;padding:10px;background:#101b29f2;border:1px solid #68bb94;border-radius:9px;color:#e0fbe8;font:12px system-ui;box-shadow:0 5px 20px #0009';document.body.append(note)}
+  note.style.bottom=(12+(el('gearToast')?.offsetHeight||0)+(el('gearToast')?10:0))+'px';
+  if(note.dataset.ready==='1')return;
+  note.dataset.ready='1';
+  const info=document.createElement('div');info.style.flex='1';
+  const heading=document.createElement('strong');heading.textContent='Доступно изучение умения';
+  const description=document.createElement('div');description.textContent=starterNames[id]||'Первое умение';description.style.cssText='margin:4px 0;color:#c4dfd0';
+  const button=document.createElement('button');button.type='button';button.textContent='Изучить';button.style.cssText='padding:9px 12px;min-height:40px;color:#eaffed;background:#285343;border:1px solid #79bb92;border-radius:7px';button.onclick=openCitySkills;
+  info.append(heading,description);note.append(info,button);
+ }
+ cityAlertTimer=setInterval(updateCityAlerts,1300);
+ updateCityAlerts();
+
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
@@ -623,7 +648,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);addEventListener('blur',clearKeys);addEventListener('resize',resize);
  resize();raf=requestAnimationFrame(draw);
  return {stop(){
-  el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();el('citySkillDialog')?.remove();el('cityQuestJournal')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
+  clearInterval(cityAlertTimer);el('cityLearnToast')?.remove();el('gearToast')?.remove();el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();el('citySkillDialog')?.remove();el('cityQuestJournal')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
   document.removeEventListener('click',tutorialClick,true);
   el('sheet').removeEventListener('close',tutorialSheetClosed);
   el('cityDialog').hidden=true;
