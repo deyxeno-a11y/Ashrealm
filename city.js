@@ -618,7 +618,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   document.removeEventListener('click',tutorialClick,true);
   el('sheet').removeEventListener('close',tutorialSheetClosed);
   el('cityDialog').hidden=true;
-  pointTo(null);hint.remove();pointerStyle.remove();
+  // Removed stale tutorial pointer cleanup: these helpers no longer exist.
  }}
 }
 
