@@ -83,6 +83,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  goldAmount(el('cityGold'),state.gold);el('cityPower').textContent='⚔ БМ '+combatPower(gearStats(attributes(id,state.level||1,state.bonus||0),gear(nickname,id))).toLocaleString('ru-RU');
  el('cityDialog').hidden=true;
  tutorialObjective();
+ if(tutorialStep===5)setTimeout(()=>{if(!stopped)approach(guide,'guide')},450);
  el('cityDetails').onclick=onDetails;
  el('cityExit').onclick=onExit;
  el('cityReplay').onclick=onReplay;
