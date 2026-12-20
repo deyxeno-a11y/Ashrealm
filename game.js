@@ -8,10 +8,11 @@ import {startCinematic} from './prologue.js?v=20261220-cinema1';
 import mage from './mage.js?v=20261220-activeicons';
 import archer from './archer.js?v=20261220-activeicons';
 import warrior from './warrior.js?v=20261220-activeicons';
-import necromancer from './necromancer.js?v=1';
-const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer};
-const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
-const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
+import necromancerPortrait from './necromancer.js?v=1';
+import necromancerArena from './necromancer-arena.js?v=1';
+const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer:necromancerArena},portraitsByClass={mage,archer,warrior,necromancer:necromancerPortrait};
+const labels={mage:'Маг',archer:'Лучник',warrior:'Воин',necromancer:'Некромант'};
+const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк',necromancer:'Призыв скелетов  ·  Взрыв трупов  ·  Проклятие смерти  ·  Костяной голем'};
 const cards=[...document.querySelectorAll('.card')];
 let selected='mage',creating=true,user=null,battle=null,busy=false,pending=null,last='',active='',timer,serverReady=false;
 const key='ash.arena.session.v1';
@@ -38,8 +39,8 @@ const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}
 function write(k,v){try{if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch{}}
 const localKey=()=>key+'.'+user.name.toLowerCase()+'.'+active;
 const hasHero=id=>Boolean(user?.heroes&&Object.prototype.hasOwnProperty.call(user.heroes,id));
-const portraits=cards.map(b=>classes[b.dataset.key](b.querySelector('canvas')));
-setCharacterPortraitFactory((id,canvas)=>classes[id](canvas));
+const portraits=cards.map(b=>portraitsByClass[b.dataset.key](b.querySelector('canvas')));
+setCharacterPortraitFactory((id,canvas)=>portraitsByClass[id](canvas));
 const equippedProvider=id=>user?(battle?.loadout||gear(user.name,id)).worn:{};equippedProvider.icon=icon;setCharacterEquipmentProvider(equippedProvider);setCharacterNicknameProvider(()=>user?.name||$('nick')?.value.trim()||'');
 function animate(t){
  if(battle||intro||city)return;
