@@ -1,4 +1,4 @@
-import {drawNecromancerModel} from './necromancer-model.js?v=2';
+import {drawNecromancerModel} from './necromancer-model.js?v=3';
 import necromancerPortrait from './necromancer.js?v=20261220-selection2';
 import {createNecroSkills,necroSkills} from './necromancer-skills.js?v=5';
 import {necroProgress,necroSkillMenu} from './necromancer-progress.js?v=1';
@@ -398,7 +398,7 @@ function battleHero(){
  else if(p>=.75&&p<1)swing=Math.cos((p-.75)/.25*Math.PI/2);
  const cast=p>=0&&p<1?Math.sin(Math.PI*p):0;
  // Match the mage's ~85px silhouette and feet at y+32; preserve shared arena camera.
- c.save();c.translate(hero.x,hero.y+32);c.scale(.68,.68);
+ c.save();c.translate(hero.x,hero.y);c.scale(1,1);
  drawNecromancerModel(c,{time,swing,cast,skill:activeSpell?castSkill:-1,x:0,y:0});
  c.restore()
 }
