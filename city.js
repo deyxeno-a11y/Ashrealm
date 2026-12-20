@@ -478,21 +478,23 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   const title=document.createElement('h3');title.textContent='Твои предметы · '+items.length;inventory.append(title);
   if(!items.length){const empty=document.createElement('p');empty.textContent='Добытых предметов пока нет. Для обучения Риан предлагает оценить учебный образец — он не добавится в инвентарь.';inventory.append(empty)}
   for(const item of (items.length?items.slice(0,30):[{name:'Учебный железный меч'}])){const line=document.createElement('div');line.style.cssText='padding:9px;border:1px solid #576274;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between';const name=document.createElement('span');name.textContent=String(item.name||item.title||'Предмет');const btn=document.createElement('button');btn.textContent='Оценить';btn.style.cssText='padding:8px;color:#fbe2b0;background:#345064;border:1px solid #9b835d;border-radius:6px';btn.onclick=()=>{
-   const value=prompt('Укажи цену в золоте (минимум 10):','100');
-   if(value===null)return;
-   const price=Number(value);
-   if(!Number.isSafeInteger(price)||price<10){alert('Минимальная цена — 10 золота.');return}
-   const listingFee=Math.ceil(price*.02),saleFee=Math.ceil(price*.05);
-   const approved=confirm('Учебное выставление: '+name.textContent+'\\nЦена: '+price+' золота\\nСбор за размещение: '+listingFee+' золота\\nКомиссия при продаже: '+saleFee+' золота\\nВыручка: '+(price-saleFee)+' золота\\n\\nПодтвердить учебную продажу?');
-   if(!approved)return;
-   if(tutorialStep===14&&localStorage.getItem(tutorialKey+'.chapter5')==='complete'&&!marketLessonDone()){
-    localStorage.setItem(marketLessonKey,'priced');
-    updateQuestTracker();
+   d.querySelector('#marketValuation')?.remove();
+   const panel=document.createElement('section');panel.id='marketValuation';panel.style.cssText='padding:14px;margin:12px 0;border:1px solid #bd9a61;border-radius:9px;background:#182b36;display:grid;gap:10px';
+   const caption=document.createElement('strong');caption.textContent='Учебная оценка: '+name.textContent;
+   const field=document.createElement('input');field.type='number';field.min='10';field.step='1';field.value='100';field.setAttribute('aria-label','Цена в золоте');field.style.cssText='box-sizing:border-box;width:100%;padding:12px;background:#101b25;color:#fff;border:1px solid #a98b59;border-radius:7px;font-size:16px';
+   const estimate=document.createElement('p');estimate.style.cssText='margin:0;line-height:1.6;color:#e8d7ae';
+   const calculate=()=>{const p=Number(field.value);estimate.textContent=Number.isSafeInteger(p)&&p>=10?'Цена: '+p+' золота · Размещение: '+Math.ceil(p*.02)+' · Комиссия продажи: '+Math.ceil(p*.05)+' · Выручка: '+(p-Math.ceil(p*.05))+' золота':'Укажи целую цену не меньше 10 золота.'};
+   field.addEventListener('input',calculate);calculate();
+   const approve=document.createElement('button');approve.textContent='Подтвердить учебное выставление';approve.style.cssText='padding:12px;background:#527455;color:#fff;border:1px solid #b4ce91;border-radius:8px;font-size:15px';
+   approve.onclick=()=>{
+    const p=Number(field.value);if(!Number.isSafeInteger(p)||p<10){calculate();return}
+    const inQuest=tutorialStep===14&&!marketLessonDone();
+    if(inQuest){localStorage.setItem(marketLessonKey,'priced');updateQuestTracker()}
     d.close();
-    showQuestCompletion('Ты рассчитал стоимость и подтвердил учебное выставление. Реальные предметы и золото не списаны. Теперь вернись к Риану.',()=>approach(merchant,'merchant'));
-   }else{
-    alert('Учебное выставление подтверждено. Реальные предметы и золото не списаны: торговля между игроками пока не подключена.');
-   }
+    if(inQuest)showQuestCompletion('Учебное выставление подтверждено. Реальные предметы и золото не списаны. Вернись к Риану за следующим заданием.',()=>approach(merchant,'merchant'));
+    else showQuestCompletion('Учебная оценка подтверждена. Настоящая торговля пока не подключена.',null);
+   };
+   panel.append(caption,field,estimate,approve);d.insertBefore(panel,close);panel.scrollIntoView({block:'nearest'});
   };line.append(name,btn);inventory.append(line)}
   const close=document.createElement('button');close.textContent='Закрыть рынок';close.style.cssText='width:100%;padding:12px;background:#3d594f;color:#fff;border:1px solid #9eac83;border-radius:8px';close.onclick=()=>d.close();
   d.append(heading,notice,rules,inventory,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
