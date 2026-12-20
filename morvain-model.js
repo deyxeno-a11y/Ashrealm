@@ -1,5 +1,5 @@
 export function drawMorvain(c,m,t){
-const cycle=t%16,kind=Math.floor(cycle/4),u=(cycle%4)/4,cast=Math.sin(Math.PI*u),phase2=Math.floor(t/16)%2===1,col=phase2?'#e5a1ff':'#7ce9ff';
+const cycle=t%16,kind=m.spell?.kind??Math.floor(cycle/4),u=m.spell?Math.max(0,Math.min(1,(t-m.spell.start)/m.spell.duration)):(cycle%4)/4,cast=m.combat&&!m.spell?0:Math.sin(Math.PI*u),phase2=m.combat?m.hp<=m.max*.5:Math.floor(t/16)%2===1,col=phase2?'#e5a1ff':'#7ce9ff';
 c.save();c.translate(m.x,m.y);c.scale(1.45,1.45);
 const ring=(x,y,r,alpha)=>{c.save();c.globalAlpha=alpha;c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=14;c.lineWidth=2;c.beginPath();c.ellipse(x,y,r,r*.29,0,0,Math.PI*2);c.stroke();c.restore()};
 ring(0,25,42+cast*8,.8);ring(0,25,55,.45);
@@ -15,6 +15,7 @@ for(let side of [-1,1]){c.save();c.translate(side*26,-42);c.rotate(side*(.25+cas
 c.save();c.translate(0,-18+Math.sin(t*3)*4);c.rotate(Math.sin(t*2)*.13);p([[-26,-10],[0,-5],[26,-10],[26,12],[0,17],[-26,12]],'#79613d','#e3c58b');p([[-23,-13],[0,-8],[23,-13],[23,8],[0,13],[-23,8]],'#c8d4cd','#e7e7c9');c.strokeStyle='#466b87';for(let j=0;j<4;j++){c.beginPath();c.moveTo(-19,-8+j*4);c.lineTo(-4,-5+j*4);c.moveTo(4,-5+j*4);c.lineTo(19,-8+j*4);c.stroke()}c.restore();
 for(let i=0;i<18;i++){let a=t*(.7+i%3*.2)+i*2.4,r=32+i%4*6;c.fillStyle=col;c.globalAlpha=.25+.6*(1-(t+i*.17)%1);c.fillRect(Math.cos(a)*r,-35+Math.sin(a)*r*.8,2,2)}c.globalAlpha=1;
 c.restore();
+if(m.combat&&!m.spell)return;
 c.save();c.translate(m.x,m.y);c.strokeStyle=col;c.fillStyle=col;c.shadowColor=col;c.shadowBlur=18;
 if(kind===0){for(let j=0;j<4;j++){let a=j*Math.PI/2+.4;c.beginPath();for(let i=0;i<9;i++){let r=i*13*cast,x=Math.cos(a)*r,y=Math.sin(a)*r*.5;c.ellipse(x,y,6,3,a,0,Math.PI*2)}c.globalAlpha=cast;c.stroke()}}
 if(kind===1){for(let j=0;j<5;j++){let q=Math.max(0,u-j*.055),x=q*240,y=-45+q*110;c.globalAlpha=(1-q)*cast;c.lineWidth=3;c.beginPath();c.moveTo(x-45,y-12);c.lineTo(x,y);c.stroke();c.beginPath();c.arc(x,y,5+j*.5,0,7);c.fill()}}
