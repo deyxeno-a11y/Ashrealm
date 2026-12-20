@@ -118,7 +118,8 @@ const loadout=gear(nickname,'necromancer');
  const pendingFirst=()=>level>=10&&!ascended(),pendingSecond=()=>level>=20&&ascended()&&specialization()<0;
  const pendingAscension=()=>pendingFirst()||pendingSecond();
  const statsNow=()=>gearStats(attributes('necromancer',level,bonus,false),loadout);
- const makeCombat=()=>createNecroSkills({stats:()=>({...statsNow(),rate:Math.max(.1,1/(statsNow().recovery+statsNow().windup))}),targets:()=>mobs,hero:()=>hero,damage:(m,n,skill)=>damage(m,n,'#8ef4a4',skill),effect:(type,x,y)=>{burst(x,y,'#8ef4a4',type==='corpseExplosion'?32:10);effect('blast',x,y,.35,'#8ef4a4',{r:type==='corpseExplosion'?115:35})},rank:i=>progress.rank(level,i),passive:i=>progress.passive(level,i),heal:n=>{hp=Math.min(statsNow().health,hp+n)},specialization:()=>progress.data.specialization,ascension:()=>progress.data.ascension});
+ let boltAt=-10;
+const makeCombat=()=>createNecroSkills({stats:()=>({...statsNow(),rate:Math.max(.1,1/(statsNow().recovery+statsNow().windup))}),targets:()=>mobs,hero:()=>hero,damage:(m,n,skill)=>damage(m,n,'#8ef4a4',skill),effect:(type,x,y)=>{burst(x,y,'#8ef4a4',type==='corpseExplosion'?32:10);effect('blast',x,y,.35,'#8ef4a4',{r:type==='corpseExplosion'?115:35})},rank:i=>progress.rank(level,i),passive:i=>progress.passive(level,i),heal:n=>{hp=Math.min(statsNow().health,hp+n)},specialization:()=>progress.data.specialization,ascension:()=>progress.data.ascension,onAttack:()=>{boltAt=time}});
 let necro=makeCombat(),necroStart=0;
 function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
@@ -381,15 +382,19 @@ function renderEffect(f){
 const combatPortrait=document.createElement('canvas');combatPortrait.width=420;combatPortrait.height=380;
 const renderCombatPortrait=necromancerPortrait(combatPortrait);let portraitFrame=-1;
 function battleHero(){
- const frame=Math.floor(time*24);
+ const frame=Math.floor(time*30);
  if(frame!==portraitFrame){
-  const elapsed=time-castAt;
-  const spell=elapsed<.85?Math.sin(Math.PI*elapsed/.85):0;
-  const attack=mobs.length&&auto?Math.max(0,Math.sin(time*statsNow().rate*Math.PI*2))*.42:0;
-  renderCombatPortrait(time,true,{combat:true,cast:Math.max(spell,attack),skill:castSkill});portraitFrame=frame
+  const spellPhase=(time-castAt)/.86;
+  const boltPhase=(time-boltAt)/.54;
+  const activeSpell=spellPhase>=0&&spellPhase<1;
+  const p=activeSpell?spellPhase:boltPhase;
+  const active=p>=0&&p<1;
+  const windup=active?(p<.38?-Math.sin(Math.PI*p/.38):p<.73?Math.sin(Math.PI*(p-.38)/.35):0):0;
+  const intensity=active?Math.sin(Math.PI*p):0;
+  renderCombatPortrait(time,true,{combat:true,cast:intensity,swing:windup,skill:activeSpell?castSkill:-1,phase:p});
+  portraitFrame=frame
  }
- c.save();c.translate(hero.x,hero.y);if(action)c.rotate(Math.sin(Math.min(1,(time-action.start)/action.duration)*Math.PI)*-.055);
- c.drawImage(combatPortrait,-75,-116,150,136);c.restore()
+ c.save();c.translate(hero.x,hero.y);c.drawImage(combatPortrait,-75,-116,150,136);c.restore()
 }
 function draw(){
  c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);
