@@ -9,7 +9,7 @@ import mage from './mage.js?v=20261220-skillmodalfix1';
 import archer from './archer.js?v=20261220-skillmodalfix1';
 import warrior from './warrior.js?v=20261220-skillmodalfix1';
 import necromancerPortrait from './necromancer.js?v=20261220-walk1';
-import necromancerArena from './necromancer-arena.js?v=20261220-magebase1';
+import necromancerArena from './necromancer-arena.js?v=20261220-skillmodalfix1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer:necromancerArena},portraitsByClass={mage,archer,warrior,necromancer:necromancerPortrait};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин',necromancer:'Некромант'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк',necromancer:'Призыв скелетов  ·  Взрыв трупов  ·  Проклятие смерти  ·  Костяной голем'};
