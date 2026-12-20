@@ -1,9 +1,9 @@
 import {necroPassives,necroPassiveIcon} from './necromancer-passive-art.js?v=1';
-const bonuses=[2,3,.2,5,3];
+const bonuses=[1.2,2,.1,2.5,1.5];
 const integer=n=>Math.max(0,Math.floor(Number(n)||0));
 export function necroPassiveRank(data,level,i){
  const skill=necroPassives[i];
- return skill&&level>=(i===0?1:skill.level)?Math.max(0,Math.min(10,integer(data.passiveRanks?.[i]))):0;
+ return skill&&level>=(i===0?1:skill.level)?Math.max(0,Math.min(10,1+Math.floor(level/5),integer(data.passiveRanks?.[i]))):0;
 }
 export function necroPassiveBook(data,level,boss=false,random=Math.random){
  const eligible=necroPassives.map((s,i)=>({s,i})).filter(({s,i})=>level>=s.level&&necroPassiveRank(data,level,i)<10);
@@ -28,12 +28,12 @@ export function necroPassivePanel(data,level,getGold,spend,save){
    const info=document.createElement('div');info.style.flex='1';info.style.minWidth='120px';
    const title=document.createElement('strong');title.style.color='#b7dfc5';title.textContent=s.name+' · '+(rank?rank+'/10':'Ур. '+(i===0?1:s.level));
    const desc=document.createElement('div');desc.textContent=s.description;
-   const bonus=document.createElement('small');bonus.textContent=rank?'Текущий бонус: '+(bonuses[i]*rank).toFixed(i===2?1:0)+'%'+(rank===10?' · Максимум':' · Книг: '+books):'Недоступно';
-   info.append(title,desc,bonus);row.append(art,info);
+   const bonus=document.createElement('small');bonus.textContent=rank?'Текущий бонус: '+(bonuses[i]*rank).toFixed(1)+'%'+(rank===10?' · Максимум':' · Книг: '+books):'Недоступно';
+   const req=document.createElement('div');req.textContent=rank&&rank<10?'След. ранг: ур. '+Math.max(i===0?1:s.level,rank*5):'';info.append(title,desc,bonus,req);row.append(art,info);
    function button(label,disabled,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=fn;row.append(b)}
    function upgrade(byBook){
     const current=necroPassiveRank(data,level,i);
-    if(!enabled||!current||current>=10){render();return;}
+    if(!enabled||!current||current>=Math.min(10,1+Math.floor(level/5))){render();return;}
     if(byBook){
      if(integer(data.passiveBooks?.[i])<1){render();return;}
      data.passiveBooks[i]--;
@@ -45,9 +45,9 @@ export function necroPassivePanel(data,level,getGold,spend,save){
     data.passiveRanks[i]=current+1;
     save();render();
    }
-   if(rank&&rank<10){
-    button(cost.toLocaleString('ru-RU')+' зол.',!enabled||!(Number(getGold())>=cost),()=>upgrade(false));
-    button('Книга',!enabled||books<1,()=>upgrade(true));
+   if(rank&&rank<10){const locked=rank>=1+Math.floor(level/5);
+    button(cost.toLocaleString('ru-RU')+' зол.',locked||!enabled||!(Number(getGold())>=cost),()=>upgrade(false));
+    button('Книга',locked||!enabled||books<1,()=>upgrade(true));
    }
    root.append(row);
   });
