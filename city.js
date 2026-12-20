@@ -19,14 +19,21 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
- try{tutorialStep=Math.max(0,Math.min(5,Number(localStorage.getItem(tutorialKey))||0))}catch{}
+ try{tutorialStep=Math.max(0,Math.min(12,Number(localStorage.getItem(tutorialKey))||0))}catch{}
  const tutorialObjectives=[
   'Обучение · поговори с Элирой',
   'Обучение · открой характеристики героя',
   'Обучение · открой инвентарь',
   'Обучение · поговори с Элирой о вратах',
   'Квест · Первое испытание: вернись из боя',
-  'Обучение · поговори с Элирой после испытания'
+  'Обучение · поговори с Элирой после испытания',
+  'Глава II · открой активные умения',
+  'Глава II · улучши умение',
+  'Глава II · возвращайся к Элире',
+  'Глава III · изучи пассивные умения',
+  'Глава III · возвращайся к Элире',
+  'Глава IV · поговори с алхимиком',
+  'Глава IV · возвращайся к Элире'
  ];
  const questIcons={
   scroll:'<path d="M8 5h13v19H8q-4 0-4-4V9q0-4 4-4zm0 0q-4 0-4 4t4 4h13M9 17h8m-8 4h6"/>',
@@ -42,7 +49,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   wrap.innerHTML='<svg width="'+Math.round(size*.76)+'" height="'+Math.round(size*.76)+'" viewBox="0 0 32 32" fill="none" stroke="#edcf91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(questIcons[type]||questIcons.scroll)+'</svg>';
   return wrap;
  }
- const questKinds=['scroll','hero','bag','gate','gate','done'];
+ const questKinds=['scroll','hero','bag','gate','gate','scroll','hero','hero','scroll','hero','scroll','bag','done'];
  function tutorialObjective(){
   const node=el('cityObjective');
   node.replaceChildren(questIcon(questKinds[tutorialStep],22),document.createTextNode(' '+tutorialObjectives[tutorialStep]));
@@ -78,12 +85,13 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  document.addEventListener('click',tutorialClick,true);
  const keys=new Set();
  if(tutorialStep===4){try{if(localStorage.getItem(battleQuestKey)==='returned'){localStorage.removeItem(battleQuestKey);tutorialStep=5;localStorage.setItem(tutorialKey,'5')}}catch{}}
+ try{const action=localStorage.getItem(tutorialKey+'.action');if((tutorialStep===6&&action==='skills')||(tutorialStep===7&&action==='upgraded')||(tutorialStep===9&&action==='passives')){tutorialStep++;localStorage.setItem(tutorialKey,String(tutorialStep));localStorage.removeItem(tutorialKey+'.action')}}catch{}
  el('cityHeroName').textContent=nickname;
  el('cityHeroClass').textContent=label+' · Ур. '+(state.level||1);
  goldAmount(el('cityGold'),state.gold);el('cityPower').textContent='⚔ БМ '+combatPower(gearStats(attributes(id,state.level||1,state.bonus||0),gear(nickname,id))).toLocaleString('ru-RU');
  el('cityDialog').hidden=true;
  tutorialObjective();
- if(tutorialStep===5)setTimeout(()=>{if(!stopped)approach(guide,'guide')},450);
+ if([5,8,10,12].includes(tutorialStep))setTimeout(()=>{if(!stopped)approach(guide,'guide')},450);
  el('cityDetails').onclick=onDetails;
  el('cityExit').onclick=onExit;
  el('cityReplay').onclick=onReplay;
@@ -131,15 +139,43 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent='К испытанию';
     el('cityDialogAction').onclick=()=>approach(gate,'gate');
    }else if(tutorialStep===5){
-    el('cityDialogText').textContent='Ты вернулся из первого испытания. Теперь пора изучить активные умения. Открывай их в бою, следи за перезарядкой и улучшай по мере развития героя.';
-    el('cityDialogAction').textContent='Продолжить путь';
-    el('cityDialogAction').onclick=()=>{closeDialogue();approach(gate,'gate')};
+    el('cityDialogText').textContent="Ты вернулся. На оружии павших — чёрная пыль Бездны. После Пепельного Затмения древняя сила хранителей рассеялась среди людей. В следующем бою открой меню активных умений: так ты научишься управлять своей искрой.";
+    el('cityDialogAction').textContent="Глава II · пробуждение силы";
+    el('cityDialogAction').onclick=()=>{advanceTutorial(6);approach(gate,'gate')};
+   }else if(tutorialStep===6){
+    el('cityDialogText').textContent="Древняя Печать защищала Эшгард сотни лет. Теперь её сила живёт в твоих способностях. Открой меню улучшения умений в бою и изучи доступные приёмы.";
+    el('cityDialogAction').textContent="К вратам · умения";
+    el('cityDialogAction').onclick=()=>{approach(gate,'gate')};
+   }else if(tutorialStep===7){
+    el('cityDialogText').textContent="Умения становятся сильнее от тренировки и древних книг. Улучши хотя бы одно активное умение, затем возвращайся ко мне.";
+    el('cityDialogAction').textContent="К вратам · усиление";
+    el('cityDialogAction').onclick=()=>{approach(gate,'gate')};
+   }else if(tutorialStep===8){
+    el('cityDialogText').textContent="Ты усилил свою искру. Но у первых хранителей были и скрытые дары — пассивные умения, которые укрепляют героя без отдельного заклинания. Открой вкладку пассивных способностей в бою.";
+    el('cityDialogAction').textContent="Глава III · наследие";
+    el('cityDialogAction').onclick=()=>{advanceTutorial(9);approach(gate,'gate')};
+   }else if(tutorialStep===9){
+    el('cityDialogText').textContent="Не все силы требуют приказа. Изучи вкладку «Пассивные» в меню умений и узнай, что пробуждается с ростом уровня.";
+    el('cityDialogAction').textContent="К вратам · пассивные";
+    el('cityDialogAction').onclick=()=>{approach(gate,'gate')};
+   }else if(tutorialStep===10){
+    el('cityDialogText').textContent="Теперь ты знаешь о наследии хранителей. Поговори с алхимиком Меридом. Он изучает пыль Печати и умеет превращать ненужные трофеи в новую экипировку.";
+    el('cityDialogAction').textContent="Глава IV · алхимик";
+    el('cityDialogAction').onclick=()=>{advanceTutorial(11);approach(alchemist,'alchemist')};
+   }else if(tutorialStep===11){
+    el('cityDialogText').textContent="Мерид ждёт у мастерской. Расспроси его о переплавке трофеев.";
+    el('cityDialogAction').textContent="Найти Мерида";
+    el('cityDialogAction').onclick=()=>{approach(alchemist,'alchemist')};
+   }else if(tutorialStep===12){
+    el('cityDialogText').textContent="Ты узнал основы пути хранителя. Но Пепельное Затмение было только началом: за вратами скрыт тот, кто расколол Печать. Продолжай испытания, собирай силу и однажды мы узнаем его имя.";
+    el('cityDialogAction').textContent="Продолжить историю";
+    el('cityDialogAction').onclick=()=>{approach(gate,'gate')};
    }else{
     el('cityDialogText').textContent='С возвращением, '+nickname+'. Врата испытаний ждут тебя. Помни: после боя проверяй экипировку, улучшай умения и распределяй характеристики.';
     el('cityDialogAction').textContent='К порталу ›';
     el('cityDialogAction').onclick=()=>approach(gate,'gate');
    }
-  }else if(kind==='alchemist'){el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';el('cityDialogText').textContent='Приветствую, '+nickname+'. Принеси мне шесть ненужных вещей, и я превращу их в одну новую. Чем ценнее вложение, тем сильнее может оказаться результат.';el('cityDialogAction').textContent='Обмен экипировки';el('cityDialogAction').onclick=()=>{keys.clear();closeDialogue();openAlchemy(nickname,id)};
+  }else if(kind==='alchemist'){el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';el('cityDialogText').textContent='После Затмения пыль Печати проникла даже в железо. Принеси шесть ненужных вещей, и я превращу их в одну новую. Не выбрасывай трофеи: каждый хранит частицу прошлого.';if(tutorialStep===11)advanceTutorial(12);el('cityDialogAction').textContent='Обмен экипировки';el('cityDialogAction').onclick=()=>{keys.clear();closeDialogue();openAlchemy(nickname,id)};
   }else{
    el('cityDialogName').textContent='Врата испытаний';
    el('cityDialogText').textContent='Путь испытаний · повышай уровень героя, чтобы открывать следующие ступени.';
