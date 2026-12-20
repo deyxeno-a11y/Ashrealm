@@ -162,7 +162,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Глава IV · поговори с алхимиком',
   'Глава IV · возвращайся к Элире',
   'Глава V · исследуй первый этаж Башни',
-  'Глава V · расскажи Сайре о следах Печати'
+  'Глава V · расследуй следы Печати и познакомься с рынком'
  ];
  const questIcons={
   scroll:'<path d="M8 5h13v19H8q-4 0-4-4V9q0-4 4-4zm0 0q-4 0-4 4t4 4h13M9 17h8m-8 4h6"/>',
@@ -185,15 +185,15 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
-  if(tutorialStep===3)return marketLessonDone()?[archivist,'archivist']:marketLessonStage()==='practice'?null:[merchant,'merchant'];
+  if(tutorialStep===3)return [archivist,'archivist'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
-  if(tutorialStep===14)return [guide,'guide'];
+  if(tutorialStep===14)return localStorage.getItem(tutorialKey+'.chapter5')!=='complete'?[archivist,'archivist']:marketLessonDone()?[guide,'guide']:marketLessonStage()==='practice'?null:[merchant,'merchant'];
   if(tutorialStep===4)return [gateGuards[0], 'guardLeft'];
   return null;
  }
  function updateQuestTracker(){
-  el('cityQuestShort').textContent=tutorialStep===3&&!marketLessonDone()?(marketLessonStage()==='practice'?'Рынок · рассчитай цену предмета':marketLessonStage()==='priced'?'Рынок · вернись к Риану':'Сюжет · поручение торговца Риана'):shortQuests[tutorialStep]||'Сюжетное задание';
+  el('cityQuestShort').textContent=tutorialStep===14&&localStorage.getItem(tutorialKey+'.chapter5')==='complete'&&!marketLessonDone()?(marketLessonStage()==='practice'?'Рынок · рассчитай цену предмета':marketLessonStage()==='priced'?'Рынок · вернись к Риану':'Сюжет · поручение торговца Риана'):shortQuests[tutorialStep]||'Сюжетное задание';
   el('cityQuestProgress').textContent=(tutorialStep+1)+' / '+tutorialObjectives.length;
   el('cityQuestRoute').textContent=questDestination()?'Нажми для пути к цели →':'Нажми для открытия меню →';
   for(const [key,enabled] of [['cityAutoPath',autoPath],['cityAutoQuest',autoQuest]])el(key).setAttribute('aria-pressed',String(enabled));
@@ -203,7 +203,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(destination){approach(...destination);return}
   if(tutorialStep===1)el('cityDetails').click();
   else if(tutorialStep===2)el('cityBag').click();
-  else if(tutorialStep===3&&marketLessonStage()==='practice')openMarket();
+  else if(tutorialStep===14&&marketLessonStage()==='practice')openMarket();
   else if([6,7,9].includes(tutorialStep))openCitySkills();
  }
  el('cityQuestTrack').onclick=()=>navigateQuest();
@@ -320,13 +320,13 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   el('trialChain')?.remove();
   if(kind==='merchant'){
    el('cityDialogName').textContent='Риан · Хранитель торговых рядов';
-   if(tutorialStep===3&&marketLessonStage()==='priced'){
+   if(tutorialStep===14&&localStorage.getItem(tutorialKey+'.chapter5')==='complete'&&marketLessonStage()==='priced'){
     el('cityDialogText').textContent='Отличная работа! Ты рассчитал цену, сбор за размещение и будущую выручку. Помни: даже обычная добыча может оказаться нужной другому хранителю. Пока торговые пути между героями закрыты, но ты уже знаешь правила рынка. Теперь отправляйся к Сайре — ей нужны сведения о старых караванах.';
     el('cityDialogAction').textContent='Завершить поручение';
     el('cityDialogAction').onclick=()=>{localStorage.setItem(marketLessonKey,'complete');updateQuestTracker();showQuestCompletion('Поручение Риана выполнено. Ты изучил торговлю добычей за золото.',()=>approach(archivist,'archivist'))};
    }else{
     const lines=['Слушай внимательно, хранитель. После Затмения караваны исчезли, а наши склады опустели. Теперь Эшгард живёт тем, что приносят из опасных земель такие, как ты.','Каждый добытый меч, доспех или материал может пригодиться другому герою. На рынке можно будет выставить находку за золото и получить выручку, когда её купят.','За размещение берут 2% цены золотом, а после продажи — ещё 5%. Покупатель видит предмет и его стоимость. Твоя задача: открыть рынок, выбрать добычу и рассчитать цену. Ничего продавать по-настоящему пока не придётся.'];
-    let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{closeDialogue();if(tutorialStep===3&&!marketLessonDone()){localStorage.setItem(marketLessonKey,'practice');updateQuestTracker()}openMarket()}}};next();
+    let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{closeDialogue();if(tutorialStep===14&&localStorage.getItem(tutorialKey+'.chapter5')==='complete'&&!marketLessonDone()){localStorage.setItem(marketLessonKey,'practice');updateQuestTracker()}openMarket()}}};next();
    }
   }else if((kind==='guardLeft'||kind==='guardRight')&&tutorialStep===4){
    el('cityDialogName').textContent='Страж Врат · Наставник новобранцев';
@@ -334,7 +334,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   }else if(kind==='archivist'&&tutorialStep===14){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
    const lines=['Ты вернулся с первого этажа Башни? На найденных следах проступает древняя руна. Теперь я могу прочесть повреждённые строки. Вчера из-под выцветших строк хроники проступила новая запись. Печать не просто раскололи — её осколки кто-то намеренно рассеял за Вратами.','Я смогла разобрать только три слова: «Пепел помнит имя». Внизу — знак хранителей, но его перечёркивает чужая руна. Это похоже на предупреждение, оставленное до Затмения.','Возьми расшифровку и отнеси Элире. Не спеши за Врата: прежде нам нужно понять, кто оставил эту метку.'];
-   let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Забрать расшифровку':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{try{localStorage.setItem(tutorialKey+'.chapter5','complete')}catch{}closeDialogue();showQuestCompletion('Сайра расшифровала запись: «Пепел помнит имя».',()=>approach(guide,'guide'))}}};next();
+   let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Забрать расшифровку':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{try{localStorage.setItem(tutorialKey+'.chapter5','complete')}catch{}closeDialogue();showQuestCompletion('Сайра расшифровала запись: «Пепел помнит имя». Теперь изучи торговлю добычей у Риана.',()=>approach(merchant,'merchant'))}}};next();
   }else if(kind==='archivist'){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
    const lines=[
@@ -343,7 +343,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     'Элира должна узнать об этом. Я передам ей запись. А тебе предстоит проверить, отзывается ли твоя сила на разлом у Врат. Не ради добычи — ради ответа.'
    ];
    let page=0;
-   const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{if(tutorialStep===3&&!marketLessonDone()){closeDialogue();approach(merchant,'merchant')}else if(tutorialStep===3){advanceTutorial(4);showQuestCompletion('Сайра раскрыла тайну исчезнувшего имени.',()=>approach(guide,'guide'))}else closeDialogue()}}};
+   const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{if(tutorialStep===3){advanceTutorial(4);showQuestCompletion('Сайра раскрыла тайну исчезнувшего имени.',()=>approach(guide,'guide'))}else closeDialogue()}}};
    next();
   }else if(kind==='guardLeft'||kind==='guardRight'){
    const left=kind==='guardLeft';
@@ -476,7 +476,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   const items=gear(nickname,id).items||[];
   const title=document.createElement('h3');title.textContent='Твои предметы · '+items.length;inventory.append(title);
   if(!items.length){const empty=document.createElement('p');empty.textContent='Добытых предметов пока нет. Для обучения Риан предлагает оценить учебный образец — он не добавится в инвентарь.';inventory.append(empty)}
-  for(const item of (items.length?items.slice(0,30):[{name:'Учебный железный меч'}])){const line=document.createElement('div');line.style.cssText='padding:9px;border:1px solid #576274;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between';const name=document.createElement('span');name.textContent=String(item.name||item.title||'Предмет');const btn=document.createElement('button');btn.textContent='Оценить';btn.style.cssText='padding:8px;color:#fbe2b0;background:#345064;border:1px solid #9b835d;border-radius:6px';btn.onclick=()=>{const value=prompt('Укажи цену в золоте (минимум 10):','10');if(value===null)return;const price=Number(value);if(!Number.isSafeInteger(price)||price<10){alert('Минимальная цена — 10 золота.');return}alert('Предварительный расчёт: цена '+price+' золота; сбор за размещение '+Math.ceil(price*.02)+' золота; комиссия при продаже '+Math.ceil(price*.05)+' золота; выручка '+(price-Math.ceil(price*.05))+' золота. Выставление пока недоступно: общий серверный рынок ещё не подключён.');if(tutorialStep===3&&marketLessonStage()==='practice'){localStorage.setItem(marketLessonKey,'priced');updateQuestTracker();const tip=document.createElement('p');tip.textContent='✓ Расчёт выполнен. Вернись к Риану, чтобы завершить поручение.';tip.style.color='#bde8b8';d.insertBefore(tip,close)}};line.append(name,btn);inventory.append(line)}
+  for(const item of (items.length?items.slice(0,30):[{name:'Учебный железный меч'}])){const line=document.createElement('div');line.style.cssText='padding:9px;border:1px solid #576274;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between';const name=document.createElement('span');name.textContent=String(item.name||item.title||'Предмет');const btn=document.createElement('button');btn.textContent='Оценить';btn.style.cssText='padding:8px;color:#fbe2b0;background:#345064;border:1px solid #9b835d;border-radius:6px';btn.onclick=()=>{const value=prompt('Укажи цену в золоте (минимум 10):','10');if(value===null)return;const price=Number(value);if(!Number.isSafeInteger(price)||price<10){alert('Минимальная цена — 10 золота.');return}alert('Предварительный расчёт: цена '+price+' золота; сбор за размещение '+Math.ceil(price*.02)+' золота; комиссия при продаже '+Math.ceil(price*.05)+' золота; выручка '+(price-Math.ceil(price*.05))+' золота. Выставление пока недоступно: общий серверный рынок ещё не подключён.');if(tutorialStep===14&&marketLessonStage()==='practice'){localStorage.setItem(marketLessonKey,'priced');updateQuestTracker();const tip=document.createElement('p');tip.textContent='✓ Расчёт выполнен. Вернись к Риану, чтобы завершить поручение.';tip.style.color='#bde8b8';d.insertBefore(tip,close)}};line.append(name,btn);inventory.append(line)}
   const close=document.createElement('button');close.textContent='Закрыть рынок';close.style.cssText='width:100%;padding:12px;background:#3d594f;color:#fff;border:1px solid #9eac83;border-radius:8px';close.onclick=()=>d.close();
   d.append(heading,notice,rules,inventory,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
  }
