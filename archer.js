@@ -19,7 +19,7 @@ import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=gear45a';
 import {goldAmount} from './currency.js?v=1';
-import {attacks,attackingPose,warnings} from './melee.js?v=floor3';
+import {attacks,attackingPose,warnings,enemyHoldRange} from './melee.js?v=caster-range1';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=gear45a';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
@@ -227,7 +227,7 @@ function step(dt){if(pendingAscension())return;
 
  if(!left&&!mobs.length&&!['1','2','3'].includes(document.documentElement.dataset.ashTowerFloor)){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
  for(const m of mobs){
- if(m.swing)continue;const d=dist(m),v=(d>(floor3()&&m.type==='cultist'?170:m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
+ if(m.swing)continue;const d=dist(m),v=(d>(enemyHoldRange(m,m.boss?100:65))?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
  m.x-=v*Math.cos(a)+dt*side*Math.sin(a);m.y-=v*Math.sin(a)-dt*side*Math.cos(a)
  }
  if(auto){cast(3);for(let i=0;i<3;i++)cast(i)}

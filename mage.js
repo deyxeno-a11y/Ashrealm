@@ -19,7 +19,7 @@ import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=gear45a';
 import {goldAmount} from './currency.js?v=1';
-import {attacks,attackingPose,warnings} from './melee.js?v=floor3';
+import {attacks,attackingPose,warnings,enemyHoldRange} from './melee.js?v=caster-range1';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=gear45a';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
@@ -187,7 +187,7 @@ function step(dt){if(pendingAscension())return;
  if(m.frozen>time||m.swing)continue;
  if(m.type==='phantom'&&time>m.teleportAt){m.teleportAt=time+4+R(2);effect('blast',m.x,m.y,.32,'#b78bff',{r:30});const a=R(tau);m.x+=Math.cos(a)*105;m.y+=Math.sin(a)*85;effect('blast',m.x,m.y,.4,'#b78bff',{r:35})}
  if(m.type==='necromancer'&&time>m.summonAt&&mobs.length<90){m.summonAt=time+9;for(let j=0;j<2;j++){const a=R(tau);mobs.push({x:m.x+Math.cos(a)*35,y:m.y+Math.sin(a)*35,hp:55*(1+wave*.08),max:55*(1+wave*.08),boss:false,type:'hunter',phase:R(tau),v:115,flash:0,spawnTime:time})}effect('blast',m.x,m.y,.55,'#b788ff',{r:65})}
- const d=dist(m),v=(d>(m.type==='cultist'||m.type==='frost'?190:floor3()&&m.type==='cultist'?170:m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
+ const d=dist(m),v=(d>(enemyHoldRange(m,m.boss?100:65))?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
  m.x-=v*Math.cos(a)+dt*side*Math.sin(a);m.y-=v*Math.sin(a)-dt*side*Math.cos(a)
  }
  (floor3()?updateMorvain:updateSealWardenSkills)(mobs,time,hero,(amount,kind)=>{

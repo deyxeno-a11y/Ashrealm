@@ -23,7 +23,7 @@ import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=gear45a';
 import {goldAmount} from './currency.js?v=1';
-import {incoming,attackingPose,warnings} from './melee.js?v=floor3';
+import {incoming,attackingPose,warnings,rangedEnemy,enemyHoldRange,enemyAttackRange,enemyWindup} from './melee.js?v=caster-range1';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=gear45a';
 // Isolated arena scaffold; not registered until necromancer combat is connected.
 export default function create(portrait,state,nickname){
@@ -156,7 +156,7 @@ function damage(m,n,col,skill=false){if(pendingAscension())return;
 }
 function closest(p,list=mobs){let best=null,d=Infinity;for(const m of list)if(m.hp>0&&dist(p,m)<d){best=m;d=dist(p,m)}return best}
 function enemyTarget(m){let target=hero,best=dist(m,hero);for(const u of necro.summons){if(u.hp<=0)continue;const d=dist(m,u)*(u.golem?.65:.85);if(d<best){best=d;target=u}}return target}
-function enemyAttacks(){let total=0;for(const m of mobs){if(m.hp<=0||m.frozen>time){m.swing=null;continue}const reach=m.boss?106:78;if(m.swing){const a=m.swing;if(!a.done&&time>=a.impact){a.done=true;const targets=m.boss?[hero,...necro.summons]:[a.target];for(const t of targets){if(!t||(t!==hero&&(!necro.summons.includes(t)||t.hp<=0)))continue;if(dist(m,t)>reach+12||dist(t,a)>a.radius)continue;a.hit=true;if(t===hero)total+=incoming(wave,m.boss,statsNow().defense);else{const loss=incoming(wave,m.boss,statsNow().defense*.5);necro.hurtSummon(t,loss);burst(t.x,t.y,'#d8a88c',6,65)}}}if(time>=a.impact+.23)m.swing=null}else{const target=enemyTarget(m);if(dist(m,target)<=reach&&!(time<m.ready)){const impact=time+(m.boss?.77:.39);m.swing={x:target.x,y:target.y,target,start:time,impact,radius:m.boss?51:31};m.ready=impact+(m.boss?2.65:2.15)+m.phase*.09}}}return total}
+function enemyAttacks(){let total=0;for(const m of mobs){if(m.hp<=0||m.frozen>time){m.swing=null;continue}const reach=rangedEnemy(m)?enemyAttackRange(m):m.boss?106:78;if(m.swing){const a=m.swing;if(!a.done&&time>=a.impact){a.done=true;const targets=m.boss?[hero,...necro.summons]:[a.target];for(const t of targets){if(!t||(t!==hero&&(!necro.summons.includes(t)||t.hp<=0)))continue;if(dist(m,t)>reach+12||dist(t,a)>a.radius)continue;a.hit=true;if(t===hero)total+=incoming(wave,m.boss,statsNow().defense);else{const loss=incoming(wave,m.boss,statsNow().defense*.5);necro.hurtSummon(t,loss);burst(t.x,t.y,'#d8a88c',6,65)}}}if(time>=a.impact+.23)m.swing=null}else{const target=enemyTarget(m);if(dist(m,target)<=reach&&!(time<m.ready)){const impact=time+enemyWindup(m);m.swing={x:target.x,y:target.y,target,start:time,impact,radius:m.boss?51:31};m.ready=impact+(m.boss?2.65:2.15)+m.phase*.09}}}return total}
 function receive(){
  const loss=necroIncoming(enemyAttacks()*(wave<10?.85:1)*(1-(statsNow().damageReduction||0)),skillData.ascension);
  if(!loss)return;
@@ -195,7 +195,7 @@ function step(dt){if(pendingAscension())return;
  if(m.frozen>time||m.swing)continue;
  if(m.type==='phantom'&&time>m.teleportAt){m.teleportAt=time+4+R(2);effect('blast',m.x,m.y,.32,'#b78bff',{r:30});const a=R(tau);m.x+=Math.cos(a)*105;m.y+=Math.sin(a)*85;effect('blast',m.x,m.y,.4,'#b78bff',{r:35})}
  if(m.type==='necromancer'&&time>m.summonAt&&mobs.length<90){m.summonAt=time+9;for(let j=0;j<2;j++){const a=R(tau);mobs.push({x:m.x+Math.cos(a)*35,y:m.y+Math.sin(a)*35,hp:55*(1+wave*.08),max:55*(1+wave*.08),boss:false,type:'hunter',phase:R(tau),v:115,flash:0,spawnTime:time})}effect('blast',m.x,m.y,.55,'#b788ff',{r:65})}
- const target=enemyTarget(m),d=dist(m,target),v=(d>(floor3()&&m.type==='cultist'?170:m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y-target.y,m.x-target.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
+ const target=enemyTarget(m),d=dist(m,target),v=(d>(enemyHoldRange(m,m.boss?100:65))?m.v:0)*dt,a=Math.atan2(m.y-target.y,m.x-target.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
  m.x-=v*Math.cos(a)+dt*side*Math.sin(a);m.y-=v*Math.sin(a)-dt*side*Math.cos(a)
  }
  if(auto)for(let i=0;i<4;i++)cast(i);

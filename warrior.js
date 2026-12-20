@@ -19,7 +19,7 @@ import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=gear45a';
 import {goldAmount} from './currency.js?v=1';
-import {attacks,attackingPose,warnings} from './melee.js?v=floor3';
+import {attacks,attackingPose,warnings,enemyHoldRange} from './melee.js?v=caster-range1';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=gear45a';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
@@ -260,7 +260,7 @@ function step(dt){if(pendingAscension())return;
  for(const m of mobs){
   if(m.swing){towerMobBounds(m);continue;}
   const d=dist(m,hero),a=Math.atan2(hero.y-m.y,hero.x-m.x);
-  const speed=clamp((d-(floor3()&&m.type==='cultist'?170:m.boss?60:49))*4,-65,m.v*1.85);
+  const speed=clamp((d-(enemyHoldRange(m,m.boss?60:49)))*4,-65,m.v*1.85);
   const side=14*Math.sin(time*2+m.phase);
   m.x+=dt*(speed*Math.cos(a)-side*Math.sin(a));m.y+=dt*(speed*Math.sin(a)+side*Math.cos(a));
   towerMobBounds(m);
