@@ -150,7 +150,7 @@ function releaseSkill(i,tip,target){
  }else{effect('nova',0,0,1.05,col,{r:380,hit:new Set()})}
 }
 function receive(){
- const loss=attacks(mobs,hero,time,wave,statsNow().defense)*(wave<10?.85:1)*(1-(statsNow().damageReduction||0));
+ const loss=attacks(mobs,hero,time,wave,statsNow().defense)*(floor3()?0.65:1)*(wave<10?.85:1)*(1-(statsNow().damageReduction||0));
  if(!loss)return;
  hp=Math.max(0,hp-Math.round(loss));shake=Math.max(shake,3);
  effect('text',hero.x,hero.y-42,.84,'#ff5252',{value:'−'+loss,crit:true});
