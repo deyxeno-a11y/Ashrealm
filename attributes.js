@@ -58,14 +58,14 @@ const emptyEquipmentArt={
  'Пояс':'<path d="M4 11h24v10H4zM12 8h8v16h-8zM15 13h4v6h-4M6 16h5m10 0h5"/>',
  'Оружие':'<path d="M6 26 24 8l-3-3 5-1-1 5-3-3M5 21l6 6M4 28l4-4"/>',
  'Амулет':'<path d="M8 5q8 13 16 0M16 13l7 6-7 9-7-9zM13 19h6M16 15v10"/>',
- 'Кольцо':'<circle cx="16" cy="19" r="8"/><path d="m12 11 4-7 4 7-4 4zM12 19h8"/>',
- 'Серьги':'<path d="M10 5a4 4 0 1 0 0 8v8m12-16a4 4 0 1 0 0 8v8M6 21l4 6 4-6m4 0 4 6 4-6"/>'
+ 'Кольцо':'<ellipse cx="16" cy="20" rx="9" ry="7"/><path d="M10 14l3-5h6l3 5-6 5zM13 9l3-4 3 4M10 14l6 5 6-5M13 9l3 10 3-10"/>',
+ 'Серьги':'<path d="M9 4a3 3 0 1 0 0 6v4m14-10a3 3 0 1 0 0 6v4M9 14l-5 7 5 8 5-8zM23 14l-5 7 5 8 5-8zM4 21h10m4 0h10M9 17v9m14-9v9"/>'
 };
 function emptySlotIcon(slot){
  const art=document.createElement('span');
  art.className='emptyEquipmentArt';
- art.style.cssText='display:grid;place-items:center;width:37px;height:37px;margin:0 auto 2px;border-radius:8px;background:radial-gradient(circle,#b99a5540,transparent 72%)';
- art.innerHTML='<svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#cdbb90" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+(emptyEquipmentArt[slot]||emptyEquipmentArt['Оружие'])+'</svg>';
+ art.style.cssText='display:grid;place-items:center;width:42px;height:42px;margin:0 auto 2px;border-radius:9px;background:radial-gradient(circle,#b99a5545,transparent 72%);filter:drop-shadow(0 1px 3px #0008)';
+ art.innerHTML='<svg aria-hidden="true" width="35" height="35" viewBox="0 0 32 32" fill="none" stroke="#cdbb90" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+(emptyEquipmentArt[slot]||emptyEquipmentArt['Оружие'])+'</svg>';
  return art;
 }
 function renderEquipped(id){
@@ -74,7 +74,7 @@ function renderEquipped(id){
  const slot=b.dataset.equipSlot,a=worn[slot],key=a?JSON.stringify(a):'empty';
  if(b.dataset.renderKey===key)continue;else{
  b.dataset.renderKey=key;b.replaceChildren();
- const label=document.createElement('small');label.textContent=a?a.name:slot.replace(' 2',' II').replace(/^(Кольцо|Серьги)$/,'$1 I');
+ const label=document.createElement('small');label.textContent=a?a.name:slot.replace(' 2','');
  const art=a?equipmentProvider.icon(a,id):document.createElement('span');
  if(!a){const placeholder=emptySlotIcon(slot.replace(' 2',''));art.replaceWith?.(placeholder);b.append(placeholder,label);b.style.borderColor='';b.title=slot+' · Пусто';continue;}
  b.append(art,label);b.style.borderColor=a?({unique:'#ff943c',gold:'#e4ba58',red:'#e16b68',blue:'#609de8',green:'#58b878'}[a.rarity]||'#c8d0d8'):'';
