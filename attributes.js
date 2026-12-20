@@ -50,6 +50,24 @@ function characterPortrait(id){
 let equipmentProvider=null,nicknameProvider=null;
 export function setCharacterNicknameProvider(provider){nicknameProvider=provider}
 export function setCharacterEquipmentProvider(provider){equipmentProvider=provider}
+const emptyEquipmentArt={
+ 'Голова':'<path d="M7 18V14a9 9 0 0 1 18 0v4l-4 7H11zM7 17h18M12 10l4-4 4 4M12 21h8"/>',
+ 'Тело':'<path d="m10 5-6 5 3 8 4-2v11h10V16l4 2 3-8-6-5-6 4zM11 16h10M16 9v17"/>',
+ 'Руки':'<path d="M7 5h7l2 8-3 4 1 10H5L4 15zM18 5h7l3 10-1 12h-9l1-10-3-4z"/>',
+ 'Ноги':'<path d="M8 4h16l-1 12-4 4-1 8h-7l-1-8-4-4zM8 16h16M11 27h7"/>',
+ 'Пояс':'<path d="M4 11h24v10H4zM12 8h8v16h-8zM15 13h4v6h-4M6 16h5m10 0h5"/>',
+ 'Оружие':'<path d="M6 26 24 8l-3-3 5-1-1 5-3-3M5 21l6 6M4 28l4-4"/>',
+ 'Амулет':'<path d="M8 5q8 13 16 0M16 13l7 6-7 9-7-9zM13 19h6M16 15v10"/>',
+ 'Кольцо':'<circle cx="16" cy="19" r="8"/><path d="m12 11 4-7 4 7-4 4zM12 19h8"/>',
+ 'Серьги':'<path d="M10 5a4 4 0 1 0 0 8v8m12-16a4 4 0 1 0 0 8v8M6 21l4 6 4-6m4 0 4 6 4-6"/>'
+};
+function emptySlotIcon(slot){
+ const art=document.createElement('span');
+ art.className='emptyEquipmentArt';
+ art.style.cssText='display:grid;place-items:center;width:37px;height:37px;margin:0 auto 2px;border-radius:8px;background:radial-gradient(circle,#b99a5540,transparent 72%)';
+ art.innerHTML='<svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#cdbb90" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+(emptyEquipmentArt[slot]||emptyEquipmentArt['Оружие'])+'</svg>';
+ return art;
+}
 function renderEquipped(id){
  const worn=equipmentProvider?.(id)||{};
  for(const b of document.querySelectorAll('#sheet [data-equip-slot]')){
@@ -58,7 +76,7 @@ function renderEquipped(id){
  b.dataset.renderKey=key;b.replaceChildren();
  const label=document.createElement('small');label.textContent=a?a.name:slot;
  const art=a?equipmentProvider.icon(a,id):document.createElement('span');
- if(!a)art.textContent='◇';
+ if(!a){const placeholder=emptySlotIcon(slot);art.replaceWith?.(placeholder);b.append(placeholder,label);b.style.borderColor='';b.title=slot+' · Пусто';continue;}
  b.append(art,label);b.style.borderColor=a?({unique:'#ff943c',gold:'#e4ba58',red:'#e16b68',blue:'#609de8',green:'#58b878'}[a.rarity]||'#c8d0d8'):'';
  b.title=a?a.name+' · Ур. '+(a.minLevel||1)+' · Качество '+(a.qualityPct||0)+'%':slot+' · Пусто';
  if(a?.qualityPct){const q=document.createElement('i');q.textContent='+'+a.qualityPct+'%';q.className='equippedQuality';b.append(q)}
