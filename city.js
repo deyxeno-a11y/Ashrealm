@@ -18,6 +18,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const canvas=el('cityCanvas'),c=canvas.getContext('2d',{alpha:false});
  const sprite=document.createElement('canvas');sprite.width=420;sprite.height=380;
  const drawHero=classes[id](sprite);
+ const alchemyUnlocked=()=>Number(state.level)>=45;
  const guide={x:836,y:540},gate={x:890,y:361},alchemist={x:390,y:605},archivist={x:1140,y:640};
  const merchant={x:1270,y:715};
  const asterion={x:635,y:425};
@@ -162,7 +163,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Глава II · возвращайся к Элире',
   'Глава III · изучи пассивные умения',
   'Глава III · возвращайся к Элире',
-  'Глава IV · поговори с алхимиком',
+  'Глава IV · подготовка к Башне',
   'Глава IV · возвращайся к Элире',
   'Глава V · исследуй первый этаж Башни',
   'Глава V · расследуй следы Печати',
@@ -195,7 +196,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(storyFinished())return null;
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
   if(tutorialStep===3)return [archivist,'archivist'];
-  if(tutorialStep===11)return [alchemist,'alchemist'];
+  if(tutorialStep===11)return [guide,'guide'];
   if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
   if(tutorialStep===14)return [guide,'guide'];
   if(tutorialStep===15)return marketLessonStage()==='practice'?null:[merchant,'merchant'];
@@ -208,7 +209,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  function updateQuestTracker(){
   if(storyFinished()){el('cityQuestTrack').hidden=true;el('cityQuestTrack').style.display='none';el('cityObjective').style.display='none';autoPath=false;autoQuest=false;return}
   el('cityQuestShort').textContent=tutorialStep===15&&!marketLessonDone()?(marketLessonStage()==='practice'?'Рынок · рассчитай цену предмета':marketLessonStage()==='priced'?'Рынок · вернись к Риану':'Сюжет · поручение торговца Риана'):shortQuests[tutorialStep]||'Сюжетное задание';
-  el('cityQuestProgress').textContent=(tutorialStep+1)+' / '+tutorialObjectives.length;
+  el('cityQuestProgress').textContent=(tutorialStep+1-(tutorialStep>11?1:0))+' / '+(tutorialObjectives.length-1);
   el('cityQuestRoute').textContent=questDestination()?'Нажми для пути к цели →':'Нажми для открытия меню →';
   for(const [key,enabled] of [['cityAutoPath',autoPath],['cityAutoQuest',autoQuest]])el(key).setAttribute('aria-pressed',String(enabled));
  }
@@ -228,7 +229,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   el('cityQuestJournal')?.remove();
   const d=document.createElement('dialog');d.id='cityQuestJournal';d.style.cssText='width:min(530px,94vw);max-height:85dvh;overflow:auto;padding:20px;background:linear-gradient(145deg,#263746,#101923);color:#ecd8b0;border:1px solid #c2a06c;border-radius:12px;box-shadow:0 18px 65px #000b';
   const h=document.createElement('h2');h.textContent='Журнал заданий';h.style.cssText='font:27px Georgia;margin:0 0 12px;color:#f1d28c';d.append(h);
-  tutorialObjectives.forEach((title,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #b59a5944';row.append(questIcon(i<tutorialStep||(i===tutorialStep&&storyFinished())?'done':questKinds[i],30));const body=document.createElement('div');body.style.flex='1';const heading=document.createElement('strong');heading.textContent=(i+1)+'. '+title;const status=document.createElement('div');status.textContent=i<tutorialStep||(i===tutorialStep&&storyFinished())?'✓ Выполнено':i===tutorialStep?'● Текущее задание':'○ Не выполнено';status.style.cssText='font-size:12px;margin-top:4px;color:'+(i<tutorialStep||(i===tutorialStep&&storyFinished())?'#a6dbaf':i===tutorialStep?'#f5d58e':'#9baab4');body.append(heading,status);row.append(body);d.append(row)});
+  tutorialObjectives.forEach((title,i)=>{if(i===11)return;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #b59a5944';row.append(questIcon(i<tutorialStep||(i===tutorialStep&&storyFinished())?'done':questKinds[i],30));const body=document.createElement('div');body.style.flex='1';const heading=document.createElement('strong');heading.textContent=(i+1-(i>11?1:0))+'. '+title;const status=document.createElement('div');status.textContent=i<tutorialStep||(i===tutorialStep&&storyFinished())?'✓ Выполнено':i===tutorialStep?'● Текущее задание':'○ Не выполнено';status.style.cssText='font-size:12px;margin-top:4px;color:'+(i<tutorialStep||(i===tutorialStep&&storyFinished())?'#a6dbaf':i===tutorialStep?'#f5d58e':'#9baab4');body.append(heading,status);row.append(body);d.append(row)});
   const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.style.cssText='margin-top:14px;padding:10px 20px';close.onclick=()=>d.close();d.append(close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
  }
  el('cityQuests').onclick=openQuestJournal;
@@ -274,8 +275,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  function advanceTutorial(step){
   if(tutorialStep!==step-1)return;
-  tutorialStep=step;
-  try{localStorage.setItem(tutorialKey,String(step))}catch{}
+  tutorialStep=step===11?12:step;
+  try{localStorage.setItem(tutorialKey,String(tutorialStep))}catch{}
   tutorialObjective();refreshPointer();
   if(step===8){showQuestCompletion('Первое активное умение изучено.',()=>approach(guide,'guide'));}
   if(step===2)showQuestCompletion('Основная характеристика изучена. Теперь узнай, как хранить добычу, сравнивать оружие и использовать снаряжение.',()=>approach(guide,'guide'));
@@ -290,6 +291,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  document.addEventListener('click',tutorialClick,true);
  const keys=new Set();
+ if(tutorialStep===11){tutorialStep=12;localStorage.setItem(tutorialKey,'12')}
  if(tutorialStep===13&&localStorage.getItem(tutorialKey+'.tower1')==='complete'){tutorialStep=14;localStorage.setItem(tutorialKey,'14')}
  if(tutorialStep===4){try{if(localStorage.getItem(battleQuestKey)==='returned'){localStorage.removeItem(battleQuestKey)}}catch{}}
  try{const action=localStorage.getItem(tutorialKey+'.action');if((tutorialStep===6&&action==='skills')||(tutorialStep===7&&action==='upgraded')||(tutorialStep===9&&action==='passives')){tutorialStep++;localStorage.setItem(tutorialKey,String(tutorialStep));localStorage.removeItem(tutorialKey+'.action')}}catch{}
@@ -313,7 +315,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  el('cityExit').onpointerdown=e=>e.stopPropagation();
  el('cityReplay').onclick=onReplay;
  el('cityTalk').onclick=()=>approach(guide,'guide');
- el('cityGate').onclick=()=>approach(gate,'gate');const shortcut=document.createElement('button');shortcut.id='cityAlchemist';shortcut.className=el('cityTalk').className;shortcut.textContent='⚗ К алхимику';shortcut.onclick=()=>approach(alchemist,'alchemist');el('cityTalk').after(shortcut);
+ el('cityGate').onclick=()=>approach(gate,'gate');const shortcut=document.createElement('button');shortcut.id='cityAlchemist';shortcut.className=el('cityTalk').className;shortcut.textContent='⚗ К алхимику';shortcut.onclick=()=>approach(alchemist,'alchemist');if(alchemyUnlocked())el('cityTalk').after(shortcut);
  el('cityDialogClose').onclick=closeDialogue;
  function closeDialogue(){el('alchemyLesson')?.remove();el('trialChain')?.remove();dialogue=null;el('cityDialog').hidden=true}
  function walkable(x,y){
@@ -327,7 +329,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  function approach(p,kind){
   if(kind==='guide'){move(p.x-76,p.y+39,()=>showDialogue('guide'))}
   else if(kind==='archivist')move(p.x-70,p.y+36,()=>showDialogue('archivist'));
-  else if(kind==='alchemist')move(p.x+65,p.y+40,()=>showDialogue('alchemist'));
+  else if(kind==='alchemist'&&alchemyUnlocked())move(p.x+65,p.y+40,()=>showDialogue('alchemist'));
   else if(kind==='merchant')move(p.x-65,p.y+36,()=>showDialogue('merchant'));
   else if(kind==='asterion')move(p.x+70,p.y+50,()=>showDialogue('asterion'));
   else if(kind==='guardLeft'||kind==='guardRight')move(p.x,p.y+100,()=>showDialogue(kind));
@@ -354,7 +356,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    }
   }else if((kind==='guardLeft'||kind==='guardRight')&&tutorialStep===4){
    el('cityDialogName').textContent='Страж Врат · Наставник новобранцев';
-   const lines=['Стой, новобранец. Врата Башни запечатаны. До первого похода каждый хранитель проходит инструктаж.','Внутри Башни нельзя полагаться только на силу. Следи за здоровьем, применяй способности вовремя и проверяй экипировку после каждого сражения.','Впереди тебя ждёт подготовка у Элиры, изучение умений и алхимия. Только после её разрешения мы снимем печать с Врат.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить инструктаж':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{advanceTutorial(5);showQuestCompletion('Инструктаж пройден. Башня остаётся закрытой до разрешения Элиры.',()=>approach(guide,'guide'))}}};next();
+   const lines=['Стой, новобранец. Врата Башни запечатаны. До первого похода каждый хранитель проходит инструктаж.','Внутри Башни нельзя полагаться только на силу. Следи за здоровьем, применяй способности вовремя и проверяй экипировку после каждого сражения.','Впереди тебя ждёт подготовка у Элиры, изучение умений. Только после её разрешения мы снимем печать с Врат.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить инструктаж':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{advanceTutorial(5);showQuestCompletion('Инструктаж пройден. Башня остаётся закрытой до разрешения Элиры.',()=>approach(guide,'guide'))}}};next();
   }else if(kind==='archivist'&&tutorialStep===16){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
    const lines=['Риан отправил тебя ко мне? Пропавшие караваны перевозили не только припасы. Один из них вёз ящик с печатью старого ордена.','В последней записи караванщик упоминает пепельную руну — такую же, как та, что ты нашёл в Башне. Похоже, исчезновения связаны.','Я отмечу последний известный путь каравана. Пока это только след, но теперь у нас есть направление для следующей главы.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить главу VI':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{localStorage.setItem(tutorialKey+'.chapter6.final','complete');advanceTutorial(17);showQuestCompletion('Сайра нашла связь с Башней. Поговори с бывшим смотрителем Астерионом.',()=>approach(asterion,'asterion'))}}};next();
@@ -433,15 +435,15 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent="Открыть пассивные";
     el('cityDialogAction').onclick=()=>{closeDialogue();openCitySkills()};
    }else if(tutorialStep===10){
-    el('cityDialogText').textContent="Теперь ты знаешь о наследии хранителей. Поговори с алхимиком Меридом. Он изучает пыль Печати и умеет превращать ненужные трофеи в новую экипировку.";
-    el('cityDialogAction').textContent="Глава IV · алхимик";
-    el('cityDialogAction').onclick=()=>{advanceTutorial(11);showQuestCompletion('Обучение пассивным умениям завершено.',()=>approach(alchemist,'alchemist'))};
+    el('cityDialogText').textContent="Теперь ты знаешь о наследии хранителей. Настало время подготовиться к первому походу в Башню.";
+    el('cityDialogAction').textContent="Глава IV · подготовка к Башне";
+    el('cityDialogAction').onclick=()=>{advanceTutorial(11);showQuestCompletion('Обучение пассивным умениям завершено.',()=>approach(guide,'guide'))};
    }else if(tutorialStep===11){
     el('cityDialogText').textContent="Мерид ждёт у мастерской. Расспроси его о переплавке трофеев.";
     el('cityDialogAction').textContent="Найти Мерида";
     el('cityDialogAction').onclick=()=>{approach(alchemist,'alchemist')};
    }else if(tutorialStep===12){
-    el('cityDialogText').textContent='Мерид рассказал мне о пыли Печати. Сайра заметила странные изменения в хрониках, но ей нужны следы энергии из Башни. Войди на первый этаж, полностью зачисти этаж и вернись с наблюдениями. Это начало расследования Затмения.';
+    el('cityDialogText').textContent='Сайра заметила странные изменения в хрониках, но ей нужны следы энергии из Башни. Войди на первый этаж, полностью зачисти этаж и вернись с наблюдениями. Это начало расследования Затмения.';
     el('cityDialogAction').textContent='Глава V · След Пепельного Затмения';
     el('cityDialogAction').onclick=()=>{advanceTutorial(13);showQuestCompletion('Глава IV завершена. Начато расследование Пепельного Затмения.',()=>approach(gate,'gate'))};
    }else if(tutorialStep===13){
@@ -458,7 +460,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent='К порталу ›';
     el('cityDialogAction').onclick=()=>approach(gate,'gate');
    }
-  }else if(kind==='alchemist'){el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';const firstLesson=tutorialStep===11;const granted=firstLesson&&grantAlchemyQuestItems();
+  }else if(kind==='alchemist'){if(!alchemyUnlocked()){closeDialogue();return;}el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';const firstLesson=false;const granted=false;
    el('cityDialogText').textContent='«Шесть осколков прошлого — одна новая судьба», — произносит Мерид, зажигая алхимическую печать.';
    el('alchemyLesson')?.remove();
    const lesson=document.createElement('div');lesson.id='alchemyLesson';lesson.style.cssText='margin:12px 0;padding:15px;border:1px solid #cba76d;border-radius:13px;background:radial-gradient(circle at top,#57432977,#101b2de8);box-shadow:inset 0 0 25px #b18a3b33;color:#f5e6c9;line-height:1.6;max-height:33vh;overflow:auto';
@@ -530,7 +532,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(Math.hypot(x-merchant.x,y-(merchant.y-65))<95){approach(merchant,'merchant');return true}
   for(const g of gateGuards){if(Math.hypot(x-g.x,y-(g.y-65))<66){approach(g,g.side<0?'guardLeft':'guardRight');return true}}
   if(Math.hypot(x-archivist.x,y-(archivist.y-65))<95){approach(archivist,'archivist');return true}
-  if(Math.hypot(x-alchemist.x,y-(alchemist.y-65))<95){approach(alchemist,'alchemist');return true}
+  if(alchemyUnlocked()&&Math.hypot(x-alchemist.x,y-(alchemist.y-65))<95){approach(alchemist,'alchemist');return true}
   if(Math.hypot(x-guide.x,y-(guide.y-65))<100){approach(guide,'guide');return true}
   if(Math.abs(x-gate.x)<170&&y<410){target.x=hero.x;target.y=hero.y;arrival=null;showDialogue('gate');return true}
   return false;
@@ -550,7 +552,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    if(nearGuard)approach(nearGuard,nearGuard.side<0?'guardLeft':'guardRight');
    else if(Math.hypot(hero.x-archivist.x,hero.y-archivist.y)<140)approach(archivist,'archivist');
    else if(Math.hypot(hero.x-guide.x,hero.y-guide.y)<140)approach(guide,'guide');
-   else if(Math.hypot(hero.x-alchemist.x,hero.y-alchemist.y)<140)approach(alchemist,'alchemist');else if(Math.hypot(hero.x-gate.x,hero.y-gate.y)<120)approach(gate,'gate');
+   else if(alchemyUnlocked()&&Math.hypot(hero.x-alchemist.x,hero.y-alchemist.y)<140)approach(alchemist,'alchemist');else if(Math.hypot(hero.x-gate.x,hero.y-gate.y)<120)approach(gate,'gate');
   }
  }
  function keyUp(e){keys.delete(e.key.toLowerCase())}
@@ -833,7 +835,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   poly([-8,-140,-2,-152,5,-143,11,-149,9,-133,-9,-133],'#b9a477','#4d4851',1.5);
   line([-18,-127,-13,-133],'#8993a1',2);line([13,-133,18,-127],'#8993a1',2);
   c.restore();labelAt(asterion.x,asterion.y-131,'Астерион · Смотритель',null,'#d7d0ba');
-  [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
+  [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},...(alchemyUnlocked()?[{y:alchemist.y,draw:drawAlchemist}]:[]),{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
  }
