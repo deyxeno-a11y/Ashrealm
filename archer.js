@@ -1,4 +1,4 @@
-import {updateSealWardenSkills,drawSealWardenSkills} from './seal-warden-skills.js?v=meteor3';
+import {updateSealWardenSkills,drawSealWardenSkills} from './seal-warden-skills.js?v=meteor4';
 import {drawSealWarden} from './seal-warden-model.js?v=cleave1';
 import {drawCorruptedKeeper} from './corrupted-keeper-model.js?v=1';
 import {drawCursedKnight} from './cursed-knight-model.js?v=1';
@@ -232,7 +232,7 @@ function step(dt){if(pendingAscension())return;
   effect('text',hero.x,hero.y-55,.9,'#ff6969',{value:'−'+loss,crit:true});
   burst(hero.x,hero.y,kind==='nova'?'#bd7bff':'#ff9b60',18,180);
   if(!hp){revive=time+5;document.getElementById('sheet')?.close();deathMenu(5,wave);action=null;queue.length=0;streak=0;lastKill=-10;for(const mob of mobs)mob.swing=null}
- });
+ },()=>{shake=Math.max(shake,11);});
  receive();
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
