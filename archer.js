@@ -1,3 +1,4 @@
+import {skillArt} from './skill-art.js?v=1';
 import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion} from './equipment.js?v=24';
@@ -489,7 +490,7 @@ if(portrait){
    aim=-.22+.065*Math.sin(now*2);action=selected?{i:-1,start:now-(.23+.08*Math.sin(now*2)),duration:.48}:null;ranger();
   }
  }
- buttons.forEach((b,i)=>b.onclick=()=>cast(i));
+ buttons.forEach((b,i)=>{const label=skillNames[i];b.title=label;b.setAttribute('aria-label',label);const art=b.querySelector('b');art.replaceChildren(skillArt('archer',i,b.style.getPropertyValue('--c').trim()||'#e6c78b'));for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();b.onclick=()=>cast(i)});
 $('auto').onclick=()=>{auto=!auto;if(!auto){for(const i of queue)ready[i]=time;queue.length=0;}$('auto').textContent=auto?'Авто ✓':'Авто ✕';$('auto').classList.toggle('on',auto)};
 $('skillUpgrade').onclick=openSkillUpgrade;
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';ui()};
