@@ -1,8 +1,8 @@
 // Independent combat controller for the necromancer; arena adapter supplies targets and effects.
-export const necroSkills=[{name:'Призыв скелетов',level:1,cooldown:8,mana:30},{name:'Взрыв трупов',level:10,cooldown:6,mana:35},{name:'Проклятие смерти',level:20,cooldown:12,mana:40},{name:'Костяной голем',level:30,cooldown:30,mana:60}];
+export const necroSkills=[{name:'Призыв скелетов',level:1,cooldown:12,mana:20},{name:'Взрыв трупов',level:10,cooldown:9,mana:25},{name:'Проклятие смерти',level:20,cooldown:18,mana:30},{name:'Костяной голем',level:30,cooldown:40,mana:45}];
 export function createNecroSkills({stats,targets,damage,effect,hero,rank=()=>1,specialization=()=>-1,passive=()=>0,heal=()=>{},ascension=()=>-1,onAttack=()=>{}}){
  const summons=[],corpses=[],ready=[0,0,0,0];let time=0,nextBolt=0,pendingBolt=null,souls=0,feastUntil=0;const bolts=[],plague=[];
- const boost=i=>1+.1*(Math.max(1,rank(i))-1);
+ const boost=i=>1+.07*(Math.min(10,Math.max(1,rank(i)))-1);
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  function cast(i,level,mp){const skill=necroSkills[i];if(!skill)return 0;const cost=Math.ceil(skill.mana*(ascension()===1?.8:1));if(level<skill.level||rank(i)<1||mp<cost||time<ready[i])return 0;
  if(i===0){const base=specialization()===0?3:2,count=base+(Math.random()<.03*passive(4)?1:0),cap=base*2;if(summons.filter(u=>!u.golem).length>=cap)return 0;const p=hero(),s=stats();for(let j=0;j<count&&summons.filter(u=>!u.golem).length<cap;j++){const a=(summons.length+j)*2.4;const unit={x:p.x+Math.cos(a)*45,y:p.y+Math.sin(a)*45,hp:s.health*.3,maxHp:s.health*.3,until:time+20*(1+.05*passive(3)),next:time+.4,angle:a,hitAt:-10,born:time,seed:j*1.7+summons.length};summons.push(unit);effect?.('summon',unit.x,unit.y)}}
