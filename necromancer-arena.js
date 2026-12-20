@@ -1,3 +1,4 @@
+import necromancerPortrait from './necromancer.js?v=1';
 import {createNecroSkills,necroSkills} from './necromancer-skills.js?v=3';
 import {necroProgress,necroSkillMenu} from './necromancer-progress.js?v=1';
 import {necroAscensionPanel} from './necromancer-ascension-ui.js?v=1';
@@ -13,14 +14,15 @@ import {incoming,attackingPose,warnings} from './melee.js?v=balance2';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=hud4';
 // Isolated arena scaffold; not registered until necromancer combat is connected.
 export default function create(portrait,state,nickname){
+ if(portrait)return necromancerPortrait(portrait);
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
 <header><div><small id="level">AshRealm</small><h1>Некромант</h1><div id="vitals"></div><div id="mana" aria-label="Мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
 <div id="wave"></div><div id="loot"></div><div id="notice"></div>
 <footer><span class="potionSlot" id="hpPotionSlot" title="Зелье здоровья · автоматически"><small></small></span><button id="skillUpgrade" type="button">Умения</button><button class="on" id="auto">Авто ✓</button>
-<button class="skill" style="--c:#78dfff"><b>ϟ</b>Молния<i></i><em></em></button>
-<button class="skill" style="--c:#ff8343"><b>☄</b>Метеоры<i></i><em></em></button>
-<button class="skill" style="--c: #78cfff"><b>❄</b>Стужа<i></i><em></em></button>
-<button class="skill" style="--c:#d6a5ff"><b>◷</b>Восстановление<i></i><em></em></button><button id="pause" aria-label="Пауза">Ⅱ</button><span class="potionSlot" id="mpPotionSlot" title="Зелье маны · автоматически"><small></small></span></footer>
+<button class="skill" style="--c:#78dfff"><b>ϟ</b>Призыв<i></i><em></em></button>
+<button class="skill" style="--c:#ff8343"><b>☄</b>Взрыв<i></i><em></em></button>
+<button class="skill" style="--c: #78cfff"><b>❄</b>Проклятие<i></i><em></em></button>
+<button class="skill" style="--c:#d6a5ff"><b>◷</b>Голем<i></i><em></em></button><button id="pause" aria-label="Пауза">Ⅱ</button><span class="potionSlot" id="mpPotionSlot" title="Зелье маны · автоматически"><small></small></span></footer>
 `;
  
 'use strict';
