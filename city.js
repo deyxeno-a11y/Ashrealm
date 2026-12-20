@@ -17,10 +17,10 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let raf,last=0,scale=1,ox=0,oy=0,camX=hero.x,camY=BH/2,width=1,height=1,ratio=1;
  let walking=false,face=1,motion=0,arrival=null,dialogue=null,stopped=false,metGuide=false;
  const classPrimary={
-  warrior:{name:'Сила',effects:'физическую атаку и урон умений'},
+  warrior:{name:'Сила',effects:'физическую атаку, урон умений и физическую защиту'},
   archer:{name:'Ловкость',effects:'физическую атаку, скорость атаки и шанс критического удара'},
-  mage:{name:'Интеллект',effects:'магическую атаку и урон умений'},
-  necromancer:{name:'Интеллект',effects:'магическую атаку и силу призванных существ'}
+  mage:{name:'Интеллект',effects:'магическую атаку, урон умений и сокращение отката'},
+  necromancer:{name:'Интеллект',effects:'магическую атаку, силу призванных существ и урон умений'}
  }[id]||{name:'Сила',effects:'боевые параметры'};
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
  let tutorialStep=0;
