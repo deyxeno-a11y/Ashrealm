@@ -12,7 +12,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const canvas=el('cityCanvas'),c=canvas.getContext('2d',{alpha:false});
  const sprite=document.createElement('canvas');sprite.width=420;sprite.height=380;
  const drawHero=classes[id](sprite);
- const guide={x:836,y:540},gate={x:890,y:361},alchemist={x:570,y:615};
+ const guide={x:836,y:540},gate={x:890,y:361},alchemist={x:390,y:605};
  const hero={x:836,y:700},target={...hero};
  let raf,last=0,scale=1,ox=0,oy=0,camX=hero.x,camY=BH/2,width=1,height=1,ratio=1;
  let walking=false,face=1,motion=0,arrival=null,dialogue=null,stopped=false,metGuide=false;
@@ -293,6 +293,39 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  oval(0,-59,12,15,'#bd9876');poly([-13,-60,-12,-72,0,-79,13,-71,15,-59,7,-65,-7,-65],'#d4d1ba','#4a5044');poly([-10,-55,-5,-51,0,-54,6,-51,11,-56,9,-44,0,-37,-9,-44],'#c7c6b5','#777c70');line([-9,-59,-2,-59,2,-59,9,-59],'#473b2b',1.5);oval(-5,-59,3,3,'#c6e8cb');oval(6,-59,3,3,'#c6e8cb');line([-10,-59,10,-59],'#b99857',.8);
  c.restore();labelAt(alchemist.x,alchemist.y-119,'Мерид','Алхимик','#bce6a2');
  }
+ // The two silent wardens flank the infernal portal; they are decorative NPCs.
+ const gateGuards=[{x:gate.x-153,y:gate.y+33,side:-1},{x:gate.x+153,y:gate.y+33,side:1}];
+ function drawGateGuard(t,g){
+  c.save();c.translate(g.x,g.y);c.scale(1.32,1.32);c.lineJoin='round';c.lineCap='round';
+  const dark='#111923',steel='#8797a4',edge='#263442',silver='#d4dce0',gold='#b38a52';
+  oval(0,1,26,7,'#0309109a');
+  c.translate(0,Math.sin(t*1.8+g.side)*.55);
+  // Long ceremonial halberd and its dark steel blade.
+  line([g.side*24,1,g.side*24,-106],dark,7);
+  line([g.side*24,1,g.side*24,-106],gold,2.6);
+  poly([g.side*24,-119,g.side*31,-103,g.side*24,-90,g.side*17,-103],silver,edge,2);
+  poly([g.side*24,-104,g.side*39,-99,g.side*33,-89,g.side*24,-94],steel,edge,1.6);
+  // Layered plate boots, armored skirt and breastplate.
+  poly([-19,-7,-11,-36,11,-36,19,-7,11,2,-11,2],dark,edge,2);
+  for(const x of [-12,12]){
+   poly([x-7,-15,x+5,-15,x+7,0,x-7,0],steel,edge,2);
+   poly([x-9,-1,x+7,-1,x+11,4,x-10,4],dark,gold,1);
+  }
+  poly([-25,-63,-18,-79,18,-79,25,-63,20,-27,0,-19,-20,-27],dark,steel,2.3);
+  poly([-17,-67,-11,-73,11,-73,17,-67,14,-37,0,-30,-14,-37],steel,edge,2);
+  poly([-7,-68,0,-73,7,-68,5,-40,0,-35,-5,-40],dark,gold,1.4);
+  poly([-29,-72,-17,-82,-8,-71,-13,-58,-25,-56],steel,edge,2);
+  poly([29,-72,17,-82,8,-71,13,-58,25,-56],steel,edge,2);
+  line([-24,-58,-21,-30],steel,11);line([24,-58,21,-30],steel,11);
+  oval(-21,-28,5,7,dark);oval(21,-28,5,7,dark);
+  // Fully enclosed angular helm with a glowing narrow visor.
+  poly([-16,-82,-18,-98,-9,-111,9,-111,18,-98,16,-82,0,-75],dark,steel,2.2);
+  poly([-11,-96,-6,-105,6,-105,11,-96,9,-86,-9,-86],steel,edge,1.5);
+  poly([-11,-95,0,-92,11,-95,8,-89,-8,-89],'#60d3c7',dark,1);
+  poly([-4,-113,0,-121,4,-113,4,-102,-4,-102],gold,edge,1);
+  c.restore();
+  labelAt(g.x,g.y-147,'Страж врат',null,'#c8d9e0');
+ }
  function drawPlayer(t){
   drawHero(t,false,{moving:walking,stride:motion});
   const k=.52+(hero.y-355)/455*.12,bob=walking?Math.sin(motion*2)*2.6:0;
@@ -351,7 +384,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    c.strokeStyle='#f6cf8690';c.lineWidth=1.7;c.beginPath();c.ellipse(target.x,target.y,18+Math.sin(t*6)*3,8,0,0,Math.PI*2);c.stroke();
   }
   labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
-  [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist}].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
+  [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   raf=requestAnimationFrame(draw)
  }
  canvas.addEventListener('pointerdown',click);
