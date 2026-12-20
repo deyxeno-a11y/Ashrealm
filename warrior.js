@@ -9,7 +9,7 @@ import {drawSealWarden} from './seal-warden-model.js?v=nova1';
 import {drawCorruptedKeeper} from './corrupted-keeper-model.js?v=1';
 import {drawCursedKnight} from './cursed-knight-model.js?v=1';
 import {drawAshGuard} from './ash-guard-model.js?v=2';
-import {drawTowerSecondFloor,drawTowerThirdFloor} from './tower-floor-art.js?v=3';
+import {drawTowerSecondFloor,drawTowerThirdFloor,towerHeroOrigin,towerArenaBounds} from './tower-floor-art.js?v=arena-center4';
 import {skillDetails} from './skill-catalog.js?v=1';
 import {refreshSkillAlert} from './skill-upgrade-alert.js?v=passive45';
 import {applyPassives,passiveBook,passivePanel} from './passives.js?v=passive45';
@@ -51,8 +51,8 @@ function rune(r,n,col){
 }
 const torches=[];
 function resize(){
- W=innerWidth;H=innerHeight;ratio=Math.min(devicePixelRatio||1,1.7,1900/Math.max(W,H));X=W/2;Y=H*(floor3()?495/650:.504);
- S=Math.min(W/750,H/680);if(W<H)S=Math.min(W/535,H/890);
+ W=innerWidth;H=innerHeight;ratio=Math.min(devicePixelRatio||1,1.7,1900/Math.max(W,H));X=W/2;
+ S=Math.min(W/750,H/680);if(W<H)S=Math.min(W/535,H/890);Y=towerHeroOrigin(H,S);
  canvas.width=bg.width=Math.round(W*ratio);canvas.height=bg.height=Math.round(H*ratio);
  c=bg.getContext('2d');c.setTransform(ratio*S,0,0,ratio*S,X*ratio,Y*ratio);
  const w=W/S,h=H/S;seed=234;torches.length=0;
@@ -99,7 +99,7 @@ function spawn(boss=false,initial=false){
  const variant=boss?enemyLevel:type===featured?enemyLevel:1+Math.floor(R(enemyLevel));
  const healthFactor={corruptedkeeper:1.28,cursedknight:1.12,ashguard:1.65,hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
  const hp=floor3()?Math.round(125*healthFactor):firstFloor?Math.round((boss?420:70)* (boss?1:Math.min(1.65,healthFactor))):secondFloor?Math.round(100*Math.min(1.4,healthFactor)):(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
- mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({corruptedkeeper:57,cursedknight:105,ashguard:49,hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
+ mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({corruptedkeeper:57,cursedknight:105,ashguard:49,hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)});towerMobBounds(mobs[mobs.length-1]);
 }
 let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[6,15,18,35];
 function start(clear=false){
@@ -220,7 +220,7 @@ function fight(dt){
  action={i,t:time,d:i<0?statsNow().windup:(i===0?1.02:.73)/statsNow().speed,hits:0}
 }
 function boundHero(){
- if(floor3()){hero.x=clamp(hero.x,-W/S*.5+12,W/S*.5-12);hero.y=clamp(hero.y,(H*350/650-Y)/S,(H*.97-Y)/S);return;}
+ if(towerArenaBounds(hero,W,H,S,Y,true))return;
  const mx=W/S*.5-66,my=H/S*.5-Math.min(135,H/S*.22);
  hero.x=clamp(hero.x,-mx,mx);hero.y=clamp(hero.y,-my,my)
 }
@@ -236,7 +236,7 @@ function receive(){
   for(const m of mobs)m.swing=null
  }
 }
-function floor3Bounds(o){if(!floor3())return;const mx=Math.max(0,W/S*.5-36);o.x=clamp(o.x,-mx,mx);o.y=clamp(o.y,(H*.56-Y)/S,(H*.91-Y)/S);}
+function towerMobBounds(o){towerArenaBounds(o,W,H,S,Y,false);}
 function step(dt){if(pendingAscension())return;
  time+=dt;shake*=Math.exp(-dt*10);boundHero();
  if(revive){
@@ -258,12 +258,12 @@ function step(dt){if(pendingAscension())return;
 
  if(!left&&!mobs.length&&!['1','2','3'].includes(document.documentElement.dataset.ashTowerFloor)){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
  for(const m of mobs){
-  if(m.swing){if(floor3()){const mx=Math.max(0,W/S*.5-66),my=Math.max(0,H/S*.5-Math.min(135,H/S*.22));m.x=clamp(m.x,-mx,mx);m.y=clamp(m.y,-my,my);}continue;}
+  if(m.swing){towerMobBounds(m);continue;}
   const d=dist(m,hero),a=Math.atan2(hero.y-m.y,hero.x-m.x);
   const speed=clamp((d-(floor3()&&m.type==='cultist'?170:m.boss?60:49))*4,-65,m.v*1.85);
   const side=14*Math.sin(time*2+m.phase);
   m.x+=dt*(speed*Math.cos(a)-side*Math.sin(a));m.y+=dt*(speed*Math.sin(a)+side*Math.cos(a));
-  if(floor3()){const mx=Math.max(0,W/S*.5-66),my=Math.max(0,H/S*.5-Math.min(135,H/S*.22));m.x=clamp(m.x,-mx,mx);m.y=clamp(m.y,-my,my);}
+  towerMobBounds(m);
  }
  for(let i=0;i<mobs.length;i++)for(let j=0;j<i;j++){
   const m=mobs[i],n=mobs[j],d=dist(m,n),gap=m.boss||n.boss?49:28;
@@ -280,7 +280,7 @@ function step(dt){if(pendingAscension())return;
   if(!hp){revive=time+5;document.getElementById('sheet')?.close();deathMenu(5,wave);action=null;queue.length=0;streak=0;lastKill=-10;for(const mob of mobs)mob.swing=null}
  },()=>{shake=Math.max(shake,11);});
  receive();
- for(const m of mobs)floor3Bounds(m);
+ for(const m of mobs)towerMobBounds(m);
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
  sparks=sparks.filter(p=>p.l>0);
