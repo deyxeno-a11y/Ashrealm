@@ -1,3 +1,4 @@
+import {drawSealWarden} from './seal-warden-model.js?v=1';
 import {drawCorruptedKeeper} from './corrupted-keeper-model.js?v=1';
 import {drawCursedKnight} from './cursed-knight-model.js?v=1';
 import {drawAshGuard} from './ash-guard-model.js?v=2';
@@ -205,8 +206,17 @@ function step(dt){if(pendingAscension())return;
   $('notice').textContent='';banner=0;start();return
  }
  const vit=statsNow();mp=Math.min(vit.mana,mp+dt*vit.mana*.025);if(hp>0&&hp<=vit.health*.8&&time>=hpPotAt&&usePotion(nickname,'archer',loadout,'hpPotion')){hp=Math.min(vit.health,hp+Math.round(vit.health*.25));hpPotAt=time+8}if(mp<=vit.mana*.8&&time>=mpPotAt&&usePotion(nickname,'archer',loadout,'mpPotion')){mp=Math.min(vit.mana,mp+vit.mana*.30);mpPotAt=time+8}
+ if(document.documentElement.dataset.ashTowerFloor==='2'&&document.documentElement.dataset.ashTowerBoss==='summon'){
+  mobs.length=0;left=0;nextWave=0;
+  const hpBoss=Math.max(900,statsNow().health*3.5);
+  mobs.push({x:0,y:-150,hp:hpBoss,max:hpBoss,boss:true,type:'sealwarden',variant:level,phase:R(tau),v:33,flash:0,spawnTime:time,teleportAt:time+8,summonAt:time+9});
+  document.documentElement.dataset.ashTowerBoss='fighting';say('Страж Печати пробудился!');
+ }
+ if(document.documentElement.dataset.ashTowerFloor!=='2'||document.documentElement.dataset.ashTowerBoss!=='fighting'){
  if(left&&time>=spawnAt&&mobs.length<(level<10?8:16)){spawn();left--;spawnAt=time+(level<10?.65:.45)}
- if(!left&&!mobs.length){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
+ }
+
+ if(!left&&!mobs.length&&!(document.documentElement.dataset.ashTowerFloor==='2'&&document.documentElement.dataset.ashTowerBoss==='fighting')){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
  for(const m of mobs){
  if(m.swing)continue;const d=dist(m),v=(d>(m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
  m.x-=v*Math.cos(a)+dt*side*Math.sin(a);m.y-=v*Math.sin(a)-dt*side*Math.cos(a)
@@ -226,6 +236,7 @@ function step(dt){if(pendingAscension())return;
  drops=drops.filter(d=>!d.dead)
 }
 function demon(m){
+ if(m.type==='sealwarden'){drawSealWarden(c,m,time);return;}
  if(m.type==='ashguard'){drawAshGuard(c,m,time);return;}
  if(m.type==='cursedknight'){drawCursedKnight(c,m,time);return;}
  if(m.type==='corruptedkeeper'){drawCorruptedKeeper(c,m,time);return;}
