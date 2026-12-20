@@ -23,7 +23,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const marketLessonKey='ash.market.lesson.v1.'+encodeURIComponent(nickname)+'-'+id;
  const marketLessonDone=()=>localStorage.getItem(marketLessonKey)==='complete';
  const marketLessonStage=()=>localStorage.getItem(marketLessonKey)||'new';
- const storyFinished=()=>tutorialStep===14&&localStorage.getItem(chapterFinalKey)==='complete';
+ const storyFinished=()=>tutorialStep>=16&&localStorage.getItem(tutorialKey+'.chapter6.final')==='complete';
  function grantAlchemyQuestItems(){
   const key='ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id;
   if(localStorage.getItem(key))return false;
@@ -148,7 +148,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
  cityAlertTimer=setInterval(()=>{try{updateCityAlerts()}catch(error){console.warn('City alerts:',error)}},1300);
- try{tutorialStep=Math.max(0,Math.min(14,Number(localStorage.getItem(tutorialKey))||0))}catch{}
+ try{tutorialStep=Math.max(0,Math.min(16,Number(localStorage.getItem(tutorialKey))||0))}catch{}
  const tutorialObjectives=[
   'Обучение · поговори с Элирой',
   'Обучение · открой характеристики героя',
@@ -164,7 +164,9 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Глава IV · поговори с алхимиком',
   'Глава IV · возвращайся к Элире',
   'Глава V · исследуй первый этаж Башни',
-  'Глава V · расследуй следы Печати и познакомься с рынком'
+  'Глава V · расследуй следы Печати',
+  'Глава VI · познакомься с рынком Риана',
+  'Глава VI · узнай у Сайры о пропавших караванах'
  ];
  const questIcons={
   scroll:'<path d="M8 5h13v19H8q-4 0-4-4V9q0-4 4-4zm0 0q-4 0-4 4t4 4h13M9 17h8m-8 4h6"/>',
@@ -182,8 +184,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   wrap.innerHTML='<svg width="'+Math.round(size*.76)+'" height="'+Math.round(size*.76)+'" viewBox="0 0 32 32" fill="none" stroke="#edcf91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(questIcons[type]||questIcons.scroll)+'</svg>';
   return wrap;
  }
- const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done','scroll','done'];
- const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти инструктаж у стража','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке'];
+ const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done','scroll','done','bag','scroll'];
+ const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти инструктаж у стража','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке','Познакомиться с рынком Риана','Узнать о пропавших караванах'];
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
   if(storyFinished())return null;
@@ -191,13 +193,15 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(tutorialStep===3)return [archivist,'archivist'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
-  if(tutorialStep===14)return localStorage.getItem(tutorialKey+'.chapter5')!=='complete'?[archivist,'archivist']:marketLessonDone()?[guide,'guide']:[merchant,'merchant'];
+  if(tutorialStep===14)return [guide,'guide'];
+  if(tutorialStep===15)return marketLessonStage()==='practice'?null:[merchant,'merchant'];
+  if(tutorialStep===16)return [archivist,'archivist'];
   if(tutorialStep===4)return [gateGuards[0], 'guardLeft'];
   return null;
  }
  function updateQuestTracker(){
   if(storyFinished()){el('cityQuestTrack').hidden=true;el('cityQuestTrack').style.display='none';el('cityObjective').style.display='none';autoPath=false;autoQuest=false;return}
-  el('cityQuestShort').textContent=tutorialStep===14&&localStorage.getItem(tutorialKey+'.chapter5')==='complete'&&!marketLessonDone()?(marketLessonStage()==='practice'?'Рынок · рассчитай цену предмета':marketLessonStage()==='priced'?'Рынок · вернись к Риану':'Сюжет · поручение торговца Риана'):shortQuests[tutorialStep]||'Сюжетное задание';
+  el('cityQuestShort').textContent=tutorialStep===15&&!marketLessonDone()?(marketLessonStage()==='practice'?'Рынок · рассчитай цену предмета':marketLessonStage()==='priced'?'Рынок · вернись к Риану':'Сюжет · поручение торговца Риана'):shortQuests[tutorialStep]||'Сюжетное задание';
   el('cityQuestProgress').textContent=(tutorialStep+1)+' / '+tutorialObjectives.length;
   el('cityQuestRoute').textContent=questDestination()?'Нажми для пути к цели →':'Нажми для открытия меню →';
   for(const [key,enabled] of [['cityAutoPath',autoPath],['cityAutoQuest',autoQuest]])el(key).setAttribute('aria-pressed',String(enabled));
@@ -208,7 +212,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(destination){approach(...destination);return}
   if(tutorialStep===1)el('cityDetails').click();
   else if(tutorialStep===2)el('cityBag').click();
-  else if(tutorialStep===14&&marketLessonStage()==='practice')openMarket();
+  else if(tutorialStep===15&&marketLessonStage()==='practice')openMarket();
   else if([6,7,9].includes(tutorialStep))openCitySkills();
  }
  el('cityQuestTrack').onclick=()=>navigateQuest();
@@ -327,17 +331,20 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   el('trialChain')?.remove();
   if(kind==='merchant'){
    el('cityDialogName').textContent='Риан · Хранитель торговых рядов';
-   if(tutorialStep===14&&localStorage.getItem(tutorialKey+'.chapter5')==='complete'&&marketLessonStage()==='priced'){
+   if(tutorialStep===15&&marketLessonStage()==='priced'){
     el('cityDialogText').textContent='Отличная работа! Ты рассчитал цену, сбор за размещение и будущую выручку. Помни: даже обычная добыча может оказаться нужной другому хранителю. Пока торговые пути между героями закрыты, но ты уже знаешь правила рынка. Теперь отправляйся к Сайре — ей нужны сведения о старых караванах.';
     el('cityDialogAction').textContent='Завершить поручение';
-    el('cityDialogAction').onclick=()=>{localStorage.setItem(marketLessonKey,'complete');updateQuestTracker();showQuestCompletion('Поручение Риана выполнено. Ты изучил торговлю добычей за золото.',()=>approach(archivist,'archivist'))};
+    el('cityDialogAction').onclick=()=>{localStorage.setItem(marketLessonKey,'complete');advanceTutorial(16);showQuestCompletion('Поручение Риана выполнено. Теперь Сайра расскажет о пропавших караванах.',()=>approach(archivist,'archivist'))};
    }else{
     const lines=['Слушай внимательно, хранитель. После Затмения караваны исчезли, а наши склады опустели. Теперь Эшгард живёт тем, что приносят из опасных земель такие, как ты.','Каждый добытый меч, доспех или материал может пригодиться другому герою. На рынке можно будет выставить находку за золото и получить выручку, когда её купят.','За размещение берут 2% цены золотом, а после продажи — ещё 5%. Покупатель видит предмет и его стоимость. Твоя задача: открыть рынок, выбрать добычу и рассчитать цену. Ничего продавать по-настоящему пока не придётся.'];
-    let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{closeDialogue();if(tutorialStep===14&&localStorage.getItem(tutorialKey+'.chapter5')==='complete'&&!marketLessonDone()){localStorage.setItem(marketLessonKey,'practice');updateQuestTracker()}openMarket()}}};next();
+    let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{closeDialogue();if(tutorialStep===15&&!marketLessonDone()){localStorage.setItem(marketLessonKey,'practice');updateQuestTracker()}openMarket()}}};next();
    }
   }else if((kind==='guardLeft'||kind==='guardRight')&&tutorialStep===4){
    el('cityDialogName').textContent='Страж Врат · Наставник новобранцев';
    const lines=['Стой, новобранец. Врата Башни запечатаны. До первого похода каждый хранитель проходит инструктаж.','Внутри Башни нельзя полагаться только на силу. Следи за здоровьем, применяй способности вовремя и проверяй экипировку после каждого сражения.','Впереди тебя ждёт подготовка у Элиры, изучение умений и алхимия. Только после её разрешения мы снимем печать с Врат.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить инструктаж':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{advanceTutorial(5);showQuestCompletion('Инструктаж пройден. Башня остаётся закрытой до разрешения Элиры.',()=>approach(guide,'guide'))}}};next();
+  }else if(kind==='archivist'&&tutorialStep===16){
+   el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
+   const lines=['Риан отправил тебя ко мне? Пропавшие караваны перевозили не только припасы. Один из них вёз ящик с печатью старого ордена.','В последней записи караванщик упоминает пепельную руну — такую же, как та, что ты нашёл в Башне. Похоже, исчезновения связаны.','Я отмечу последний известный путь каравана. Пока это только след, но теперь у нас есть направление для следующей главы.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить главу VI':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{localStorage.setItem(tutorialKey+'.chapter6.final','complete');closeDialogue();tutorialObjective();showQuestCompletion('Глава VI завершена. Сайра обнаружила след пропавшего каравана.',()=>{})}}};next();
   }else if(kind==='archivist'&&tutorialStep===14){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
    const lines=['Ты вернулся с первого этажа Башни? На найденных следах проступает древняя руна. Теперь я могу прочесть повреждённые строки. Вчера из-под выцветших строк хроники проступила новая запись. Печать не просто раскололи — её осколки кто-то намеренно рассеял за Вратами.','Я смогла разобрать только три слова: «Пепел помнит имя». Внизу — знак хранителей, но его перечёркивает чужая руна. Это похоже на предупреждение, оставленное до Затмения.','Возьми расшифровку и отнеси Элире. Не спеши за Врата: прежде нам нужно понять, кто оставил эту метку.'];
@@ -432,7 +439,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    }else if(tutorialStep===14){
     el('cityDialogText').textContent='«Пепел помнит имя»… Так говорили хранители перед падением Печати. Значит, кто-то заранее знал о расколе. Мы не отправим тебя в разлом вслепую. Я соберу сведения о перечёркнутой руне, а ты пока укрепляй снаряжение и изучай испытания. Следующая часть истории откроет путь к поиску осколков.';
     el('cityDialogAction').textContent='Завершить главу V';
-    el('cityDialogAction').onclick=()=>{const done=storyFinished();try{localStorage.setItem(tutorialKey+'.chapter5','complete');localStorage.setItem(chapterFinalKey,'complete')}catch{}closeDialogue();tutorialObjective();if(!done)showQuestCompletion('Глава V завершена. Расшифровка передана Элире. Все задания главы выполнены.',()=>{})};
+    el('cityDialogAction').onclick=()=>{const done=localStorage.getItem(chapterFinalKey)==='complete';try{localStorage.setItem(tutorialKey+'.chapter5','complete');localStorage.setItem(chapterFinalKey,'complete')}catch{}closeDialogue();if(tutorialStep===14)advanceTutorial(15);if(!done)showQuestCompletion('Глава V завершена. Следующее задание — познакомиться с рынком Риана.',()=>approach(merchant,'merchant'))};
    }else{
     el('cityDialogText').textContent='С возвращением, '+nickname+'. Врата испытаний ждут тебя. Помни: после боя проверяй экипировку, улучшай умения и распределяй характеристики.';
     el('cityDialogAction').textContent='К порталу ›';
@@ -494,7 +501,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    const approve=document.createElement('button');approve.textContent='Подтвердить учебное выставление';approve.style.cssText='padding:12px;background:#527455;color:#fff;border:1px solid #b4ce91;border-radius:8px;font-size:15px';
    approve.onclick=()=>{
     const p=Number(field.value);if(!Number.isSafeInteger(p)||p<10){calculate();return}
-    const inQuest=tutorialStep===14&&!marketLessonDone();
+    const inQuest=tutorialStep===15&&!marketLessonDone();
     if(inQuest){localStorage.setItem(marketLessonKey,'priced');updateQuestTracker()}
     d.close();
     if(inQuest)showQuestCompletion('Учебное выставление подтверждено. Реальные предметы и золото не списаны. Вернись к Риану за следующим заданием.',()=>approach(merchant,'merchant'));
