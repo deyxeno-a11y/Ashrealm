@@ -48,8 +48,8 @@ export function showSpecialization(id,onChoose){
   const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
   b.style.cssText='position:static;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:190px;white-space:normal;text-align:center;padding:12px 9px;border:1px solid #625f68;border-radius:10px;background:radial-gradient(ellipse at 50% 20%,'+data.color+'24,#171c27 75%);color:#f2e4ce;cursor:pointer';
   const name=document.createElement('strong');name.style.cssText='font:bold 17px Georgia;color:'+data.color;name.textContent=data.name;
-  const label=document.createElement('span');label.style.cssText='font-size:11px;color:#e8d1a1';label.textContent=data.label;
-  const desc=document.createElement('small');desc.style.cssText='font-size:12px;line-height:1.45;color:#ded9d6';desc.textContent=data.desc;
+  const label=document.createElement('span');label.style.cssText='font-size:11px;color:#e8d1a1;letter-spacing:0;text-transform:none';label.textContent=data.label;
+  const desc=document.createElement('small');desc.style.cssText='font-size:12px;line-height:1.45;color:#ded9d6;letter-spacing:0;text-transform:none';desc.textContent=data.desc;
   b.append(specializationIcon(id,i,92),name,label,desc);group.append(b);
   b.onclick=()=>{chosen=i;for(const item of group.children){const active=item===b;item.setAttribute('aria-pressed',String(active));item.style.borderColor=active?data.color:'#625f68';item.style.boxShadow=active?'0 0 18px '+data.color+'44':'none'}confirm.disabled=false;status.textContent='Выбрано: '+data.name+'. Выбор нельзя изменить.';confirm.scrollIntoView({block:'nearest'})}
  });
