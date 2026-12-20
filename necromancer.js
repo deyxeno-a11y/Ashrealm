@@ -88,9 +88,12 @@ export default function necromancer(canvas){
    // The off hand reaches across to steady the staff during a spell.
    const reach=Math.min(1,(casting-.18)*1.65);
    c.save();c.globalAlpha=reach;
-   line([[-49,-132],[-24,-113],[16,-97]],'#18251f',15);
-   line([[-49,-132],[-24,-113],[16,-97]],'#748b73',5);
-   path([[9,-105],[24,-106],[29,-97],[19,-88],[9,-92]],'#c7d0bc','#5e7763');
+   const angle=-.08+swing*.62+Math.sin(t*10)*stride*.07;
+   const gripX=43-15*Math.cos(angle)-58*Math.sin(angle);
+   const gripY=-153-15*Math.sin(angle)+58*Math.cos(angle);
+   line([[-49,-132],[-20,-113],[gripX-5,gripY-10]],'#18251f',15);
+   line([[-49,-132],[-20,-113],[gripX-5,gripY-10]],'#748b73',5);
+   path([[gripX-13,gripY-17],[gripX+3,gripY-17],[gripX+8,gripY-7],[gripX-1,gripY+2],[gripX-14,gripY-5]],'#c7d0bc','#5e7763');
    c.restore()
   };
   if(combat&&casting>.05){glow(0,-177,36*casting,'#85ffc266')}
