@@ -1,3 +1,6 @@
+import {skillDetails} from './skill-catalog.js?v=1';
+import {skillArt} from './skill-art.js?v=2';
+import {necroSkillIcon} from './necromancer-skill-art.js?v=1';
 import {gear,gearStats} from './equipment.js?v=24';
 import {openAlchemy} from './alchemy.js?v=5';
 import {goldAmount} from './currency.js?v=1';
@@ -26,20 +29,47 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const skillStorageKey='ash.skills.v1.'+String(nickname).toLowerCase()+'.'+id;
  function starterSkillData(){let d={ranks:[0,0,0,0],books:[0,0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillStorageKey)||'null');if(saved&&typeof saved==='object')d={...d,...saved}}catch{}return d}
  function openCitySkills(){
-  const existing=el('citySkillDialog');if(existing){existing.remove()}
-  const d=document.createElement('dialog');d.id='citySkillDialog';d.style.cssText='width:min(420px,92vw);max-height:85dvh;overflow:auto;padding:22px;background:linear-gradient(145deg,#263445,#101924);color:#f0e0bd;border:1px solid #bd985b;border-radius:12px;box-shadow:0 18px 65px #000b';
-  const h=document.createElement('h2');h.textContent='Умения · '+label;h.style.cssText='font:26px Georgia;margin:0 0 12px;color:#f4d49a';
-  const info=document.createElement('p');info.style.cssText='line-height:1.6;color:#c9d2d4';
-  const action=document.createElement('button');action.type='button';action.className='city-primary';action.style.cssText='min-height:42px;margin:12px 8px 0 0';
-  const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.style.cssText='min-height:42px;padding:9px 15px';close.onclick=()=>d.close();
-  const render=()=>{const data=starterSkillData(),rank=Number(data.ranks?.[0])||0;
-   info.textContent=starterNames[id]+' · '+(rank?'Изучено · ранг '+rank:'Не изучено')+'. '+(rank?'Умение доступно в бою.':'Первый навык открывается после испытания Врат и разговора с Элирой.');
-   if(tutorialStep<6&&!rank){action.textContent='Сначала пройди испытание';action.disabled=true}
-   else if(rank){action.textContent='Умение изучено';action.disabled=true}
-   else{action.textContent='Изучить первое умение';action.disabled=false}
+  el('citySkillDialog')?.remove();
+  const d=document.createElement('dialog');d.id='citySkillDialog';
+  d.style.cssText='width:min(540px,94vw);max-height:86dvh;overflow:auto;padding:20px;background:linear-gradient(145deg,#263445,#101924);color:#f0e0bd;border:1px solid #bd985b;border-radius:12px;box-shadow:0 18px 65px #000b';
+  const h=document.createElement('h2');h.textContent='Умения · '+label;h.style.cssText='font:26px Georgia;margin:0 0 8px;color:#f4d49a';
+  const intro=document.createElement('p');intro.textContent='Изучай способности, чтобы использовать их в испытаниях. Недоступные умения можно посмотреть заранее.';intro.style.cssText='color:#bdc9d0;line-height:1.5;font-size:13px';
+  const list=document.createElement('div');
+  const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.style.cssText='min-height:44px;padding:10px 18px;margin-top:15px';close.onclick=()=>d.close();
+  const render=()=>{
+   list.replaceChildren();
+   const data=starterSkillData(),ranks=data.ranks||[];
+   for(let i=0;i<4;i++){
+    const [name,description,category]=skillDetails(id,i),rank=Number(ranks[i])||0;
+    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #8f825744';
+    const icon=id==='necromancer'?necroSkillIcon(i):skillArt(id,i,'#cba8ff');
+    icon.style.cssText='width:54px;height:54px;flex:0 0 54px;border:1px solid #bc995c;border-radius:8px;background:#172331';
+    const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+    const title=document.createElement('strong');title.textContent=name+' · '+(rank?'Ранг '+rank:'Не изучено');title.style.color='#f2d49b';
+    const desc=document.createElement('div');desc.textContent=description;desc.style.cssText='font-size:13px;line-height:1.5;color:#d0d9db;margin:5px 0';
+    const tag=document.createElement('small');tag.textContent=category;tag.style.color='#bba67c';
+    info.append(title,desc,tag);
+    row.append(icon,info);
+    if(i===0){
+     const action=document.createElement('button');action.type='button';action.className='city-primary';action.style.cssText='padding:9px;min-height:42px;flex:none;font-size:12px';
+     action.textContent=rank?'Изучено':tutorialStep<6?'После испытания':'Изучить';
+     action.disabled=!!rank||tutorialStep<6;
+     action.onclick=()=>{
+      const updated=starterSkillData();updated.ranks=Array.isArray(updated.ranks)?updated.ranks:[0,0,0,0];
+      if(updated.ranks[0]>0||tutorialStep<6)return;
+      updated.ranks[0]=1;try{localStorage.setItem(skillStorageKey,JSON.stringify(updated))}catch{}
+      if(tutorialStep===6)advanceTutorial(7);
+      if(tutorialStep===7)advanceTutorial(8);
+      render();tutorialObjective();
+     };
+     row.append(action);
+    }
+    list.append(row);
+   }
   };
-  action.onclick=()=>{if(tutorialStep<6)return;const data=starterSkillData();if(Number(data.ranks?.[0])>0)return;data.ranks=Array.isArray(data.ranks)?data.ranks:[0,0,0,0];data.ranks[0]=1;try{localStorage.setItem(skillStorageKey,JSON.stringify(data))}catch{}if(tutorialStep===6)advanceTutorial(7);if(tutorialStep===7)advanceTutorial(8);render();tutorialObjective()};
-  d.append(h,info,action,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});render();d.showModal();
+  d.append(h,intro,list,close);document.body.append(d);
+  d.addEventListener('close',()=>d.remove(),{once:true});
+  render();d.showModal();
   if(tutorialStep===6)advanceTutorial(7);
  }
  el('citySkills').onclick=openCitySkills;
