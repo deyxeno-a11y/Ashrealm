@@ -200,7 +200,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(storyFinished())return null;
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
   if(tutorialStep===3)return [archivist,'archivist'];
-  if(tutorialStep===11)return [guide,'guide'];
+  if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
   if(tutorialStep===14)return [guide,'guide'];
   if(tutorialStep===15)return marketLessonStage()==='practice'?null:[merchant,'merchant'];
@@ -593,6 +593,12 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
  }
  function oval(x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
+ function questMarker(npc,kind,height,t){
+  const destination=questDestination();
+  if(!destination||destination[1]!==kind)return;
+  const x=npc.x,y=npc.y-height-25+Math.sin(t*3)*4;
+  poly([x,y-13,x+9,y,x,y+13,x-9,y],'#ffe29c','#956a36',1.7);
+ }
  function labelAt(x,y,name,sub,color){
   c.save();c.textAlign='center';c.lineJoin='round';c.font='600 10px system-ui';c.strokeStyle='#071019';c.lineWidth=2.5;c.strokeText(name,x,y);c.fillStyle=color;c.fillText(name,x,y);
   if(sub){c.font='8px system-ui';c.lineWidth=2;c.strokeText(sub,x,y+11);c.fillStyle='#e9e1c7';c.fillText(sub,x,y+11)}
@@ -630,8 +636,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   line([2,-52,4,-51,2,-50],'#b18c75',1);line([-1,-48,4,-48],'#81655c',1.4);
   line([-15,-62,-9,-72,1,-77,11,-71,16,-60],gold,1.6);
   c.restore();
-  const bob=Math.sin(t*3)*4;
-  if(!metGuide){poly([guide.x,guide.y-157+bob,guide.x+9,guide.y-144+bob,guide.x,guide.y-131+bob,guide.x-9,guide.y-144+bob],'#ffe29c','#956a36',1.7)}
+  questMarker(guide,'guide',119,t);
   labelAt(guide.x,guide.y-119,'Элира','Хранительница','#f4dca2');
  }
  function drawAlchemist(t){
@@ -647,7 +652,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  glow(34,-48,15,'#7afca955');poly([30,-57,37,-57,37,-51,43,-42,39,-37,29,-37,25,-42,30,-51],'#72cfa6','#d1f6d6',1);line([29,-43,39,-43],'#d7ff9d',2);line([29,-58,38,-58],'#d9b98b',3);
  for(let j=0;j<3;j++)oval(34+Math.sin(t*2+j)*3,-46-((t*8+j*5)%15),1.2,1.2,'#d6ffbd');
  oval(0,-59,12,15,'#bd9876');poly([-13,-60,-12,-72,0,-79,13,-71,15,-59,7,-65,-7,-65],'#d4d1ba','#4a5044');poly([-10,-55,-5,-51,0,-54,6,-51,11,-56,9,-44,0,-37,-9,-44],'#c7c6b5','#777c70');line([-9,-59,-2,-59,2,-59,9,-59],'#473b2b',1.5);oval(-5,-59,3,3,'#c6e8cb');oval(6,-59,3,3,'#c6e8cb');line([-10,-59,10,-59],'#b99857',.8);
- c.restore();labelAt(alchemist.x,alchemist.y-119,'Мерид','Алхимик','#bce6a2');
+ c.restore();questMarker(alchemist,'alchemist',119,t);labelAt(alchemist.x,alchemist.y-119,'Мерид','Алхимик','#bce6a2');
  }
  function drawArchivist(t){
   c.save();c.translate(archivist.x,archivist.y);c.scale(1.15,1.15);c.translate(0,Math.sin(t*1.7)*1.2);
@@ -659,7 +664,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   line([-8,-84,-3,-84], '#342d38',1.5);line([3,-84,8,-84],'#342d38',1.5);
   poly([17,-51,39,-59,48,-24,24,-19],'#e0caa0','#69573f',1.5);
   line([29,-51,37,-29],'#89653b',2);
-  c.restore();labelAt(archivist.x,archivist.y-124,'Сайра','Летописец','#e6d0f3');
+  c.restore();questMarker(archivist,'archivist',124,t);labelAt(archivist.x,archivist.y-124,'Сайра','Летописец','#e6d0f3');
  }
  // The two silent wardens flank the infernal portal; they are decorative NPCs.
  const gateGuards=[{x:gate.x-155,y:gate.y+13,side:-1},{x:gate.x+155,y:gate.y+13,side:1}];
@@ -699,7 +704,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   line([-7,-88,-3,-88],ink,1.5);line([3,-88,7,-88],ink,1.5);
   line([-3,-80,3,-80],shadow,1.5);
   c.restore();
-  labelAt(g.x,g.y-119,'Страж врат',null,'#c8d9e0');
+  questMarker(g,g.side===-1?'guardLeft':'guardRight',119,t);labelAt(g.x,g.y-119,'Страж врат',null,'#c8d9e0');
  }
  function drawPlayer(t){
   drawHero(t,false,{moving:walking,stride:motion});
@@ -798,7 +803,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   poly([-15,-112,-8,-124,8,-124,15,-112,10,-107,-10,-107],'#3a4a4d','#1b2b35',2);
   poly([-32,-111,-20,-117,20,-117,32,-111,24,-105,-24,-105],'#344c50','#c3a36b',2);
   poly([-3,-123,3,-123,6,-115,-6,-115],'#c39b56','#71512f',1);
-  c.restore();labelAt(merchant.x,merchant.y-145,'Риан · Торговец',null,'#f2cf91');
+  c.restore();questMarker(merchant,'merchant',145,t);labelAt(merchant.x,merchant.y-145,'Риан · Торговец',null,'#f2cf91');
   c.save();c.translate(asterion.x,asterion.y+Math.sin(t*1.25)*1.3);c.scale(.72,.72);c.lineJoin='round';c.lineCap='round';
   const pulse=.5+.5*Math.sin(t*2.4),flutter=Math.sin(t*1.7)*3;
   oval(0,3,37,10,'#030b16b0');
@@ -849,7 +854,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   poly([-19,-115,-21,-131,-10,-142,10,-142,21,-131,19,-115,14,-123,0,-130,-14,-123],'#3a4057','#141e2e',2.5);
   poly([-8,-140,-2,-152,5,-143,11,-149,9,-133,-9,-133],'#b9a477','#4d4851',1.5);
   line([-18,-127,-13,-133],'#8993a1',2);line([13,-133,18,-127],'#8993a1',2);
-  c.restore();labelAt(asterion.x,asterion.y-131,'Астерион · Смотритель',null,'#d7d0ba');
+  c.restore();questMarker(asterion,'asterion',131,t);labelAt(asterion.x,asterion.y-131,'Астерион · Смотритель',null,'#d7d0ba');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},...(alchemyUnlocked()?[{y:alchemist.y,draw:drawAlchemist}]:[]),{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
