@@ -43,18 +43,39 @@ export function openAlchemy(nick,id){
   for(const a of visible){const active=chosen.includes(a.uid),b=tile(a,active);b.disabled=!active&&chosen.length>=6;b.onclick=()=>{if(active)chosen=chosen.filter(uid=>uid!==a.uid);else if(chosen.length<6)chosen.push(a.uid);render()};inventory.append(b)}
   inventory.scrollTop=top;empty.textContent=visible.length?'':'Нет доступных предметов этой редкости.';
  }
+
+ const fxStyle=document.createElement('style');
+ fxStyle.textContent=`@keyframes ashAlchemyOrbit{0%{transform:translate(var(--sx),var(--sy)) rotate(0deg) scale(1);opacity:1}55%{opacity:1;filter:brightness(1.7)}100%{transform:translate(-50%,-50%) rotate(620deg) scale(.07);opacity:0}}@keyframes ashAlchemyCore{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}35%{opacity:1}75%{transform:translate(-50%,-50%) scale(1.4);opacity:1}100%{transform:translate(-50%,-50%) scale(.1);opacity:0}}@keyframes ashAlchemyFlash{0%,35%{opacity:0}52%{opacity:.96}100%{opacity:0}}@keyframes ashAlchemyReveal{0%{opacity:0;transform:translateY(24px) scale(.55);filter:brightness(3)}65%{opacity:1;transform:translateY(-7px) scale(1.09);filter:brightness(1.8)}100%{opacity:1;transform:none;filter:none}}.ashAlchemyCinematic{position:fixed;inset:0;z-index:25000;background:#050c16e8;display:grid;place-items:center;overflow:hidden;pointer-events:auto}.ashAlchemyStage{position:relative;width:min(420px,90vw);height:min(420px,75vh);border:1px solid #a28d584d;border-radius:50%;background:radial-gradient(circle,#6a5a3a5e 0%,#14283988 34%,transparent 70%);box-shadow:0 0 95px #c7a16633,inset 0 0 60px #c6a56e33}.ashAlchemySacrifice{position:absolute;left:50%;top:50%;width:65px;height:65px;display:grid;place-items:center;border:2px solid #d9b779;border-radius:11px;background:#162432;box-shadow:0 0 20px #e8c06e66;animation:ashAlchemyOrbit 1.8s cubic-bezier(.38,.01,.8,.6) both}.ashAlchemySacrifice canvas,.ashAlchemyPrize canvas{width:100%!important;height:100%!important;object-fit:contain}.ashAlchemyCore{position:absolute;left:50%;top:50%;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#fffbe3,#f6d67d 18%,#ac65d1 48%,transparent 72%);filter:blur(8px);animation:ashAlchemyCore 2.3s ease both}.ashAlchemyFlash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#ffe7a0 23%,#b88cff66 48%,transparent 75%);animation:ashAlchemyFlash 1.9s ease 1.15s both;pointer-events:none}.ashAlchemyPrize{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:112px;height:112px;display:grid;place-items:center;border:3px solid var(--rarity,#f1d088);border-radius:16px;background:radial-gradient(circle,#394d5e,#0c1521);box-shadow:0 0 35px var(--rarity,#f1d088);animation:ashAlchemyReveal .9s ease both}.ashAlchemyCaption{position:absolute;left:5%;right:5%;bottom:10%;text-align:center;color:#fbe5b0;font:22px Georgia;text-shadow:0 2px 10px #000}.ashAlchemySkip{position:absolute;right:20px;top:20px;z-index:3;padding:10px 16px;background:#192a38;color:#ffe3ac;border:1px solid #d2b476;border-radius:8px;cursor:pointer}@media(prefers-reduced-motion:reduce){.ashAlchemySacrifice,.ashAlchemyCore,.ashAlchemyFlash,.ashAlchemyPrize{animation-duration:.01ms!important}}`;
+ document.head.append(fxStyle);
+ function exchangeAnimation(items,reward,done){
+  const overlay=make('div','ashAlchemyCinematic'),stage=make('div','ashAlchemyStage'),caption=make('div','ashAlchemyCaption','Алхимический круг поглощает предметы…'),skip=make('button','ashAlchemySkip','Пропустить');
+  const core=make('div','ashAlchemyCore'),flash=make('div','ashAlchemyFlash');
+  let finished=false,timers=[];
+  function later(fn,ms){timers.push(setTimeout(fn,ms))}
+  function finish(){if(finished)return;finished=true;timers.forEach(clearTimeout);overlay.remove();done()}
+  skip.onclick=finish;overlay.append(stage,flash,caption,skip);
+  items.forEach((item,i)=>{const tile=make('div','ashAlchemySacrifice');const angle=i*Math.PI/3;tile.style.setProperty('--sx',Math.round(Math.cos(angle)*140-32)+'px');tile.style.setProperty('--sy',Math.round(Math.sin(angle)*140-32)+'px');tile.style.animationDelay=(i*.1)+'s';tile.append(icon(item,id));stage.append(tile)});
+  stage.append(core);
+  later(()=>{caption.textContent='Печать вспыхивает…'},1350);
+  later(()=>{if(!reward)return;const prize=make('div','ashAlchemyPrize');prize.style.setProperty('--rarity',colors[rank(reward)]);prize.append(icon(reward,id));stage.append(prize);caption.textContent='✦ '+reward.name+' ✦'},2050);
+  later(finish,3550);
+  document.body.append(overlay);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)later(finish,200);
+ }
  filter.onchange=render;
  submit.onclick=()=>{
   if(busy||chosen.length!==6)return;
   if(!confirm('Обменять эти 6 предметов? Они исчезнут безвозвратно.'))return;
   busy=true;submit.disabled=true;
+  const consumed=chosen.map(uid=>loadout.items.find(a=>a.uid===uid)).filter(Boolean);
   const reward=exchangeGear(nick,id,chosen);
-  loadout=gear(nick,id);busy=false;
-  result.hidden=false;result.replaceChildren();
+  loadout=gear(nick,id);
+  const showResult=()=>{busy=false;result.hidden=false;result.replaceChildren();
   if(reward){chosen=[];result.classList.remove('error');result.style.setProperty('--rarity',colors[rank(reward)]);const art=icon(reward,id),msg=make('div');msg.append(make('small',null,'Получено · '+labels[rank(reward)]),make('strong',null,reward.name),make('small',null,'Ур. '+(reward.minLevel||1)+' · В инвентаре'));result.append(art,msg)}
   else{result.classList.add('error');result.textContent='Не удалось провести обмен. Предметы не списаны. Проверь инвентарь.'}
-  render();
+  render();};
+  if(reward)exchangeAnimation(consumed,reward,showResult);else showResult();
  };
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.addEventListener('close',()=>{dialog.remove();fxStyle.remove()},{once:true});
  render();dialog.showModal();
 }
