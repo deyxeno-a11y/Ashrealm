@@ -267,9 +267,10 @@ function demon(m){
 }
 let aim=.1,action=null,lastRelease=-2,lastColor='#ffce7c';
 const queue=[],pivot={x:0,y:-18};
+let castAt=-10,castSkill=-1;
 function cast(i){
  if(revive||paused||pendingAscension())return;
- const cost=necro.cast(i,level,mp);if(cost)mp-=cost;
+ const cost=necro.cast(i,level,mp);if(cost){mp-=cost;castAt=time;castSkill=i}
 }
 let lastSpell=-1;
 function pose(i,p){
@@ -381,7 +382,12 @@ const combatPortrait=document.createElement('canvas');combatPortrait.width=420;c
 const renderCombatPortrait=necromancerPortrait(combatPortrait);let portraitFrame=-1;
 function battleHero(){
  const frame=Math.floor(time*24);
- if(frame!==portraitFrame){renderCombatPortrait(time,true);portraitFrame=frame}
+ if(frame!==portraitFrame){
+  const elapsed=time-castAt;
+  const spell=elapsed<.85?Math.sin(Math.PI*elapsed/.85):0;
+  const attack=mobs.length&&auto?Math.max(0,Math.sin(time*statsNow().rate*Math.PI*2))*.42:0;
+  renderCombatPortrait(time,true,{combat:true,cast:Math.max(spell,attack),skill:castSkill});portraitFrame=frame
+ }
  c.save();c.translate(hero.x,hero.y);if(action)c.rotate(Math.sin(Math.min(1,(time-action.start)/action.duration)*Math.PI)*-.055);
  c.drawImage(combatPortrait,-75,-116,150,136);c.restore()
 }
