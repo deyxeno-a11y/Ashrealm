@@ -168,6 +168,7 @@ async function leave(){
  await pending;await save();
  if(last!==JSON.stringify(battle.snapshot())&&!$('message').textContent)$('message').textContent='Нет связи. Прогресс сохранён на устройстве.';
  $('bagClose').click();const finalState=battle.snapshot();
+ try{const k='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active+'.battle';if(localStorage.getItem(k)==='started')localStorage.setItem(k,'returned')}catch{}
  monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;openCity(finalState)
 }
 async function play(){
