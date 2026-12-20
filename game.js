@@ -141,7 +141,16 @@ function openFight(){
  closeCity();
  active=selected;const state=cityState||user.heroes?.[active]||{};cityState=null;
  $('hall').hidden=true;$('arena').hidden=false;monitor.style.display='block';
- battle=classes[active](null,state,user.name);setupArenaMenu();
+ try{
+  battle=classes[active](null,state,user.name);
+  setupArenaMenu();
+ }catch(error){
+  console.error('Arena entry failed:',active,error);
+  battle=null;$('arena').replaceChildren();$('arena').hidden=true;monitor.style.display='none';
+  $('message').textContent='Не удалось открыть испытание. Вернись к вратам и попробуй снова.';
+  openCity(state);
+  return;
+ }
  document.title='AshRealm · '+labels[active];
  $('back').textContent='‹ В город';$('back').onclick=leave;
  last='';save();timer=setInterval(save,12000);
