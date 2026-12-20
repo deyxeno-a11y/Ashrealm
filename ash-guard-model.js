@@ -27,7 +27,13 @@ export function drawAshGuard(c,m,time){
  poly([-13,-70,-22,-79,-19,-62,-12,-57],'#77717a','#bc9076');
  poly([13,-70,21,-76,19,-62,12,-57],'#77717a','#bc9076');
  // Long heated greatsword: weapon and swing animate independently.
- c.save();c.translate(23,-12);const swing=Math.sin(time*3.7+m.phase);c.rotate(.18+swing*.32+Math.max(0,Math.sin(time*1.6+m.phase))*.22);
+ c.save();c.translate(23,-12);const swing=Math.sin(time*3.7+m.phase);
+ const cleave=m.skill?.kind==='cleave'?m.skill:null;
+ const progress=cleave?Math.min(1,Math.max(0,(time-cleave.at)/cleave.duration)):0;
+ const windup=cleave?Math.min(1,progress/.72):0;
+ const strike=cleave?Math.min(1,Math.max(0,(progress-.72)/.28)):0;
+ const cleaveAngle=cleave?(strike>0?(-1.35+strike*2.9):(.18-windup*1.53)):0;
+ c.rotate(cleave?cleaveAngle:(.18+swing*.32+Math.max(0,Math.sin(time*1.6+m.phase))*.22));
  line([0,8,0,-65],'#a96c45',5);poly([-6,-28,-9,-68,0,-88,9,-68,6,-28],'#a7a4a2','#f5ba79',2);
  poly([-3,-31,0,-78,3,-31],'#f0a061','#ffdba4',1);line([-14,-26,14,-26],'#c7a17a',5);glow(0,-62,20+6*Math.abs(swing),'#fa773c77');c.restore();
  // Falling embers around armor.
