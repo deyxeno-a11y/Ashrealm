@@ -577,8 +577,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  function oval(x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
  function labelAt(x,y,name,sub,color){
-  c.save();c.textAlign='center';c.lineJoin='round';c.font='600 19px system-ui';c.strokeStyle='#071019';c.lineWidth=5;c.strokeText(name,x,y);c.fillStyle=color;c.fillText(name,x,y);
-  if(sub){c.font='13px system-ui';c.lineWidth=4;c.strokeText(sub,x,y+18);c.fillStyle='#e9e1c7';c.fillText(sub,x,y+18)}
+  c.save();c.textAlign='center';c.lineJoin='round';c.font='600 13px system-ui';c.strokeStyle='#071019';c.lineWidth=3.5;c.strokeText(name,x,y);c.fillStyle=color;c.fillText(name,x,y);
+  if(sub){c.font='10px system-ui';c.lineWidth=3;c.strokeText(sub,x,y+14);c.fillStyle='#e9e1c7';c.fillText(sub,x,y+14)}
   c.restore()
  }
  // Keeper uses layered armor, hood, cloth shading and magical accents like the player models.
