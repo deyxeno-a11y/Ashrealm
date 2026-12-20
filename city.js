@@ -139,10 +139,43 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   return wrap;
  }
  const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done'];
+ const shortQuests=['Поговорить с Элирой','Открыть характеристики','Открыть инвентарь','Узнать о Вратах','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире'];
+ let autoPath=false,autoQuest=false,lastAutoStep=-1;
+ function questDestination(){
+  if([0,3,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
+  if(tutorialStep===11)return [alchemist,'alchemist'];
+  if(tutorialStep===4)return [gate,'gate'];
+  return null;
+ }
+ function updateQuestTracker(){
+  el('cityQuestShort').textContent=shortQuests[tutorialStep]||'Сюжетное задание';
+  el('cityQuestProgress').textContent=(tutorialStep+1)+' / '+tutorialObjectives.length;
+  el('cityQuestRoute').textContent=questDestination()?'Нажми для пути к цели →':'Нажми для открытия меню →';
+  for(const [key,enabled] of [['cityAutoPath',autoPath],['cityAutoQuest',autoQuest]])el(key).setAttribute('aria-pressed',String(enabled));
+ }
+ function navigateQuest(){
+  const destination=questDestination();
+  if(destination){approach(...destination);return}
+  if(tutorialStep===1)el('cityDetails').click();
+  else if(tutorialStep===2)el('cityBag').click();
+  else if([6,7,9].includes(tutorialStep))openCitySkills();
+ }
+ el('cityQuestTrack').onclick=()=>navigateQuest();
+ el('cityAutoPath').onclick=()=>{autoPath=!autoPath;if(autoPath)autoQuest=false;updateQuestTracker();if(autoPath)navigateQuest()};
+ el('cityAutoQuest').onclick=()=>{autoQuest=!autoQuest;if(autoQuest)autoPath=false;lastAutoStep=-1;updateQuestTracker();if(autoQuest)navigateQuest()};
+ function openQuestJournal(){
+  el('cityQuestJournal')?.remove();
+  const d=document.createElement('dialog');d.id='cityQuestJournal';d.style.cssText='width:min(530px,94vw);max-height:85dvh;overflow:auto;padding:20px;background:linear-gradient(145deg,#263746,#101923);color:#ecd8b0;border:1px solid #c2a06c;border-radius:12px;box-shadow:0 18px 65px #000b';
+  const h=document.createElement('h2');h.textContent='Журнал заданий';h.style.cssText='font:27px Georgia;margin:0 0 12px;color:#f1d28c';d.append(h);
+  tutorialObjectives.forEach((title,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #b59a5944';row.append(questIcon(i<tutorialStep?'done':questKinds[i],30));const body=document.createElement('div');body.style.flex='1';const heading=document.createElement('strong');heading.textContent=(i+1)+'. '+title;const status=document.createElement('div');status.textContent=i<tutorialStep?'✓ Выполнено':i===tutorialStep?'● Текущее задание':'○ Не выполнено';status.style.cssText='font-size:12px;margin-top:4px;color:'+(i<tutorialStep?'#a6dbaf':i===tutorialStep?'#f5d58e':'#9baab4');body.append(heading,status);row.append(body);d.append(row)});
+  const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.style.cssText='margin-top:14px;padding:10px 20px';close.onclick=()=>d.close();d.append(close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+ }
+ el('cityQuests').onclick=openQuestJournal;
  function tutorialObjective(){
   const node=el('cityObjective');
   node.replaceChildren(questIcon(questKinds[tutorialStep],22),document.createTextNode(' '+tutorialObjectives[tutorialStep]));
   node.style.display='flex';node.style.alignItems='center';node.style.gap='7px';
+  updateQuestTracker();
  }
  // Contextual tutorial pointer: highlights the real control without intercepting clicks.
  let hintTarget=null;
@@ -549,13 +582,14 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   refreshPointer();
+  if(autoQuest&&lastAutoStep!==tutorialStep&&!el('cityDialog')?.hidden===false){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
  }
  canvas.addEventListener('pointerdown',click);
  addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);addEventListener('blur',clearKeys);addEventListener('resize',resize);
  resize();raf=requestAnimationFrame(draw);
  return {stop(){
-  el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();el('citySkillDialog')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
+  el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();el('citySkillDialog')?.remove();el('cityQuestJournal')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
   document.removeEventListener('click',tutorialClick,true);
   el('sheet').removeEventListener('close',tutorialSheetClosed);
   el('cityDialog').hidden=true;
