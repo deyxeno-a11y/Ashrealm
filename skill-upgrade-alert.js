@@ -3,8 +3,8 @@ import {skillArt} from './skill-art.js?v=1';
 export function refreshSkillAlert(id,data,level,gold,names,onOpen){
  const choices=[];
  for(let i=0;i<names.length;i++){const rank=i===3?(level>=30?Math.max(1,Number(data.ranks?.[i])||1):0):i===0?Math.max(1,Number(data.ranks?.[i])||1):Number(data.ranks?.[i])||0;
- if(rank>0&&rank<10&&(gold>=100*rank*rank||(i!==3&&(Number(data.books?.[i])||0)>0)))choices.push({name:names[i],i});
- else if(i!==3&&rank===0&&(Number(data.books?.[i])||0)>0)choices.push({name:names[i],i})}
+ if(level>=[1,10,20,30][i]&&rank>0&&rank<Math.min(10,1+Math.floor(level/5))&&(gold>=100*rank*rank||(i!==3&&(Number(data.books?.[i])||0)>0)))choices.push({name:names[i],i});
+ else if(i===0&&rank===0&&(Number(data.books?.[i])||0)>0)choices.push({name:names[i],i})}
  for(let i=0;i<5;i++){const r=passiveRank(data,level,i);if(r>0&&r<10&&(gold>=100*r*r||(Number(data.passiveBooks?.[i])||0)>0))choices.push({name:passives[id][i][0],i})}
  let toast=document.getElementById('skillUpgradeToast');if(!choices.length){if(toast?.dataset.owner===id)toast.remove();return}
  const signature=choices.map(x=>x.name).join('|');if(toast?.dataset.owner===id&&toast.dataset.signature===signature){toast.style.bottom=(12+(document.getElementById('gearToast')?.offsetHeight||0)+(document.getElementById('gearToast')?10:0))+'px';return;}
