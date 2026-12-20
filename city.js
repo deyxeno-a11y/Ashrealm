@@ -261,7 +261,15 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  try{const action=localStorage.getItem(tutorialKey+'.action');if((tutorialStep===6&&action==='skills')||(tutorialStep===7&&action==='upgraded')||(tutorialStep===9&&action==='passives')){tutorialStep++;localStorage.setItem(tutorialKey,String(tutorialStep));localStorage.removeItem(tutorialKey+'.action')}}catch{}
  el('cityHeroName').textContent=nickname;
  el('cityHeroClass').textContent=label+' · Ур. '+(state.level||1);
- goldAmount(el('cityGold'),state.gold);el('cityPower').textContent='⚔ БМ '+combatPower(gearStats(attributes(id,state.level||1,state.bonus||0),gear(nickname,id))).toLocaleString('ru-RU');
+ const cityStats=gearStats(attributes(id,state.level||1,state.bonus||0),gear(nickname,id));
+ goldAmount(el('cityGold'),state.gold);el('cityPower').textContent='⚔ БМ '+combatPower(cityStats).toLocaleString('ru-RU');
+ const hp=Math.max(0,Math.min(cityStats.health,Number(state.hp??cityStats.health)));
+ const mp=Math.max(0,Math.min(cityStats.mana,Number(state.mp??cityStats.mana)));
+ const xp=Math.max(0,Number(state.xp)||0),xpNeed=(state.level||1)*95;
+ for(const [kind,value,max] of [['HP',hp,cityStats.health],['MP',mp,cityStats.mana],['XP',xp,xpNeed]]){
+  el('city'+kind+'Text').textContent=Math.round(value).toLocaleString('ru-RU')+' / '+Math.round(max).toLocaleString('ru-RU');
+  el('city'+kind+'Fill').style.width=Math.min(100,Math.max(0,100*value/Math.max(1,max)))+'%';
+ }
  el('cityDialog').hidden=true;
  tutorialObjective();
  if([5,8,10,12].includes(tutorialStep))setTimeout(()=>{if(!stopped)approach(guide,'guide')},450);
