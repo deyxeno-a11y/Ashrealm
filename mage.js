@@ -161,6 +161,7 @@ function receive(){
   for(const m of mobs)m.swing=null
  }
 }
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 function floor3Bounds(o){if(!floor3())return;const mx=Math.max(0,W/S*.5-36);o.x=clamp(o.x,-mx,mx);o.y=clamp(o.y,(H*.56-Y)/S,(H*.91-Y)/S);}
 function step(dt){if(pendingAscension())return;
  time+=dt;shake*=Math.exp(-dt*10);
