@@ -1,4 +1,4 @@
-import {drawNecromancerModel} from './necromancer-model.js?v=1';
+import {drawNecromancerModel} from './necromancer-model.js?v=2';
 import necromancerPortrait from './necromancer.js?v=20261220-windup5';
 import {createNecroSkills,necroSkills} from './necromancer-skills.js?v=5';
 import {necroProgress,necroSkillMenu} from './necromancer-progress.js?v=1';
