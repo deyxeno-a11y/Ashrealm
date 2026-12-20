@@ -1,4 +1,4 @@
-import {updateSealWardenSkills,drawSealWardenSkills} from './seal-warden-skills.js?v=nova1';
+import {updateSealWardenSkills,drawSealWardenSkills} from './seal-warden-skills.js?v=towerbalance3';
 import {drawSealWarden} from './seal-warden-model.js?v=nova1';
 import {drawCorruptedKeeper} from './corrupted-keeper-model.js?v=1';
 import {drawCursedKnight} from './cursed-knight-model.js?v=1';
@@ -17,7 +17,7 @@ import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=gear45a';
 import {goldAmount} from './currency.js?v=1';
-import {incoming,attackingPose,warnings} from './melee.js?v=towerbalance2';
+import {incoming,attackingPose,warnings} from './melee.js?v=towerbalance3';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=gear45a';
 // Isolated arena scaffold; not registered until necromancer combat is connected.
 export default function create(portrait,state,nickname){
@@ -91,23 +91,23 @@ function say(s){$('notice').textContent=s;banner=time+1.65}
 function spawn(boss=false,initial=false){
  const a=R(tau),r=initial?135+R(150):Math.min(385,Math.min(W/S*.46/Math.max(.01,Math.abs(Math.cos(a))),H/S*.39/Math.max(.01,Math.abs(Math.sin(a))))+R(50));
  const types=['hunter','guardian','cultist','frost','necromancer','phantom'];
- const firstFloor=document.documentElement.dataset.ashTowerFloor==='1';const enemyLevel=firstFloor?3:Math.max(1,level);
+ const firstFloor=document.documentElement.dataset.ashTowerFloor==='1',secondFloor=document.documentElement.dataset.ashTowerFloor==='2';const enemyLevel=firstFloor?3:secondFloor?6:Math.max(1,level);
  const unlocked=Math.min(types.length,enemyLevel);
  // The current hero level always has a featured enemy; older enemies remain in the mix.
  const featured=types[(enemyLevel-1)%types.length];
  const type=!boss&&document.documentElement.dataset.ashTowerFloor==='2'?(['ashguard','cursedknight','corruptedkeeper'][Math.floor(R(3))]):boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
  const variant=boss?enemyLevel:type===featured?enemyLevel:1+Math.floor(R(enemyLevel));
  const healthFactor={corruptedkeeper:1.28,cursedknight:1.12,ashguard:1.65,hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
- const hp=firstFloor?Math.round((boss?420:70)* (boss?1:Math.min(1.65,healthFactor))):(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
+ const hp=firstFloor?Math.round((boss?420:70)* (boss?1:Math.min(1.65,healthFactor))):secondFloor?Math.round(100*Math.min(1.4,healthFactor)):(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
  mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({corruptedkeeper:57,cursedknight:105,ashguard:49,hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
 let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[12,28,22,50];
 const hero={x:0,y:0};
 function start(clear=false){
  if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*(level<10?.18:.10)));
- wave++;const firstFloor=document.documentElement.dataset.ashTowerFloor==='1';left=firstFloor?10:Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
- if(!firstFloor&&wave%3===0){spawn(true,true);say('Владыка стаи')}
- for(let i=0,n=Math.min(left,firstFloor?2:level<10?5:15);i<n;i++){spawn(false,true);left--}
+ wave++;const firstFloor=document.documentElement.dataset.ashTowerFloor==='1',secondFloor=document.documentElement.dataset.ashTowerFloor==='2';left=firstFloor?10:secondFloor?9:Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
+ if(!firstFloor&&!secondFloor&&wave%3===0){spawn(true,true);say('Владыка стаи')}
+ for(let i=0,n=Math.min(left,firstFloor||secondFloor?2:level<10?5:15);i<n;i++){spawn(false,true);left--}
  spawnAt=time+.32
 }
 function burst(x,y,color,n=16,power=150){
@@ -141,11 +141,11 @@ function damage(m,n,col,skill=false){if(pendingAscension())return;
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
- necro.killed(m);kills++;progress.dropBook(level,m.boss);dropGear(nickname,'necromancer',loadout,level,attributes('necromancer',level,bonus),combatPower,(document.documentElement.dataset.ashTowerFloor==='1'?3:wave),m.boss);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
+ necro.killed(m);kills++;progress.dropBook(level,m.boss);dropGear(nickname,'necromancer',loadout,level,attributes('necromancer',level,bonus),combatPower,(document.documentElement.dataset.ashTowerFloor==='1'?3:document.documentElement.dataset.ashTowerFloor==='2'?6:wave),m.boss);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
  burst(m.x,m.y,col,m.boss?65:12);effect('blast',m.x,m.y,.34,col,{r:m.boss?138:38});
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
- xp+=document.documentElement.dataset.ashTowerFloor==='1'?(m.boss?40:18):(m.boss?75:10);
+ xp+=document.documentElement.dataset.ashTowerFloor==='1'?(m.boss?40:18):document.documentElement.dataset.ashTowerFloor==='2'?(m.boss?90:24):(m.boss?75:10);
  if(xp>=level*95){xp-=level*95;level++;hp=Math.min(statsNow().health,hp+75);say('Уровень '+level+' · Новый противник!');burst(0,0,'#ffda82',45)}
 }
 function closest(p,list=mobs){let best=null,d=Infinity;for(const m of list)if(m.hp>0&&dist(p,m)<d){best=m;d=dist(p,m)}return best}
@@ -174,15 +174,15 @@ function step(dt){if(pendingAscension())return;
  const vit=statsNow();mp=Math.min(vit.mana,mp+dt*vit.mana*.025);if(hp>0&&hp<=vit.health*.8&&time>=hpPotAt&&usePotion(nickname,'necromancer',loadout,'hpPotion')){hp=Math.min(vit.health,hp+Math.round(vit.health*.25));hpPotAt=time+8}if(mp<=vit.mana*.8&&time>=mpPotAt&&usePotion(nickname,'necromancer',loadout,'mpPotion')){mp=Math.min(vit.mana,mp+vit.mana*.30);mpPotAt=time+8}
  if(document.documentElement.dataset.ashTowerFloor==='2'&&document.documentElement.dataset.ashTowerBoss==='summon'){
   mobs.length=0;left=0;nextWave=0;
-  const hpBoss=Math.max(900,statsNow().health*3.5);
+  const hpBoss=520;
   mobs.push({x:0,y:-150,hp:hpBoss,max:hpBoss,boss:true,type:'sealwarden',variant:level,phase:R(tau),v:33,flash:0,spawnTime:time,teleportAt:time+8,summonAt:time+9});
   document.documentElement.dataset.ashTowerBoss='fighting';say('Страж Печати пробудился!');
  }
  if(document.documentElement.dataset.ashTowerFloor!=='2'||document.documentElement.dataset.ashTowerBoss!=='fighting'){
- if(left&&time>=spawnAt&&mobs.length<(level<10?8:16)){spawn();left--;spawnAt=time+(level<10?.65:.45)}
+ if(left&&time>=spawnAt&&mobs.length<(['1','2'].includes(document.documentElement.dataset.ashTowerFloor)?3:level<10?8:16)){spawn();left--;spawnAt=time+(['1','2'].includes(document.documentElement.dataset.ashTowerFloor)?1.5:level<10?.65:.45)}
  }
 
- if(!left&&!mobs.length&&!(document.documentElement.dataset.ashTowerFloor==='2'&&document.documentElement.dataset.ashTowerBoss==='fighting')){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
+ if(!left&&!mobs.length&&!['1','2'].includes(document.documentElement.dataset.ashTowerFloor)){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
  for(const m of mobs){
  if(m.frozen>time||m.swing)continue;
  if(m.type==='phantom'&&time>m.teleportAt){m.teleportAt=time+4+R(2);effect('blast',m.x,m.y,.32,'#b78bff',{r:30});const a=R(tau);m.x+=Math.cos(a)*105;m.y+=Math.sin(a)*85;effect('blast',m.x,m.y,.4,'#b78bff',{r:35})}
