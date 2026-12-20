@@ -67,6 +67,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   hero:'<path d="M12 5l5 2v6l-5 4-5-4V7zM4 26v-4q0-4 8-4t8 4v4M21 8l4 4-4 4"/>',
   bag:'<path d="M5 12h22l-2 15H7zM10 12V9a6 6 0 0 1 12 0v3M12 19h8"/>',
   gate:'<path d="M5 27V10l11-6 11 6v17M11 27V14h10v13M4 27h24M16 8v4"/>',
+  skill:'<path d="M5 5h9c3 0 5 2 5 5v17c-2-2-4-3-7-3H5zM19 10c1-3 3-5 8-5v19c-3 0-6 1-8 3M11 11l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>',
+  passive:'<path d="M16 3l4 8 9 2-6 6 1 10-8-5-8 5 1-10-6-6 9-2zM16 11v9m-4-5h8"/>',
   done:'<path d="M6 16l7 7 13-15M4 4h24v24H4z"/>'
  };
  function questIcon(type,size=23){
@@ -76,7 +78,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   wrap.innerHTML='<svg width="'+Math.round(size*.76)+'" height="'+Math.round(size*.76)+'" viewBox="0 0 32 32" fill="none" stroke="#edcf91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(questIcons[type]||questIcons.scroll)+'</svg>';
   return wrap;
  }
- const questKinds=['scroll','hero','bag','gate','gate','scroll','hero','hero','scroll','hero','scroll','bag','done'];
+ const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done'];
  function tutorialObjective(){
   const node=el('cityObjective');
   node.replaceChildren(questIcon(questKinds[tutorialStep],22),document.createTextNode(' '+tutorialObjectives[tutorialStep]));
@@ -107,6 +109,15 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   const target=tutorialStep===1?'cityDetails':tutorialStep===2?'cityBag':tutorialStep===6||tutorialStep===7?'citySkills':null;
   if(el('citySkillDialog')?.open||el('sheet')?.open||!el('bagOverlay')?.hidden){pointTo(null);return}
   pointTo(target);
+ }
+ function decorateDialogueAction(){
+  const button=el('cityDialogAction');
+  const type=({1:'hero',2:'bag',5:'skill',6:'skill',7:'skill',8:'passive',9:'passive',10:'bag',11:'bag'})[tutorialStep];
+  if(dialogue!=='guide'||!type)return;
+  const icon=questIcon(type,25);
+  icon.style.marginRight='7px';
+  button.prepend(icon);
+  button.style.display='inline-flex';button.style.alignItems='center';button.style.justifyContent='center';
  }
  function decorateQuestDialogue(){
   const name=el('cityDialogName');
@@ -188,7 +199,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    metGuide=true;
    el('trialChain')?.remove();
    el('cityDialogName').textContent='Элира · Хранительница';
-   decorateQuestDialogue();
+   decorateDialogueAction();decorateQuestDialogue();
    if(tutorialStep===0){
     el('cityDialogText').textContent='Добро пожаловать в Эшгард, '+nickname+'. Печать ослабла, но её свет ещё защищает нас. Прежде чем идти к вратам, узнай главное: у каждого класса своя основная характеристика. Твоя — '+classPrimary.name+'. Она влияет на '+classPrimary.effects+'. Открой окно героя и найди её значок над боевыми параметрами.';
     el('cityDialogAction').textContent='Понятно · открыть героя';
