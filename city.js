@@ -23,6 +23,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const marketLessonKey='ash.market.lesson.v1.'+encodeURIComponent(nickname)+'-'+id;
  const marketLessonDone=()=>localStorage.getItem(marketLessonKey)==='complete';
  const marketLessonStage=()=>localStorage.getItem(marketLessonKey)||'new';
+ const chapterFinalKey=tutorialKey+'.chapter5.final';
+ const storyFinished=()=>tutorialStep===14&&localStorage.getItem(chapterFinalKey)==='complete';
  function grantAlchemyQuestItems(){
   const key='ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id;
   if(localStorage.getItem(key))return false;
@@ -184,6 +186,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти инструктаж у стража','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке'];
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
+  if(storyFinished())return null;
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
   if(tutorialStep===3)return [archivist,'archivist'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
@@ -193,12 +196,14 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   return null;
  }
  function updateQuestTracker(){
+  if(storyFinished()){el('cityQuestTrack').hidden=true;el('cityQuestTrack').style.display='none';el('cityObjective').style.display='none';autoPath=false;autoQuest=false;return}
   el('cityQuestShort').textContent=tutorialStep===14&&localStorage.getItem(tutorialKey+'.chapter5')==='complete'&&!marketLessonDone()?(marketLessonStage()==='practice'?'Рынок · рассчитай цену предмета':marketLessonStage()==='priced'?'Рынок · вернись к Риану':'Сюжет · поручение торговца Риана'):shortQuests[tutorialStep]||'Сюжетное задание';
   el('cityQuestProgress').textContent=(tutorialStep+1)+' / '+tutorialObjectives.length;
   el('cityQuestRoute').textContent=questDestination()?'Нажми для пути к цели →':'Нажми для открытия меню →';
   for(const [key,enabled] of [['cityAutoPath',autoPath],['cityAutoQuest',autoQuest]])el(key).setAttribute('aria-pressed',String(enabled));
  }
  function navigateQuest(){
+  if(storyFinished())return;
   const destination=questDestination();
   if(destination){approach(...destination);return}
   if(tutorialStep===1)el('cityDetails').click();
@@ -213,12 +218,13 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   el('cityQuestJournal')?.remove();
   const d=document.createElement('dialog');d.id='cityQuestJournal';d.style.cssText='width:min(530px,94vw);max-height:85dvh;overflow:auto;padding:20px;background:linear-gradient(145deg,#263746,#101923);color:#ecd8b0;border:1px solid #c2a06c;border-radius:12px;box-shadow:0 18px 65px #000b';
   const h=document.createElement('h2');h.textContent='Журнал заданий';h.style.cssText='font:27px Georgia;margin:0 0 12px;color:#f1d28c';d.append(h);
-  tutorialObjectives.forEach((title,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #b59a5944';row.append(questIcon(i<tutorialStep?'done':questKinds[i],30));const body=document.createElement('div');body.style.flex='1';const heading=document.createElement('strong');heading.textContent=(i+1)+'. '+title;const status=document.createElement('div');status.textContent=i<tutorialStep?'✓ Выполнено':i===tutorialStep?'● Текущее задание':'○ Не выполнено';status.style.cssText='font-size:12px;margin-top:4px;color:'+(i<tutorialStep?'#a6dbaf':i===tutorialStep?'#f5d58e':'#9baab4');body.append(heading,status);row.append(body);d.append(row)});
+  tutorialObjectives.forEach((title,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #b59a5944';row.append(questIcon(i<tutorialStep||(i===tutorialStep&&storyFinished())?'done':questKinds[i],30));const body=document.createElement('div');body.style.flex='1';const heading=document.createElement('strong');heading.textContent=(i+1)+'. '+title;const status=document.createElement('div');status.textContent=i<tutorialStep||(i===tutorialStep&&storyFinished())?'✓ Выполнено':i===tutorialStep?'● Текущее задание':'○ Не выполнено';status.style.cssText='font-size:12px;margin-top:4px;color:'+(i<tutorialStep||(i===tutorialStep&&storyFinished())?'#a6dbaf':i===tutorialStep?'#f5d58e':'#9baab4');body.append(heading,status);row.append(body);d.append(row)});
   const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.style.cssText='margin-top:14px;padding:10px 20px';close.onclick=()=>d.close();d.append(close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
  }
  el('cityQuests').onclick=openQuestJournal;
  function tutorialObjective(){
   const node=el('cityObjective');
+  if(storyFinished()){node.style.display='none';updateQuestTracker();return}
   node.replaceChildren(questIcon(questKinds[tutorialStep],22),document.createTextNode(' '+tutorialObjectives[tutorialStep]));
   node.style.display='flex';node.style.alignItems='center';node.style.gap='7px';
   updateQuestTracker();
@@ -426,7 +432,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    }else if(tutorialStep===14){
     el('cityDialogText').textContent='«Пепел помнит имя»… Так говорили хранители перед падением Печати. Значит, кто-то заранее знал о расколе. Мы не отправим тебя в разлом вслепую. Я соберу сведения о перечёркнутой руне, а ты пока укрепляй снаряжение и изучай испытания. Следующая часть истории откроет путь к поиску осколков.';
     el('cityDialogAction').textContent='Завершить главу V';
-    el('cityDialogAction').onclick=()=>{const done=localStorage.getItem(tutorialKey+'.chapter5')==='complete';try{localStorage.setItem(tutorialKey+'.chapter5','complete')}catch{}closeDialogue();if(!done)showQuestCompletion('Расшифровка передана Элире. След Пепельного Затмения найден.',()=>{})};
+    el('cityDialogAction').onclick=()=>{const done=storyFinished();try{localStorage.setItem(tutorialKey+'.chapter5','complete');localStorage.setItem(chapterFinalKey,'complete')}catch{}closeDialogue();tutorialObjective();if(!done)showQuestCompletion('Глава V завершена. Расшифровка передана Элире. Все задания главы выполнены.',()=>{})};
    }else{
     el('cityDialogText').textContent='С возвращением, '+nickname+'. Врата испытаний ждут тебя. Помни: после боя проверяй экипировку, улучшай умения и распределяй характеристики.';
     el('cityDialogAction').textContent='К порталу ›';
