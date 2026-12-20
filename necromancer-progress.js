@@ -1,5 +1,5 @@
 import {necroActivePanel} from './necromancer-active-ui.js?v=skilldesc2';
-import {necroPassivePanel,necroPassiveBook,necroPassiveRank} from './necromancer-passive-ui.js?v=2';
+import {necroPassivePanel,necroPassiveBook,necroPassiveRank} from './necromancer-passive-ui.js?v=learn1';
 export function necroProgress(nickname){
  const key='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.necromancer';
  const data={ranks:[0,0,0,0],books:[0,0,0,0],passiveRanks:[0,0,0,0,0],passiveBooks:[0,0,0,0,0],ascension:-1,specialization:-1};
