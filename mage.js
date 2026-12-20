@@ -101,9 +101,9 @@ function effect(type,x,y,d,color,data={}){
  fx.push({type,x,y,d,t:time,color,...data})
 }
 const loadout=gear(nickname,'mage');
- const skillNames=["Цепная молния","Три метеора","Стужа"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.mage';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const unlocked=i=>i===0||level>=10||skillData.ranks[i]>0;const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);
-const statsNow=()=>gearStats(attributes('mage',level,bonus,false),loadout);
-function damage(m,n,col,skill=false){
+ const skillNames=["Цепная молния","Три метеора","Стужа"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.mage';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const ascended=()=>[0,1,2].includes(skillData.ascension);const pendingAscension=()=>level>=10&&!ascended();const unlocked=i=>i===0||(i===1&&ascended())||(i===2&&level>=20)||skillData.ranks[i]>0;const manaCost=i=>Math.ceil(manaCosts[i]*(skillData.ascension===2?.85:1));const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);
+const statsNow=()=>{const st=gearStats(attributes('mage',level,bonus,false),loadout);if(skillData.ascension===0)st.attack*=1.15;if(skillData.ascension===1)st.cooldownReduction=Math.min(.5,1-(1-st.cooldownReduction)*.85);return st};
+function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
  const {crit,value}=hit(statsNow(),n,rand(),skill);
  m.hp-=value;m.flash=time+.12;
@@ -143,7 +143,7 @@ function receive(){
   for(const m of mobs)m.swing=null
  }
 }
-function step(dt){
+function step(dt){if(pendingAscension())return;
  time+=dt;shake*=Math.exp(-dt*10);
  if(revive){
   if(time<revive){deathMenu(revive-time,wave);fx=fx.filter(f=>time<f.t+f.d);sparks=[];return}
@@ -278,7 +278,7 @@ function demon(m){
 let aim=.1,action=null,lastRelease=-2,lastColor='#ffce7c';
 const queue=[],pivot={x:0,y:-18};
 function cast(i){
- if(!unlocked(i)||mp<manaCosts[i])return;
+ if(!unlocked(i)||mp<manaCost(i))return;
  if(revive||paused||time<ready[i]||queue.includes(i)||!closest(pivot))return;
  queue.push(i);ready[i]=time+skills[i]*(1-statsNow().cooldownReduction)
 }
@@ -286,7 +286,7 @@ function channel(){
  if(!action&&time>=lastRelease+statsNow().recovery&&(queue.length||auto)){
    const target=closest(pivot);
    if(!target){queue.length=0;return}
-   let i=queue.length?queue.shift():-1;if(i>=0&&mp<manaCosts[i])i=-1;if(i>=0)mp-=manaCosts[i];
+   let i=queue.length?queue.shift():-1;if(i>=0&&mp<manaCost(i))i=-1;if(i>=0)mp-=manaCost(i);
    action={i,target,start:time,duration:i<0?statsNow().windup:(i===1?.63:.49)/statsNow().speed}
  }
  if(!action)return;
@@ -430,7 +430,7 @@ function draw(){
  for(const f of fx)if(f.type==='text')renderEffect(f)
 }
 let uiAt=0;
-function openSkillUpgrade(){if(revive)return;const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});function render(){d.replaceChildren();const h=document.createElement('h3');h.textContent='Умения · Золото '+gold;d.append(h);skillNames.forEach((name,i)=>{const r=rank(i),cost=100*r*r;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #504738';const info=document.createElement('div');info.style.flex='1';info.textContent=name+' · '+(r?r+'/10':'Не изучено')+' · Книг: '+skillData.books[i]+(r?' · '+(i===2&&'mage'==='warrior'?'Длительность':'Урон')+' +'+((r-1)*10)+'%':' · Ур. 10 или книга');const b=document.createElement('button');b.textContent=!r?'Изучить':r===10?'Максимум':'↑ '+cost+' зол.';b.disabled=r===10||(!r?!skillData.books[i]:gold<cost);b.onclick=()=>{if(!r){if(!skillData.books[i])return;skillData.books[i]--;skillData.ranks[i]=1}else{if(gold<cost||r>=10)return;gold-=cost;skillData.ranks[i]=r+1}saveSkills();render();ui()};row.append(info,b);d.append(row)});const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close)}render();d.showModal()}
+function openSkillUpgrade(){if(revive)return;const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});function render(){d.replaceChildren();const h=document.createElement('h3');h.textContent='Умения · Золото '+gold;d.append(h);skillNames.forEach((name,i)=>{const r=rank(i),cost=100*r*r;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #504738';const info=document.createElement('div');info.style.flex='1';info.textContent=name+' · '+(r?r+'/10':'Не изучено')+' · Книг: '+skillData.books[i]+(r?' · '+(i===2&&'mage'==='warrior'?'Длительность':'Урон')+' +'+((r-1)*10)+'%':' · Ур. '+(i===2?20:10)+' или книга');const b=document.createElement('button');b.textContent=!r?'Изучить':r===10?'Максимум':'↑ '+cost+' зол.';b.disabled=r===10||(!r?!skillData.books[i]:gold<cost);b.onclick=()=>{if(!r){if(!skillData.books[i])return;skillData.books[i]--;skillData.ranks[i]=1}else{if(gold<cost||r>=10)return;gold-=cost;skillData.ranks[i]=r+1}saveSkills();render();ui()};row.append(info,b);d.append(row)});const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close)}render();d.showModal()}
 function ui(){
  updateVitals({...statsNow(),currentMana:mp},xp,hp);let p=$('potionCounts');if(!p){p=document.createElement('div');p.id='potionCounts';p.style.cssText='font:11px system-ui;color:#e5d4bc';$('mana').after(p)}p.textContent='♥ '+(loadout.items.find(a=>a.icon==='hpPotion')?.count||0)+'/10  ·  ◆ '+(loadout.items.find(a=>a.icon==='mpPotion')?.count||0)+'/10';
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
@@ -439,7 +439,7 @@ function ui(){
  $('notice').textContent=revive?'':time>banner?'':$('notice').textContent;
  goldAmount($('stats').querySelector('.goldAmount'),gold);
  $('loot').innerHTML=feed.filter(a=>time-a.t<3).map(a=>'<div style="color:'+a.color+'">◇ '+a.text+'</div>').join('');
- buttons.forEach((b,i)=>{b.hidden=!unlocked(i);b.style.display=b.hidden?'none':'';b.disabled=b.hidden||mp<manaCosts[i];let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
+ buttons.forEach((b,i)=>{b.hidden=!unlocked(i);b.style.display=b.hidden?'none':'';b.disabled=b.hidden||mp<manaCost(i);let v=Math.max(0,ready[i]-time);b.querySelector('i').style.width=(1-v/(skills[i]*(1-statsNow().cooldownReduction)))*90+'%';b.querySelector('em').textContent=v?v.toFixed(1):''})
 }
 if(portrait){
   return (now,selected,cityOptions=null)=>{
@@ -454,9 +454,10 @@ $('auto').onclick=()=>{auto=!auto;if(!auto){for(const i of queue)ready[i]=time;q
 $('skillUpgrade').onclick=openSkillUpgrade;
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';ui()};
 let last=0;
+function showAscension(){if(!pendingAscension()||document.getElementById('ascensionDialog'))return;const d=document.createElement('dialog');d.id='ascensionDialog';d.style.cssText='width:min(720px,94vw);max-height:90dvh;overflow:auto;background:radial-gradient(ellipse at top,#30244c,#111522 65%);color:#f2e3cb;border:1px solid #b69a65;border-radius:16px;padding:clamp(12px,3vw,28px);box-shadow:0 0 55px #9570e64d;text-align:center';d.innerHTML='<div style="font-size:11px;letter-spacing:4px;color:#c8a9f4">ПЕРВОЕ ВОЗВЫШЕНИЕ · УРОВЕНЬ 10</div><div style="font-size:38px;color:#e4c5ff;text-shadow:0 0 22px #b68cff">✧</div><h2 style="font: bold clamp(22px,4vw,34px) Georgia;margin:5px">Адепт Арканы</h2><p style="color:#c8bbd9">Аркана признала твою силу. Выбери свой путь.</p><p style="border:1px solid #a98a58;padding:8px;color:#ffdb98;border-radius:8px">Новое умение: Три метеора</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px" data-choices></div><p style="font-size:12px;color:#c6b7d4">Можно выбрать только одну постоянную пассивку.</p><button data-confirm disabled>Принять возвышение</button>';let chosen=-1;const choices=[['✦','Магическое превосходство','+15% магической атаки'],['◈','Поток Эфира','−15% перезарядки умений'],['◆','Источник Арканы','−15% расхода маны']];const confirm=d.querySelector('[data-confirm]');confirm.style.cssText='padding:12px 22px;border:1px solid #e3c184;border-radius:8px;background:#493a60;color:#ffe7b8';choices.forEach(([symbol,name,desc],i)=>{const b=document.createElement('button');b.style.cssText='display:grid;gap:7px;justify-items:center;align-content:center;min-height:115px;padding:10px;border:1px solid #75618d;border-radius:9px;background:#211d36;color:#eee1ff;white-space:normal';b.innerHTML='<span style="font-size:28px;color:#d6b4ff">'+symbol+'</span><strong>'+name+'</strong><small>'+desc+'</small>';b.onclick=()=>{chosen=i;for(const x of d.querySelector('[data-choices]').children){x.style.borderColor=x===b?'#f2d18a':'#75618d';x.style.background=x===b?'#4b365f':'#211d36';x.setAttribute('aria-pressed',String(x===b))}confirm.disabled=false};d.querySelector('[data-choices]').append(b)});confirm.onclick=()=>{if(chosen<0||!pendingAscension())return;skillData.ascension=chosen;skillData.ranks[1]=Math.max(1,skillData.ranks[1]||0);saveSkills();d.close();d.remove();ui()};d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal();d.animate([{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'ease-out'})}
 function loop(now){
  const dt=last?Math.min(.16,(now-last)/1000):0;last=now;
- if(!paused){const steps=Math.max(1,Math.ceil(dt/.034));for(let k=0;k<steps;k++)step(dt/steps);draw();if(time>=uiAt){ui();uiAt=time+.09}}
+ if(pendingAscension()){showAscension();draw()}else if(!paused){const steps=Math.max(1,Math.ceil(dt/.034));for(let k=0;k<steps&&!pendingAscension();k++)step(dt/steps);draw();if(time>=uiAt){ui();uiAt=time+.09}}
  frame=requestAnimationFrame(loop)
 }
 
@@ -469,5 +470,5 @@ function loop(now){
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
  resize();start();ui();frame=requestAnimationFrame(loop);
- return {snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('skillUpgradeDialog')?.remove();deathMenu(0,wave);document.getElementById('gearToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
+ return {snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('ascensionDialog')?.remove();document.getElementById('skillUpgradeDialog')?.remove();deathMenu(0,wave);document.getElementById('gearToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
 }
