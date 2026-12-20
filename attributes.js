@@ -74,9 +74,9 @@ function renderEquipped(id){
  const slot=b.dataset.equipSlot,a=worn[slot],key=a?JSON.stringify(a):'empty';
  if(b.dataset.renderKey===key)continue;else{
  b.dataset.renderKey=key;b.replaceChildren();
- const label=document.createElement('small');label.textContent=a?a.name:slot;
+ const label=document.createElement('small');label.textContent=a?a.name:slot.replace(' 2',' II').replace(/^(Кольцо|Серьги)$/,'$1 I');
  const art=a?equipmentProvider.icon(a,id):document.createElement('span');
- if(!a){const placeholder=emptySlotIcon(slot);art.replaceWith?.(placeholder);b.append(placeholder,label);b.style.borderColor='';b.title=slot+' · Пусто';continue;}
+ if(!a){const placeholder=emptySlotIcon(slot.replace(' 2',''));art.replaceWith?.(placeholder);b.append(placeholder,label);b.style.borderColor='';b.title=slot+' · Пусто';continue;}
  b.append(art,label);b.style.borderColor=a?({unique:'#ff943c',gold:'#e4ba58',red:'#e16b68',blue:'#609de8',green:'#58b878'}[a.rarity]||'#c8d0d8'):'';
  b.title=a?a.name+' · Ур. '+(a.minLevel||1)+' · Качество '+(a.qualityPct||0)+'%':slot+' · Пусто';
  if(a?.qualityPct){const q=document.createElement('i');q.textContent='+'+a.qualityPct+'%';q.className='equippedQuality';b.append(q)}
