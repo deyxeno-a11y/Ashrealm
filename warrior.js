@@ -1,3 +1,4 @@
+import {skillArt} from './skill-art.js?v=1';
 import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion} from './equipment.js?v=24';
@@ -484,7 +485,7 @@ if(portrait){
    aim=-.22+.065*Math.sin(now*2);running=Boolean(cityPose?.moving);stride=cityPose?.stride||0;warrior();
   }
  }
- buttons.forEach((b,i)=>b.onclick=()=>cast(i));
+ buttons.forEach((b,i)=>{const label=skillNames[i];b.title=label;b.setAttribute('aria-label',label);const art=b.querySelector('b');art.replaceChildren(skillArt('warrior',i,b.style.getPropertyValue('--c').trim()||'#e6c78b'));for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();b.onclick=()=>cast(i)});
 $('auto').onclick=()=>{auto=!auto;manual=locked=null;if(!auto){queue.length=0;say("Нажми на врага или на землю")}$('auto').textContent=auto?'Авто ✓':'Авто ✕';$('auto').classList.toggle('on',auto)};
 $('skillUpgrade').onclick=openSkillUpgrade;
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';ui()};
