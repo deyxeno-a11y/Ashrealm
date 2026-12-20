@@ -1,5 +1,5 @@
 import {skillDetails} from './skill-catalog.js?v=1';
-import {necroSkills} from './necromancer-skills.js?v=skillrank45';
+import {necroSkills} from './necromancer-skills.js?v=passive45';
 import {necroSkillIcon} from './necromancer-skill-art.js?v=1';
 export function necroActivePanel(data,level,getGold,spend,save){
 const root=document.createElement('div');data.ranks??=[0,0,0,0];data.books??=[0,0,0,0];
