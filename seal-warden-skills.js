@@ -28,6 +28,35 @@ export function drawSealWardenSkills(c,mobs,time){
   c.save();c.translate(x,y);c.fillStyle=s.done?'#e88e3d24':'#d6485440';c.strokeStyle=s.done?'#ffc078':'#ff6666';c.lineWidth=3;c.setLineDash(s.done?[]:[8,5]);
   c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.fill();c.stroke();c.setLineDash([]);
   c.strokeStyle='#ffd6aa';c.lineWidth=4;c.beginPath();c.arc(0,0,radius+4,-Math.PI/2,-Math.PI/2+Math.PI*2*p);c.stroke();
+  if(s.kind==='cleave'){
+   const charge=Math.min(1,p/.78),burst=s.done?Math.min(1,(time-s.at-s.duration)/.5):0;
+   c.save();
+   // Cracks and burning runes grow across the ground while the blade charges.
+   for(let i=0;i<9;i++){
+    const a=i*Math.PI*2/9+.24,len=radius*(.25+.7*charge),start=15+charge*10;
+    c.strokeStyle=i%2?'#ffab55':'#e84930';c.lineWidth=1.5+charge*2.5;c.globalAlpha=s.done?1-burst:.3+.65*charge;
+    c.shadowColor='#ff702e';c.shadowBlur=8+charge*10;
+    c.beginPath();c.moveTo(Math.cos(a)*start,Math.sin(a)*start);
+    c.lineTo(Math.cos(a+.08)*len*.47,Math.sin(a+.08)*len*.47);
+    c.lineTo(Math.cos(a-.05)*len*.72,Math.sin(a-.05)*len*.72);
+    c.lineTo(Math.cos(a)*len,Math.sin(a)*len);c.stroke();
+    const runeR=radius*.77;
+    c.save();c.translate(Math.cos(a)*runeR,Math.sin(a)*runeR);c.rotate(a);
+    c.strokeStyle='#ffca7a';c.lineWidth=2;c.beginPath();c.moveTo(-6,-7);c.lineTo(0,7);c.lineTo(6,-7);c.stroke();c.restore();
+   }
+   if(s.done){
+    c.globalAlpha=Math.max(0,1-burst);
+    const flash=c.createRadialGradient(0,0,4,0,0,90+burst*55);
+    flash.addColorStop(0,'#fff4c0ee');flash.addColorStop(.25,'#ffb54faa');flash.addColorStop(1,'#fa4c2900');
+    c.fillStyle=flash;c.beginPath();c.arc(0,0,90+burst*55,0,Math.PI*2);c.fill();
+    c.strokeStyle='#ffe0a0';c.lineWidth=16*(1-burst)+2;c.beginPath();c.arc(0,0,25+burst*radius,0,Math.PI*2);c.stroke();
+    for(let i=0;i<20;i++){
+     const a=i*2.399,r=20+burst*(65+i%4*17),sz=(4+i%3*2)*(1-burst);
+     c.fillStyle=i%3?'#ff8d36':'#fff0a6';c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r,Math.max(.5,sz),0,Math.PI*2);c.fill();
+    }
+   }
+   c.restore();
+  }
   if(s.kind==='meteor'){
    // Heavy volcanic projectile: layered fire, rock, sparks, heat and shockwave.
    const fall=Math.min(1,Math.pow(p,2.1));
