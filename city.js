@@ -688,7 +688,45 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    c.strokeStyle='#f6cf8690';c.lineWidth=1.7;c.beginPath();c.ellipse(target.x,target.y,18+Math.sin(t*6)*3,8,0,0,Math.PI*2);c.stroke();
   }
   labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
-  c.save();c.translate(merchant.x,merchant.y);oval(0,0,24,7,'#0009');poly([-18,-56,18,-56,22,-8,-22,-8],'#66503d','#251d22',2);oval(0,-71,14,17,'#d5ad85');poly([-25,-65,0,-105,25,-65],'#3d6170','#c9a66b',2);c.restore();labelAt(merchant.x,merchant.y-116,'Риан · Рынок',null,'#f2cf91');
+  // Rian: animated traveling merchant with layered coat, satchel, ledgers and gold scales.
+  c.save();c.translate(merchant.x,merchant.y+Math.sin(t*1.7)*.8);c.lineJoin='round';c.lineCap='round';
+  oval(0,2,31,9,'#050e19a8');
+  for(const side of [-1,1]){
+   poly([side*7,-39,side*20,-38,side*21,-5,side*7,-5],'#303746','#101c2a',2);
+   poly([side*5,-8,side*24,-8,side*25,1,side*5,1],'#1c202a','#9c7951',1.5);
+  }
+  poly([-23,-91,23,-91,29,-36,19,-15,0,-26,-19,-15,-29,-36],'#2f5555','#17272f',2.5);
+  poly([-24,-87,-8,-85,-3,-32,-20,-19,-31,-34],'#3b6c65','#17252c',1.5);
+  poly([24,-87,8,-85,3,-32,20,-19,31,-34],'#25494c','#17252c',1.5);
+  poly([-7,-83,7,-83,13,-36,0,-30,-13,-36],'#a88b62','#513f36',1.5);
+  line([-22,-40,22,-40],'#1a232c',9);line([-22,-40,22,-40],'#c8a060',3);
+  c.strokeStyle='#ead6a3';c.lineWidth=2;c.strokeRect(-6,-45,12,10);
+  // Leather strap and coin pouch.
+  line([-21,-91,15,-40],'#241b1d',9);line([-21,-91,15,-40],'#b98d57',4);
+  poly([17,-52,37,-49,39,-24,18,-21,12,-31],'#77523c','#291e23',2);
+  oval(27,-42,8,3,'#e1bb76');
+  // Arms: one holding a trading ledger, one a small balance.
+  poly([-22,-86,-38,-78,-38,-51,-25,-51],'#345e5b','#152832',2);
+  oval(-35,-50,8,8,'#d1a27b');
+  poly([-51,-65,-27,-69,-23,-47,-47,-43],'#664a35','#d4ae70',2);
+  line([-47,-60,-29,-64],'#e6c892',1.5);
+  poly([22,-85,38,-78,42,-55,32,-49,24,-59],'#345e5b','#152832',2);
+  oval(36,-51,7,8,'#d1a27b');
+  const sway=Math.sin(t*1.9)*2;
+  line([37,-54,37+sway,-103],'#d9b66c',2.5);
+  line([21+sway,-91,53+sway,-91],'#e6c78d',2);
+  line([27+sway,-91,27+sway,-80],'#c5a36d',1.5);line([47+sway,-91,47+sway,-80],'#c5a36d',1.5);
+  poly([19+sway,-80,35+sway,-80,31+sway,-75,23+sway,-75],'#d7ae63','#5d442f',1);
+  poly([39+sway,-80,55+sway,-80,51+sway,-75,43+sway,-75],'#d7ae63','#5d442f',1);
+  // Face, beard, swept hair and distinctive broad-brimmed merchant hat.
+  poly([-11,-98,11,-98,12,-81,0,-74,-12,-81],'#b97e58','#392b2c',1.5);
+  oval(0,-101,15,20,'#d8aa83');
+  poly([-12,-94,-7,-86,0,-81,7,-86,12,-94,7,-79,0,-74,-7,-79],'#554137','#302a2b',1);
+  oval(-5,-103,1.7,2,'#25303a');oval(5,-103,1.7,2,'#25303a');
+  poly([-15,-112,-8,-124,8,-124,15,-112,10,-107,-10,-107],'#3a4a4d','#1b2b35',2);
+  poly([-32,-111,-20,-117,20,-117,32,-111,24,-105,-24,-105],'#344c50','#c3a36b',2);
+  poly([-3,-123,3,-123,6,-115,-6,-115],'#c39b56','#71512f',1);
+  c.restore();labelAt(merchant.x,merchant.y-145,'Риан · Торговец',null,'#f2cf91');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
