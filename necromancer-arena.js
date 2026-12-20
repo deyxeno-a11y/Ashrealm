@@ -1,4 +1,4 @@
-import necromancerPortrait from './necromancer.js?v=20261220-swing2';
+import necromancerPortrait from './necromancer.js?v=20261220-swing3';
 import {createNecroSkills,necroSkills} from './necromancer-skills.js?v=3';
 import {necroProgress,necroSkillMenu} from './necromancer-progress.js?v=1';
 import {necroAscensionPanel} from './necromancer-ascension-ui.js?v=1';
