@@ -1,9 +1,15 @@
+import {drawPossessedKnight} from './possessed-knight-model.js?v=1';
+import {drawArchiveSpecter} from './archive-specter-model.js?v=1';
+import {drawRuneKeeper} from './rune-keeper-model.js?v=1';
+import {drawMorvain} from './morvain-model.js?v=2';
+import {updateMorvain,drawMorvainWarnings} from './morvain-combat.js?v=1';
+const floor3=()=>document.documentElement.dataset.ashTowerFloor==='3';
 import {updateSealWardenSkills,drawSealWardenSkills} from './seal-warden-skills.js?v=towerbalance3';
 import {drawSealWarden} from './seal-warden-model.js?v=nova1';
 import {drawCorruptedKeeper} from './corrupted-keeper-model.js?v=1';
 import {drawCursedKnight} from './cursed-knight-model.js?v=1';
 import {drawAshGuard} from './ash-guard-model.js?v=2';
-import {drawTowerSecondFloor} from './tower-floor-art.js?v=1';
+import {drawTowerSecondFloor,drawTowerThirdFloor} from './tower-floor-art.js?v=3';
 import {skillDetails} from './skill-catalog.js?v=1';
 import {refreshSkillAlert} from './skill-upgrade-alert.js?v=passive45';
 import {applyPassives,passiveBook,passivePanel} from './passives.js?v=passive45';
@@ -13,7 +19,7 @@ import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=gear45a';
 import {goldAmount} from './currency.js?v=1';
-import {attacks,attackingPose,warnings} from './melee.js?v=towerbalance3';
+import {attacks,attackingPose,warnings} from './melee.js?v=floor3';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=gear45a';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
@@ -89,19 +95,19 @@ function spawn(boss=false,initial=false){
  const unlocked=Math.min(types.length,enemyLevel);
  // The current hero level always has a featured enemy; older enemies remain in the mix.
  const featured=types[(enemyLevel-1)%types.length];
- const type=!boss&&document.documentElement.dataset.ashTowerFloor==='2'?(['ashguard','cursedknight','corruptedkeeper'][Math.floor(R(3))]):boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
+ const type=floor3()?['cursedknight','cultist','corruptedkeeper'][Math.floor(R(3))]:!boss&&document.documentElement.dataset.ashTowerFloor==='2'?(['ashguard','cursedknight','corruptedkeeper'][Math.floor(R(3))]):boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
  const variant=boss?enemyLevel:type===featured?enemyLevel:1+Math.floor(R(enemyLevel));
  const healthFactor={corruptedkeeper:1.28,cursedknight:1.12,ashguard:1.65,hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
- const hp=firstFloor?Math.round((boss?420:70)* (boss?1:Math.min(1.65,healthFactor))):secondFloor?Math.round(100*Math.min(1.4,healthFactor)):(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
+ const hp=floor3()?Math.round(125*healthFactor):firstFloor?Math.round((boss?420:70)* (boss?1:Math.min(1.65,healthFactor))):secondFloor?Math.round(100*Math.min(1.4,healthFactor)):(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
  mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({corruptedkeeper:57,cursedknight:105,ashguard:49,hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
 let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[9,22,16,35];
 const hero={x:0,y:0};
 function start(clear=false){
  if(clear)hp=Math.min(statsNow().health,hp+Math.round(statsNow().health*(level<10?.18:.10)));
- wave++;const firstFloor=document.documentElement.dataset.ashTowerFloor==='1',secondFloor=document.documentElement.dataset.ashTowerFloor==='2';left=firstFloor?10:secondFloor?9:Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
- if(!firstFloor&&!secondFloor&&wave%3===0){spawn(true,true);say('Владыка стаи')}
- for(let i=0,n=Math.min(left,firstFloor||secondFloor?2:level<10?5:15);i<n;i++){spawn(false,true);left--}
+ wave++;const firstFloor=document.documentElement.dataset.ashTowerFloor==='1',secondFloor=document.documentElement.dataset.ashTowerFloor==='2';left=firstFloor?10:secondFloor||floor3()?9:Math.max(18,Math.ceil(wave*9.5)-(wave%3===0?7:0));nextWave=0;
+ if(!firstFloor&&!secondFloor&&!floor3()&&wave%3===0){spawn(true,true);say('Владыка стаи')}
+ for(let i=0,n=Math.min(left,firstFloor||secondFloor||floor3()?2:level<10?5:15);i<n;i++){spawn(false,true);left--}
  spawnAt=time+.32
 }
 function burst(x,y,color,n=16,power=150){
@@ -121,11 +127,11 @@ function damage(m,n,col,skill=false){if(pendingAscension())return;
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
- kills++;if(level-wave<5&&passiveBook(skillData,level,m.boss))saveSkills();if(level-wave<5&&Math.random()<(m.boss?.12:.008)){const i=1+Math.floor(Math.random()*2);skillData.books[i]++;saveSkills();}dropGear(nickname,'mage',loadout,level,attributes('mage',level,bonus),combatPower,(document.documentElement.dataset.ashTowerFloor==='1'?3:document.documentElement.dataset.ashTowerFloor==='2'?6:wave),m.boss);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
+ kills++;if(level-wave<5&&passiveBook(skillData,level,m.boss))saveSkills();if(level-wave<5&&Math.random()<(m.boss?.12:.008)){const i=1+Math.floor(Math.random()*2);skillData.books[i]++;saveSkills();}dropGear(nickname,'mage',loadout,level,attributes('mage',level,bonus),combatPower,(document.documentElement.dataset.ashTowerFloor==='1'?3:document.documentElement.dataset.ashTowerFloor==='2'?6:floor3()?9:wave),m.boss);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
  burst(m.x,m.y,col,m.boss?65:12);effect('blast',m.x,m.y,.34,col,{r:m.boss?138:38});
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
- xp+=document.documentElement.dataset.ashTowerFloor==='1'?(m.boss?40:18):document.documentElement.dataset.ashTowerFloor==='2'?(m.boss?90:24):(m.boss?75:10);
+ xp+=document.documentElement.dataset.ashTowerFloor==='1'?(m.boss?40:18):document.documentElement.dataset.ashTowerFloor==='2'?(m.boss?90:24):floor3()?(m.boss?120:32):(m.boss?75:10);
  if(xp>=level*95){xp-=level*95;level++;hp=Math.min(statsNow().health,hp+75);say('Уровень '+level+' · Новый противник!');burst(0,0,'#ffda82',45)}
 }
 function closest(p,list=mobs){let best=null,d=Infinity;for(const m of list)if(m.hp>0&&dist(p,m)<d){best=m;d=dist(p,m)}return best}
@@ -164,25 +170,25 @@ function step(dt){if(pendingAscension())return;
   $('notice').textContent='';banner=0;start();return
  }
  const vit=statsNow();mp=Math.min(vit.mana,mp+dt*vit.mana*.025);if(hp>0&&hp<=vit.health*.8&&time>=hpPotAt&&usePotion(nickname,'mage',loadout,'hpPotion')){hp=Math.min(vit.health,hp+Math.round(vit.health*.25));hpPotAt=time+8}if(mp<=vit.mana*.8&&time>=mpPotAt&&usePotion(nickname,'mage',loadout,'mpPotion')){mp=Math.min(vit.mana,mp+vit.mana*.30);mpPotAt=time+8}
- if(document.documentElement.dataset.ashTowerFloor==='2'&&document.documentElement.dataset.ashTowerBoss==='summon'){
+ if((document.documentElement.dataset.ashTowerFloor==='2'||floor3())&&document.documentElement.dataset.ashTowerBoss==='summon'){
   mobs.length=0;left=0;nextWave=0;
-  const hpBoss=520;
-  mobs.push({x:0,y:-150,hp:hpBoss,max:hpBoss,boss:true,type:'sealwarden',variant:level,phase:R(tau),v:33,flash:0,spawnTime:time,teleportAt:time+8,summonAt:time+9});
-  document.documentElement.dataset.ashTowerBoss='fighting';say('Страж Печати пробудился!');
+  const hpBoss=floor3()?650:520;
+  mobs.push({x:0,y:-150,hp:hpBoss,max:hpBoss,boss:true,type:floor3()?'morvain':'sealwarden',variant:level,phase:R(tau),v:33,flash:0,spawnTime:time,teleportAt:time+8,summonAt:time+9});
+  document.documentElement.dataset.ashTowerBoss='fighting';say(floor3()?'Архивариус Морвейн пробудился!':'Страж Печати пробудился!');
  }
- if(document.documentElement.dataset.ashTowerFloor!=='2'||document.documentElement.dataset.ashTowerBoss!=='fighting'){
- if(left&&time>=spawnAt&&mobs.length<(['1','2'].includes(document.documentElement.dataset.ashTowerFloor)?3:level<10?8:16)){spawn();left--;spawnAt=time+(['1','2'].includes(document.documentElement.dataset.ashTowerFloor)?1.5:level<10?.65:.45)}
+ if((document.documentElement.dataset.ashTowerFloor!=='2'&&!floor3())||document.documentElement.dataset.ashTowerBoss!=='fighting'){
+ if(left&&time>=spawnAt&&mobs.length<(['1','2','3'].includes(document.documentElement.dataset.ashTowerFloor)?3:level<10?8:16)){spawn();left--;spawnAt=time+(['1','2','3'].includes(document.documentElement.dataset.ashTowerFloor)?1.5:level<10?.65:.45)}
  }
 
- if(!left&&!mobs.length&&!['1','2'].includes(document.documentElement.dataset.ashTowerFloor)){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
+ if(!left&&!mobs.length&&!['1','2','3'].includes(document.documentElement.dataset.ashTowerFloor)){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
  for(const m of mobs){
  if(m.frozen>time||m.swing)continue;
  if(m.type==='phantom'&&time>m.teleportAt){m.teleportAt=time+4+R(2);effect('blast',m.x,m.y,.32,'#b78bff',{r:30});const a=R(tau);m.x+=Math.cos(a)*105;m.y+=Math.sin(a)*85;effect('blast',m.x,m.y,.4,'#b78bff',{r:35})}
  if(m.type==='necromancer'&&time>m.summonAt&&mobs.length<90){m.summonAt=time+9;for(let j=0;j<2;j++){const a=R(tau);mobs.push({x:m.x+Math.cos(a)*35,y:m.y+Math.sin(a)*35,hp:55*(1+wave*.08),max:55*(1+wave*.08),boss:false,type:'hunter',phase:R(tau),v:115,flash:0,spawnTime:time})}effect('blast',m.x,m.y,.55,'#b788ff',{r:65})}
- const d=dist(m),v=(d>(m.type==='cultist'||m.type==='frost'?190:m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
+ const d=dist(m),v=(d>(m.type==='cultist'||m.type==='frost'?190:floor3()&&m.type==='cultist'?170:m.boss?100:65)?m.v:0)*dt,a=Math.atan2(m.y,m.x),side=Math.sin(m.phase+time)*11+(d<85?28:0);
  m.x-=v*Math.cos(a)+dt*side*Math.sin(a);m.y-=v*Math.sin(a)-dt*side*Math.cos(a)
  }
- updateSealWardenSkills(mobs,time,hero,(amount,kind)=>{
+ (floor3()?updateMorvain:updateSealWardenSkills)(mobs,time,hero,(amount,kind)=>{
   if(revive||hp<=0)return;
   const reduced=Math.max(1,Math.round(amount*(1-(statsNow().damageReduction||0))));
   hp=Math.max(0,hp-reduced);shake=Math.max(shake,6);
@@ -220,6 +226,8 @@ function step(dt){if(pendingAscension())return;
  drops=drops.filter(d=>!d.dead)
 }
 function demon(m){
+ if(floor3()){const a=m.swing;const pose={...m,combat:true,attackAnim:a?Math.sin(Math.PI*Math.max(0,Math.min(1,(time-a.start)/(a.impact-a.start+.23)))):0};if(m.type==='morvain'){drawMorvain(c,pose,time);return}if(m.type==='cursedknight'){drawPossessedKnight(c,pose,time);return}if(m.type==='cultist'){drawArchiveSpecter(c,pose,time);return}if(m.type==='corruptedkeeper'){drawRuneKeeper(c,pose,time);return}}
+
  if(m.type==='sealwarden'){drawSealWarden(c,m,time);return;}
  if(m.type==='ashguard'){drawAshGuard(c,m,time);return;}
  if(m.type==='cursedknight'){drawCursedKnight(c,m,time);return;}
@@ -452,7 +460,7 @@ function renderEffect(f){
  }end()
 }
 function draw(){
- c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);drawTowerSecondFloor(c,bg.width,bg.height);
+ c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);drawTowerSecondFloor(c,bg.width,bg.height);drawTowerThirdFloor(c,bg.width,bg.height);
  c.setTransform(S*ratio,0,0,S*ratio,(X+R(shake)-shake/2)*ratio,(Y+R(shake)-shake/2)*ratio);
  for(const [x,y] of torches){glow(x,y,80+7*Math.sin(time*9+x),'#ff762185');for(let i=0;i<7;i++){let h=(time*36+i*5)%33;dot(x+Math.sin(time*6+i)*4,y-h,8-h*.21,i%2?'#ffc15b':'#ff661a')}glow(x,y-8,13,'#fffeb2')}
  for(let i=0;i<95;i++){let h=H/S,w=W/S;dot(Math.sin(i*1347)*w*.52+12*Math.sin(time+i),h/2-(time*(i%13+9)+i*53)%h,1.1,i%2?'#fda54ea0':'#94e8ff73')}
@@ -460,7 +468,7 @@ function draw(){
  if(d.tier){const g=c.createLinearGradient(0,0,0,-78);g.addColorStop(0,col);g.addColorStop(1,col+'00');poly([-3,0,-6,-78,6,-78,3,0],g)}
  poly([0,-9,6,-1,0,6,-6,-1],col);line([-4,-2,0,-7,3,-2],'#fff',1.5);end()}
  for(const f of fx)if(f.type==='burn')renderEffect(f);
- drawSealWardenSkills(c,mobs,time);warnings(c,mobs,time);mobs.forEach(demon);for(const m of mobs)if(m.frozen>time&&specialization()===1){ring(m.x,m.y+12,m.boss?36:22,'#8ce9ff',2);glow(m.x,m.y,30,'#68d6ff44')}if(!revive)mage();
+ drawSealWardenSkills(c,mobs,time);drawMorvainWarnings(c,mobs,time);warnings(c,mobs,time);mobs.forEach(demon);for(const m of mobs)if(m.frozen>time&&specialization()===1){ring(m.x,m.y+12,m.boss?36:22,'#8ce9ff',2);glow(m.x,m.y,30,'#68d6ff44')}if(!revive)mage();
  c.globalCompositeOperation='lighter';
  for(const b of bolts){const a=Math.atan2(b.m.y-b.y,b.m.x-b.x);fireball(b.x,b.y,a)}
  if(time-rewindAt<1.4){const p=(time-rewindAt)/1.4;c.save();c.globalAlpha=1-p;at(0,-20,-p*tau);glow(0,0,95,'#bd82ff88');ring(0,0,62,'#ffdf9a',3);ring(0,0,70,'#cda0ff',2);rune(66,12,'#ffe3b0');for(let j=0;j<12;j++){at(0,0,j*tau/12);line([0,-52,0,-59],'#fff1c9',2);end()}line([0,0,0,-43],'#ffe0a0',4);line([0,0,28,12],'#cda0ff',3);end();c.restore()}
