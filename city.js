@@ -142,7 +142,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
- try{tutorialStep=Math.max(0,Math.min(12,Number(localStorage.getItem(tutorialKey))||0))}catch{}
+ try{tutorialStep=Math.max(0,Math.min(14,Number(localStorage.getItem(tutorialKey))||0))}catch{}
  const tutorialObjectives=[
   'Обучение · поговори с Элирой',
   'Обучение · открой характеристики героя',
@@ -156,7 +156,9 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Глава III · изучи пассивные умения',
   'Глава III · возвращайся к Элире',
   'Глава IV · поговори с алхимиком',
-  'Глава IV · возвращайся к Элире'
+  'Глава IV · возвращайся к Элире',
+  'Глава V · След Пепельного Затмения: поговори с Сайрой',
+  'Глава V · передай Элире расшифрованную запись'
  ];
  const questIcons={
   scroll:'<path d="M8 5h13v19H8q-4 0-4-4V9q0-4 4-4zm0 0q-4 0-4 4t4 4h13M9 17h8m-8 4h6"/>',
@@ -174,13 +176,14 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   wrap.innerHTML='<svg width="'+Math.round(size*.76)+'" height="'+Math.round(size*.76)+'" viewBox="0 0 32 32" fill="none" stroke="#edcf91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(questIcons[type]||questIcons.scroll)+'</svg>';
   return wrap;
  }
- const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done'];
- const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире'];
+ const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done','scroll','done'];
+ const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Расшифровать запись у Сайры','Передать запись Элире'];
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
-  if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
+  if([0,5,8,10,12,14].includes(tutorialStep))return [guide,'guide'];
   if(tutorialStep===3)return [guide,'guide'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
+  if(tutorialStep===13)return [archivist,'archivist'];
   if(tutorialStep===4)return [gate,'gate'];
   return null;
  }
@@ -281,7 +284,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  el('cityDialog').hidden=true;
  tutorialObjective();
- if([5,8,10,12].includes(tutorialStep))setTimeout(()=>{if(!stopped)approach(guide,'guide')},450);
+ if([5,8,10,12,14].includes(tutorialStep))setTimeout(()=>{if(!stopped)approach(guide,'guide')},450);
  el('cityDetails').onclick=onDetails;
  el('cityExit').onclick=e=>{e.preventDefault();e.stopPropagation();onExit()};
  el('cityExit').onpointerdown=e=>e.stopPropagation();
@@ -308,7 +311,11 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  function showDialogue(kind){
   dialogue=kind;
   el('trialChain')?.remove();
-  if(kind==='archivist'){
+  if(kind==='archivist'&&tutorialStep===13){
+   el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
+   const lines=['Элира отправила тебя? Хорошо. Вчера из-под выцветших строк хроники проступила новая запись. Печать не просто раскололи — её осколки кто-то намеренно рассеял за Вратами.','Я смогла разобрать только три слова: «Пепел помнит имя». Внизу — знак хранителей, но его перечёркивает чужая руна. Это похоже на предупреждение, оставленное до Затмения.','Возьми расшифровку и отнеси Элире. Не спеши за Врата: прежде нам нужно понять, кто оставил эту метку.'];
+   let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Забрать расшифровку':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{advanceTutorial(14);showQuestCompletion('Сайра расшифровала запись: «Пепел помнит имя».',()=>approach(guide,'guide'))}}};next();
+  }else if(kind==='archivist'){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
    const lines=[
     'Ты пришёл от Элиры? Тогда послушай. В ночь Пепельного Затмения город лишился не только защитников. Из хроник исчезло имя того, кто расколол Печать.',
@@ -387,9 +394,17 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent="Найти Мерида";
     el('cityDialogAction').onclick=()=>{approach(alchemist,'alchemist')};
    }else if(tutorialStep===12){
-    el('cityDialogText').textContent="Ты узнал основы пути хранителя. Но Пепельное Затмение было только началом: за вратами скрыт тот, кто расколол Печать. Продолжай испытания, собирай силу и однажды мы узнаем его имя.";
-    el('cityDialogAction').textContent="Продолжить историю";
-    el('cityDialogAction').onclick=()=>{approach(gate,'gate')};
+    el('cityDialogText').textContent='Мерид рассказал мне о пыли Печати. Но Сайра нашла кое-что тревожнее: строки древней хроники изменились после твоего возвращения. Похоже, Затмение оставило след, который отзывается на твою искру. Попроси Сайру расшифровать запись.';
+    el('cityDialogAction').textContent='Глава V · След Пепельного Затмения';
+    el('cityDialogAction').onclick=()=>{advanceTutorial(13);showQuestCompletion('Глава IV завершена. Начато расследование Пепельного Затмения.',()=>approach(archivist,'archivist'))};
+   }else if(tutorialStep===13){
+    el('cityDialogText').textContent='Сайра ждёт у архива. Найди её и узнай, почему древняя запись изменилась после твоего испытания.';
+    el('cityDialogAction').textContent='К Сайре';
+    el('cityDialogAction').onclick=()=>approach(archivist,'archivist');
+   }else if(tutorialStep===14){
+    el('cityDialogText').textContent='«Пепел помнит имя»… Так говорили хранители перед падением Печати. Значит, кто-то заранее знал о расколе. Мы не отправим тебя в разлом вслепую. Я соберу сведения о перечёркнутой руне, а ты пока укрепляй снаряжение и изучай испытания. Следующая часть истории откроет путь к поиску осколков.';
+    el('cityDialogAction').textContent='Завершить главу V';
+    el('cityDialogAction').onclick=()=>{const done=localStorage.getItem(tutorialKey+'.chapter5')==='complete';try{localStorage.setItem(tutorialKey+'.chapter5','complete')}catch{}closeDialogue();if(!done)showQuestCompletion('Расшифровка передана Элире. След Пепельного Затмения найден.',()=>{})};
    }else{
     el('cityDialogText').textContent='С возвращением, '+nickname+'. Врата испытаний ждут тебя. Помни: после боя проверяй экипировку, улучшай умения и распределяй характеристики.';
     el('cityDialogAction').textContent='К порталу ›';
