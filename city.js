@@ -289,7 +289,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  el('cityTalk').onclick=()=>approach(guide,'guide');
  el('cityGate').onclick=()=>approach(gate,'gate');const shortcut=document.createElement('button');shortcut.id='cityAlchemist';shortcut.className=el('cityTalk').className;shortcut.textContent='⚗ К алхимику';shortcut.onclick=()=>approach(alchemist,'alchemist');el('cityTalk').after(shortcut);
  el('cityDialogClose').onclick=closeDialogue;
- function closeDialogue(){el('trialChain')?.remove();dialogue=null;el('cityDialog').hidden=true}
+ function closeDialogue(){el('alchemyLesson')?.remove();el('trialChain')?.remove();dialogue=null;el('cityDialog').hidden=true}
  function walkable(x,y){
   y=clamp(y,355,810);
   const m=(y-355)/455;
