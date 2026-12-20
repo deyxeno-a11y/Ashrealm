@@ -82,6 +82,32 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   node.replaceChildren(questIcon(questKinds[tutorialStep],22),document.createTextNode(' '+tutorialObjectives[tutorialStep]));
   node.style.display='flex';node.style.alignItems='center';node.style.gap='7px';
  }
+ // Contextual tutorial pointer: highlights the real control without intercepting clicks.
+ let hintTarget=null;
+ const hint=document.createElement('div');
+ hint.id='cityTutorialPointer';
+ hint.setAttribute('aria-hidden','true');
+ hint.style.cssText='position:fixed;z-index:12000;pointer-events:none;display:none;transform:translate(-50%,-100%);padding:7px 11px;border:1px solid #e9c47d;border-radius:9px;background:#142635ed;color:#ffe2a3;font:700 13px system-ui;white-space:nowrap;box-shadow:0 4px 20px #000b';
+ hint.textContent='▼ Нажми сюда';
+ document.body.append(hint);
+ const pointerStyle=document.createElement('style');
+ pointerStyle.textContent='@keyframes cityHintPulse{0%,100%{box-shadow:0 0 0 3px #e8c06b,0 0 12px #f8c86d88}50%{box-shadow:0 0 0 7px #e8c06b77,0 0 25px #f8c86dcc}}.cityTutorialFocus{position:relative!important;z-index:11999!important;animation:cityHintPulse 1.2s ease-in-out infinite!important;border-radius:8px!important}@media(prefers-reduced-motion:reduce){.cityTutorialFocus{animation:none!important;outline:3px solid #e8c06b!important}}';
+ document.head.append(pointerStyle);
+ function pointTo(id){
+  const next=id?el(id):null;
+  if(hintTarget!==next){hintTarget?.classList.remove('cityTutorialFocus');hintTarget=next;hintTarget?.classList.add('cityTutorialFocus')}
+  if(!next||!next.getClientRects().length){hint.style.display='none';return}
+  const rect=next.getBoundingClientRect();
+  hint.style.display='block';
+  hint.style.left=clamp(rect.left+rect.width/2,85,innerWidth-85)+'px';
+  hint.style.top=Math.max(42,rect.top-9)+'px';
+ }
+ function refreshPointer(){
+  if(stopped)return;
+  const target=tutorialStep===1?'cityDetails':tutorialStep===2?'cityBag':tutorialStep===6||tutorialStep===7?'citySkills':null;
+  if(el('citySkillDialog')?.open||el('sheet')?.open||!el('bagOverlay')?.hidden){pointTo(null);return}
+  pointTo(target);
+ }
  function decorateQuestDialogue(){
   const name=el('cityDialogName');
   name.querySelector('.ashQuestIcon')?.remove();
@@ -94,7 +120,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(tutorialStep!==step-1)return;
   tutorialStep=step;
   try{localStorage.setItem(tutorialKey,String(step))}catch{}
-  tutorialObjective();
+  tutorialObjective();refreshPointer();
   if(step===2||step===3){
    const toast=document.createElement('div');
    toast.textContent=step===2?'✓ Основной стат: '+classPrimary.name+'. Следующий шаг — инвентарь.':'✓ Инвентарь изучен. Вернись к Элире.';
@@ -435,6 +461,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   }
   labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
+  refreshPointer();
   raf=requestAnimationFrame(draw)
  }
  canvas.addEventListener('pointerdown',click);
@@ -445,6 +472,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   document.removeEventListener('click',tutorialClick,true);
   el('sheet').removeEventListener('close',tutorialSheetClosed);
   el('cityDialog').hidden=true;
+  pointTo(null);hint.remove();pointerStyle.remove();
  }}
 }
 
