@@ -16,7 +16,7 @@ export function updateSealWardenSkills(mobs,time,hero,damage,onImpact){
    if(s.kind==='meteor')onImpact?.(s);
    const d=Math.hypot(hero.x-(s.kind==='meteor'?s.targetX:m.x),hero.y-(s.kind==='meteor'?s.targetY:m.y));
    const radius=s.kind==='cleave'?110:s.kind==='meteor'?75:145;
-   if(d<radius)damage(Math.round((s.kind==='nova'?19:s.kind==='meteor'?23:26)*(s.phase===2?1.3:1)),s.kind);
+   if(d<radius)damage(Math.round((s.kind==='nova'?15:s.kind==='meteor'?18:20)*(s.phase===2?1.3:1)),s.kind);
   }
   if(time>=s.at+s.duration+.5)m.skill=null;
  }
