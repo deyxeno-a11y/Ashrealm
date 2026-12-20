@@ -1,9 +1,9 @@
 import {goldAmount} from './currency.js?v=1';
-import {equipment,icon,gear,gearStats,equip,canEquip,delta,breakthrough,qualityPercent,canImprove,crystalCount,improveQuality,baseItemStats,dismantle,storeGear,exchangeAvailable} from './equipment.js?v=dualaccessory1';
+import {equipment,icon,gear,gearStats,equip,canEquip,delta,breakthrough,qualityPercent,canImprove,crystalCount,improveQuality,baseItemStats,dismantle,storeGear,exchangeAvailable} from './equipment.js?v=questalchemy25';
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=primaryonly3';
-import {startCity} from './city.js?v=notestgrant21';
+import {startCity} from './city.js?v=questalchemy22';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
 import mage from './mage.js?v=cityvitals16';
 import archer from './archer.js?v=cityvitals16';
