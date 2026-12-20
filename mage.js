@@ -51,7 +51,7 @@ function rune(r,n,col){
 }
 const torches=[];
 function resize(){
- W=innerWidth;H=innerHeight;ratio=Math.min(devicePixelRatio||1,1.7,1900/Math.max(W,H));X=W/2;Y=H*.504;
+ W=innerWidth;H=innerHeight;ratio=Math.min(devicePixelRatio||1,1.7,1900/Math.max(W,H));X=W/2;Y=H*(floor3()?495/650:.504);
  S=Math.min(W/750,H/680);if(W<H)S=Math.min(W/535,H/890);
  canvas.width=bg.width=Math.round(W*ratio);canvas.height=bg.height=Math.round(H*ratio);
  c=bg.getContext('2d');c.setTransform(ratio*S,0,0,ratio*S,X*ratio,Y*ratio);
@@ -161,6 +161,7 @@ function receive(){
   for(const m of mobs)m.swing=null
  }
 }
+function floor3Bounds(o){if(!floor3())return;const mx=Math.max(0,W/S*.5-36);o.x=clamp(o.x,-mx,mx);o.y=clamp(o.y,(H*.56-Y)/S,(H*.91-Y)/S);}
 function step(dt){if(pendingAscension())return;
  time+=dt;shake*=Math.exp(-dt*10);
  if(revive){
@@ -215,6 +216,7 @@ function step(dt){if(pendingAscension())return;
  for(const f of fx)if(f.type==='nova')for(const m of mobs)if(!f.hit.has(m)&&dist(m)<f.r*(time-f.t)/f.d){m.frozen=Math.max(m.frozen||0,time+(specialization()===1?2:1.55));damage(m,85*boost(2),f.color,true);f.hit.add(m)}
  for(const f of fx)if(f.type==='burn'){while(f.ticks<4&&time>=f.t+f.ticks+1){f.ticks++;for(const m of mobs)if(dist(m,f)<f.r)damage(m,f.power,f.color,true)}}
  receive();
+ floor3Bounds(hero);for(const m of mobs)floor3Bounds(m);
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
  sparks=sparks.filter(p=>p.l>0);
