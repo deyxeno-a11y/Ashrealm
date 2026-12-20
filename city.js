@@ -18,13 +18,15 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let walking=false,face=1,motion=0,arrival=null,dialogue=null,stopped=false,metGuide=false;
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
  let tutorialStep=0;
- try{tutorialStep=Math.max(0,Math.min(4,Number(localStorage.getItem(tutorialKey))||0))}catch{}
+ const battleQuestKey=tutorialKey+'.battle';
+ try{tutorialStep=Math.max(0,Math.min(5,Number(localStorage.getItem(tutorialKey))||0))}catch{}
  const tutorialObjectives=[
   'Обучение · поговори с Элирой',
   'Обучение · открой характеристики героя',
   'Обучение · открой инвентарь',
   'Обучение · поговори с Элирой о вратах',
-  'Обучение завершено · продолжай испытания'
+  'Квест · Первое испытание: вернись из боя',
+  'Обучение · поговори с Элирой после испытания'
  ];
  const questIcons={
   scroll:'<path d="M8 5h13v19H8q-4 0-4-4V9q0-4 4-4zm0 0q-4 0-4 4t4 4h13M9 17h8m-8 4h6"/>',
@@ -40,7 +42,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   wrap.innerHTML='<svg width="'+Math.round(size*.76)+'" height="'+Math.round(size*.76)+'" viewBox="0 0 32 32" fill="none" stroke="#edcf91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(questIcons[type]||questIcons.scroll)+'</svg>';
   return wrap;
  }
- const questKinds=['scroll','hero','bag','gate','done'];
+ const questKinds=['scroll','hero','bag','gate','gate','done'];
  function tutorialObjective(){
   const node=el('cityObjective');
   node.replaceChildren(questIcon(questKinds[tutorialStep],22),document.createTextNode(' '+tutorialObjectives[tutorialStep]));
@@ -75,6 +77,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  document.addEventListener('click',tutorialClick,true);
  const keys=new Set();
+ if(tutorialStep===4){try{if(localStorage.getItem(battleQuestKey)==='returned'){localStorage.removeItem(battleQuestKey);tutorialStep=5;localStorage.setItem(tutorialKey,'5')}}catch{}}
  el('cityHeroName').textContent=nickname;
  el('cityHeroClass').textContent=label+' · Ур. '+(state.level||1);
  goldAmount(el('cityGold'),state.gold);el('cityPower').textContent='⚔ БМ '+combatPower(gearStats(attributes(id,state.level||1,state.bonus||0),gear(nickname,id))).toLocaleString('ru-RU');
@@ -122,6 +125,14 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogText').textContent='Ты готов к первому испытанию. За вратами герой сражается с волнами врагов, получает опыт, золото и добычу. Автобой помогает сражаться, но следить за умениями, здоровьем и экипировкой предстоит тебе. Возвращайся ко мне, если потребуется совет.';
     el('cityDialogAction').textContent='Завершить обучение · к вратам';
     el('cityDialogAction').onclick=()=>{advanceTutorial(4);approach(gate,'gate')};
+   }else if(tutorialStep===4){
+    el('cityDialogText').textContent='Первое испытание ждёт тебя за вратами. Включи автобой, наблюдай за здоровьем и умениями, затем вернись в Эшгард. Я расскажу, как развивать твою силу.';
+    el('cityDialogAction').textContent='К испытанию';
+    el('cityDialogAction').onclick=()=>approach(gate,'gate');
+   }else if(tutorialStep===5){
+    el('cityDialogText').textContent='Ты вернулся из первого испытания. Теперь пора изучить активные умения. Открывай их в бою, следи за перезарядкой и улучшай по мере развития героя.';
+    el('cityDialogAction').textContent='Продолжить путь';
+    el('cityDialogAction').onclick=()=>{closeDialogue();approach(gate,'gate')};
    }else{
     el('cityDialogText').textContent='С возвращением, '+nickname+'. Врата испытаний ждут тебя. Помни: после боя проверяй экипировку, улучшай умения и распределяй характеристики.';
     el('cityDialogAction').textContent='К порталу ›';
@@ -137,7 +148,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    for(let n=1;n<=45;n++){const node=document.createElement('div');const open=n<=level;node.style.cssText='padding:9px 2px;text-align:center;border-radius:6px;font:600 13px system-ui;border:1px solid '+(n===level?'#eac580':open?'#4b9b89':'#536170')+';background:'+(n===level?'#59482d':open?'#153b39':'#101b29')+';color:'+(open?'#f5dfae':'#8594a5');node.textContent=(n===level?'◆ ':open?'✓ ':'🔒 ')+n;node.title='Уровень героя '+n;chain.append(node)}
    el('cityDialogAction').before(chain);
    el('cityDialogAction').textContent='Начать бой';
-   el('cityDialogAction').onclick=onFight;
+   el('cityDialogAction').onclick=()=>{if(tutorialStep===4){try{localStorage.setItem(battleQuestKey,'started')}catch{}}onFight()};
   }
   el('cityDialog').hidden=false;
  }
