@@ -282,4 +282,16 @@ const current=loadout.worn[item.slot];const comparison=document.createElement('d
 $('bagClose').onclick=()=>{qualityMode=false;dismantleMode=false;const o=$('bagOverlay');o.hidden=true;o.style.display='none';};
 
 
-function setupArenaMenu(){const h=$('arena').querySelector('h1'),row=document.createElement('div');row.className='arenaQuickMenu';h.before(row);row.append(h);const make=(b,label,kind)=>{b.type='button';b.className='arenaQuickIcon';b.title=label;b.setAttribute('aria-label',label);const a=document.createElement('canvas');a.width=a.height=64;const c=a.getContext('2d');const g=c.createLinearGradient(0,0,64,64);g.addColorStop(0,'#344357');g.addColorStop(1,'#101522');c.fillStyle=g;c.fillRect(0,0,64,64);c.strokeStyle='#d7b575';c.fillStyle='#b99a64';c.lineWidth=2;c.lineJoin='round';if(kind===0){c.beginPath();c.arc(32,20,10,0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.moveTo(12,52);c.quadraticCurveTo(12,32,32,32);c.quadraticCurveTo(52,32,52,52);c.closePath();c.fill();c.stroke();}else if(kind===1){c.fillRect(12,24,40,28);c.strokeRect(12,24,40,28);c.beginPath();c.moveTo(22,24);c.lineTo(22,15);c.lineTo(42,15);c.lineTo(42,24);c.stroke();c.fillStyle='#293344';c.fillRect(27,32,10,9);c.strokeRect(27,32,10,9);}else{c.fillStyle='#74618e';c.fillRect(13,12,38,42);c.strokeRect(13,12,38,42);c.beginPath();c.moveTo(32,12);c.lineTo(32,54);c.stroke();c.fillStyle='#ffe1a1';c.beginPath();c.moveTo(32,20);c.lineTo(36,30);c.lineTo(45,34);c.lineTo(36,38);c.lineTo(32,48);c.lineTo(28,38);c.lineTo(19,34);c.lineTo(28,30);c.closePath();c.fill();}b.replaceChildren(a);row.append(b);};make($('details'),'Персонаж',0);const bag=document.createElement('button');make(bag,'Инвентарь',1);bag.onclick=()=>{$('cityBag').click()};make($('skillUpgrade'),'Умения',2);}
+function setupArenaMenu(){
+ const h=$('arena').querySelector('h1'),row=document.createElement('div');row.className='arenaQuickMenu';h.before(row);row.append(h);
+ const icons=[['details','cityDetails','Персонаж'],['bag','cityBag','Инвентарь'],['skills','citySkills','Умения'],['quests','cityQuests','Задания']];
+ for(const [key,source,label] of icons){
+  const b=key==='details'?$('details'):key==='skills'?$('skillUpgrade'):document.createElement('button');
+  b.type='button';b.className='arenaQuickIcon';b.title=label;b.setAttribute('aria-label',label);
+  const svg=document.querySelector('#'+source+' svg')?.cloneNode(true);
+  if(svg){svg.setAttribute('width','25');svg.setAttribute('height','25');b.replaceChildren(svg)}else b.textContent=label;
+  row.append(b);
+  if(key==='bag')b.onclick=()=>$('cityBag').click();
+  if(key==='quests')b.onclick=()=>{const q=$('cityQuests');if(q?.onclick)q.onclick();else q?.click()};
+ }
+}
