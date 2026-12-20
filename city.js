@@ -188,7 +188,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(tutorialStep===3)return [archivist,'archivist'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
-  if(tutorialStep===14)return localStorage.getItem(tutorialKey+'.chapter5')!=='complete'?[archivist,'archivist']:marketLessonDone()?[guide,'guide']:marketLessonStage()==='practice'?null:[merchant,'merchant'];
+  if(tutorialStep===14)return localStorage.getItem(tutorialKey+'.chapter5')!=='complete'?[archivist,'archivist']:marketLessonDone()?[guide,'guide']:[merchant,'merchant'];
   if(tutorialStep===4)return [gateGuards[0], 'guardLeft'];
   return null;
  }
@@ -477,7 +477,23 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   const items=gear(nickname,id).items||[];
   const title=document.createElement('h3');title.textContent='Твои предметы · '+items.length;inventory.append(title);
   if(!items.length){const empty=document.createElement('p');empty.textContent='Добытых предметов пока нет. Для обучения Риан предлагает оценить учебный образец — он не добавится в инвентарь.';inventory.append(empty)}
-  for(const item of (items.length?items.slice(0,30):[{name:'Учебный железный меч'}])){const line=document.createElement('div');line.style.cssText='padding:9px;border:1px solid #576274;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between';const name=document.createElement('span');name.textContent=String(item.name||item.title||'Предмет');const btn=document.createElement('button');btn.textContent='Оценить';btn.style.cssText='padding:8px;color:#fbe2b0;background:#345064;border:1px solid #9b835d;border-radius:6px';btn.onclick=()=>{const value=prompt('Укажи цену в золоте (минимум 10):','10');if(value===null)return;const price=Number(value);if(!Number.isSafeInteger(price)||price<10){alert('Минимальная цена — 10 золота.');return}alert('Предварительный расчёт: цена '+price+' золота; сбор за размещение '+Math.ceil(price*.02)+' золота; комиссия при продаже '+Math.ceil(price*.05)+' золота; выручка '+(price-Math.ceil(price*.05))+' золота. Выставление пока недоступно: общий серверный рынок ещё не подключён.');if(tutorialStep===14&&marketLessonStage()==='practice'){localStorage.setItem(marketLessonKey,'priced');updateQuestTracker();const tip=document.createElement('p');tip.textContent='✓ Расчёт выполнен. Вернись к Риану, чтобы завершить поручение.';tip.style.color='#bde8b8';d.insertBefore(tip,close)}};line.append(name,btn);inventory.append(line)}
+  for(const item of (items.length?items.slice(0,30):[{name:'Учебный железный меч'}])){const line=document.createElement('div');line.style.cssText='padding:9px;border:1px solid #576274;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between';const name=document.createElement('span');name.textContent=String(item.name||item.title||'Предмет');const btn=document.createElement('button');btn.textContent='Оценить';btn.style.cssText='padding:8px;color:#fbe2b0;background:#345064;border:1px solid #9b835d;border-radius:6px';btn.onclick=()=>{
+   const value=prompt('Укажи цену в золоте (минимум 10):','100');
+   if(value===null)return;
+   const price=Number(value);
+   if(!Number.isSafeInteger(price)||price<10){alert('Минимальная цена — 10 золота.');return}
+   const listingFee=Math.ceil(price*.02),saleFee=Math.ceil(price*.05);
+   const approved=confirm('Учебное выставление: '+name.textContent+'\\nЦена: '+price+' золота\\nСбор за размещение: '+listingFee+' золота\\nКомиссия при продаже: '+saleFee+' золота\\nВыручка: '+(price-saleFee)+' золота\\n\\nПодтвердить учебную продажу?');
+   if(!approved)return;
+   if(tutorialStep===14&&localStorage.getItem(tutorialKey+'.chapter5')==='complete'&&!marketLessonDone()){
+    localStorage.setItem(marketLessonKey,'priced');
+    updateQuestTracker();
+    d.close();
+    showQuestCompletion('Ты рассчитал стоимость и подтвердил учебное выставление. Реальные предметы и золото не списаны. Теперь вернись к Риану.',()=>approach(merchant,'merchant'));
+   }else{
+    alert('Учебное выставление подтверждено. Реальные предметы и золото не списаны: торговля между игроками пока не подключена.');
+   }
+  };line.append(name,btn);inventory.append(line)}
   const close=document.createElement('button');close.textContent='Закрыть рынок';close.style.cssText='width:100%;padding:12px;background:#3d594f;color:#fff;border:1px solid #9eac83;border-radius:8px';close.onclick=()=>d.close();
   d.append(heading,notice,rules,inventory,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
  }
