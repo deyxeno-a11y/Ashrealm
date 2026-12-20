@@ -40,10 +40,8 @@
 @media(max-height:480px) and (orientation:landscape){.alchemyWindow{padding:7px}.alchemyHead h2{font-size:18px}.alchemyInventory{max-height:49dvh}.alchemyInfo{font-size:10px;margin:3px 0}.alchemySection{padding:5px}.alchemyOdd{padding:1px 0}.alchemySlots{margin-bottom:4px}}
 .alchemyHead h2{display:none}.alchemyHead{justify-content:flex-end;border-bottom:0;padding-bottom:0;margin-bottom:-3px}
 .gear-slot[data-equip-slot]{position:relative;min-height:48px;padding:3px;gap:2px}.gear-slot[data-equip-slot] canvas{width:38px!important;height:38px!important}.gear-slot[data-equip-slot] small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.equippedQuality{position:absolute;top:2px;right:3px;font:700 9px system-ui;color:#a7f2cc;background:#10251e;border-radius:3px;padding:1px 2px}
-</style><style>.dismantleTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:11px}.dismantleTools button{padding:5px 8px;background:#253343;color:#e8d1a4;border:1px solid #8b7955;border-radius:5px}.dismantleTools button[aria-pressed=true]{background:#72512d}</style></head><body>
-<script>
-(()=>{try{if(sessionStorage.getItem('ash.resume.city.v1')&&JSON.parse(localStorage.getItem('ash.arena.session.v1')||'null')?.token){const style=document.createElement('style');style.textContent='html.ash-city-resuming #hall{visibility:hidden!important}html.ash-city-resuming body::after{content:"Возвращение в Эшгард…";position:fixed;inset:0;display:grid;place-items:center;background:#101e2d;color:#f0d5a2;font:600 17px system-ui;z-index:2147483646;pointer-events:none}';document.head.append(style);document.documentElement.classList.add('ash-city-resuming');const done=()=>{document.documentElement.classList.remove('ash-city-resuming');observer.disconnect();clearTimeout(timeout)};const observer=new MutationObserver(()=>{const city=document.getElementById('city');if(city&&!city.hidden)done();else if(!sessionStorage.getItem('ash.resume.city.v1'))done()});observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true});const timeout=setTimeout(done,16000)}}catch{}})();
-</script>
+</style><style>.dismantleTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:11px}.dismantleTools button{padding:5px 8px;background:#253343;color:#e8d1a4;border:1px solid #8b7955;border-radius:5px}.dismantleTools button[aria-pressed=true]{background:#72512d}</style><style>html.ash-city-resuming #hall{display:none!important}html.ash-city-resuming body::after{content:"Возвращение в Эшгард…";position:fixed;inset:0;display:grid;place-items:center;background:#101e2d;color:#f0d5a2;font:600 17px system-ui;z-index:2147483646;pointer-events:none}</style><script>try{if(sessionStorage.getItem('ash.resume.city.v1'))document.documentElement.classList.add('ash-city-resuming')}catch{}</script></head><body>
+
 <main id="hall">
 <div class="wrap">
 <div class="brand">ASH<span>✦</span>REALM</div>
@@ -143,7 +141,7 @@
 <div class="city-hint">Нажми на землю для перемещения или используй WASD</div>
 </div></section>
 <section id="arena" hidden></section>
-<script type="module" src="./game.js?v=caster-range1"></script>
+<script type="module" src="./game.js?v=city-resume2"></script>
 <div id="bagOverlay" hidden><section id="bagWindow" role="dialog" aria-modal="true" aria-labelledby="bagTitle"><div class="bagHead"><div><small>ASH ✦ REALM</small><h2 id="bagTitle">Инвентарь</h2></div><button id="bagClose" type="button" aria-label="Закрыть">×</button></div><div class="bagMeta"><span>Предметы</span><span>0 / 120</span></div><div class="bagContent"><div id="bagGrid" aria-label="120 ячеек инвентаря"></div><aside id="bagItemPanel" hidden></aside></div><footer>Здесь будет храниться добыча и экипировка героя.</footer></section></div>
 <style>
 #cityBag,#citySkills,#cityQuests,#cityDetails,#cityExit{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:42px;padding:7px!important;line-height:1}
