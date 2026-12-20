@@ -270,6 +270,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    el('cityDialogAction').onclick=()=>{if(tutorialStep===4){try{localStorage.setItem(battleQuestKey,'started')}catch{}}onFight()};
   }
   el('cityDialog').hidden=false;
+  decorateDialogueAction();
  }
  function nearestInteraction(x,y){
   for(const g of gateGuards){if(Math.hypot(x-g.x,y-(g.y-65))<66){approach(g,g.side<0?'guardLeft':'guardRight');return true}}
