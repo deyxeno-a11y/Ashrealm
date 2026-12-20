@@ -4,7 +4,7 @@ import {necroPassives,necroPassiveIcon} from './necromancer-passive-art.js?v=1';
 import {skillDetails} from './skill-catalog.js?v=1';
 import {skillArt} from './skill-art.js?v=2';
 import {necroSkillIcon} from './necromancer-skill-art.js?v=1';
-import {gear,gearStats} from './equipment.js?v=24';
+import {gear,gearStats,storeGear,catalog} from './equipment.js?v=questalchemy25';
 import {openAlchemy} from './alchemy.js?v=notestgrant9';
 import {goldAmount} from './currency.js?v=1';
 import {attributes,combatPower} from './attributes.js?v=hud4';
@@ -19,6 +19,16 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const sprite=document.createElement('canvas');sprite.width=420;sprite.height=380;
  const drawHero=classes[id](sprite);
  const guide={x:836,y:540},gate={x:890,y:361},alchemist={x:390,y:605};
+ function grantAlchemyQuestItems(){
+  const key='ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id;
+  if(localStorage.getItem(key))return false;
+  const g=gear(nickname,id),pool=catalog(id),free=Math.max(0,120-g.items.length);
+  if(free<6)return false;
+  const now=Date.now();
+  for(let i=0;i<6;i++){const base=pool[i%pool.length];g.items.push({...base,uid:'alchemy-quest-'+now+'-'+i,quality:1,minLevel:1,alchemyQuest:true})}
+  storeGear(nickname,id,g);localStorage.setItem(key,'1');return true;
+ }
+
  const hero={x:836,y:700},target={...hero};
  let raf,last=0,scale=1,ox=0,oy=0,camX=hero.x,camY=BH/2,width=1,height=1,ratio=1;
  let walking=false,face=1,motion=0,arrival=null,dialogue=null,stopped=false,metGuide=false;
@@ -374,7 +384,13 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent='К порталу ›';
     el('cityDialogAction').onclick=()=>approach(gate,'gate');
    }
-  }else if(kind==='alchemist'){el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';el('cityDialogText').textContent='После Затмения пыль Печати проникла даже в железо. Принеси шесть ненужных вещей, и я превращу их в одну новую. Не выбрасывай трофеи: каждый хранит частицу прошлого.';if(tutorialStep===11)advanceTutorial(12);el('cityDialogAction').textContent='Обмен экипировки';el('cityDialogAction').onclick=()=>{keys.clear();closeDialogue();openAlchemy(nickname,id)};
+  }else if(kind==='alchemist'){el('trialChain')?.remove();el('cityDialogName').textContent='Мерид · Алхимик';const firstLesson=tutorialStep===11;const granted=firstLesson&&grantAlchemyQuestItems();
+   el('cityDialogText').textContent='«Шесть осколков прошлого — одна новая судьба», — произносит Мерид, зажигая алхимическую печать.';
+   el('alchemyLesson')?.remove();
+   const lesson=document.createElement('div');lesson.id='alchemyLesson';lesson.style.cssText='margin:12px 0;padding:15px;border:1px solid #cba76d;border-radius:13px;background:radial-gradient(circle at top,#57432977,#101b2de8);box-shadow:inset 0 0 25px #b18a3b33;color:#f5e6c9;line-height:1.6;max-height:33vh;overflow:auto';
+   lesson.innerHTML='<div style="font:700 19px Georgia;color:#f8d995;text-align:center;margin-bottom:8px">✧ ТАИНСТВО ПРЕОБРАЖЕНИЯ ✧</div><div>⚗ <b>Шаг I.</b> Положи в круг <b>6 предметов экипировки</b>. Надетые вещи и материалы не подходят.</div><div>✦ <b>Шаг II.</b> Изучи шансы. Уровень, редкость и качество (+%) вложенных вещей влияют на вероятность ценной награды.</div><div>✺ <b>Шаг III.</b> Подтверди обмен. Шесть вещей исчезнут навсегда, а круг создаст <b>один случайный предмет</b>. Результат может оказаться и хуже ожидаемого.</div><div style="margin-top:9px;color:#b6dfc7">🎁 '+(granted?'Для первого опыта я передал тебе шесть учебных вещей. Они уже в инвентаре.':firstLesson?'Освободи шесть мест в инвентаре, чтобы получить учебные вещи.':'Алхимия не требует золота.')+'</div>';
+   el('cityDialogText').after(lesson);
+   if(tutorialStep===11&&granted)advanceTutorial(12);el('cityDialogAction').textContent='Обмен экипировки';el('cityDialogAction').onclick=()=>{if(firstLesson&&!localStorage.getItem('ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id)){if(grantAlchemyQuestItems())advanceTutorial(12);else{alert('Освободи 6 мест в инвентаре для учебной экипировки.');return}}keys.clear();closeDialogue();openAlchemy(nickname,id)};
   }else{
    el('cityDialogName').textContent='Врата испытаний';
    el('cityDialogText').textContent='Путь испытаний · повышай уровень героя, чтобы открывать следующие ступени.';
