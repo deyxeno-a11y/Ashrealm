@@ -8,7 +8,8 @@ import {startCinematic} from './prologue.js?v=20261220-cinema1';
 import mage from './mage.js?v=20261220-activeicons';
 import archer from './archer.js?v=20261220-activeicons';
 import warrior from './warrior.js?v=20261220-activeicons';
-const $=id=>document.getElementById(id),classes={mage,archer,warrior};
+import necromancer from './necromancer.js?v=1';
+const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
 const cards=[...document.querySelectorAll('.card')];
@@ -64,7 +65,7 @@ async function rpc(fn,body,keepalive=false){
 function session(op,state=null){
  return rpc('arena_session',{p_name:user.name,p_token:user.token,p_op:op,p_rev:Number.isInteger(user.rev)?user.rev:0,p_class:active||null,p_state:state},op==='save')
 }
-function choose(k){
+function choose(k){if(k==='necromancer')return;
  selected=k;
  for(const b of cards){
   const id=b.dataset.key,h=user?.heroes?.[id];
@@ -99,7 +100,7 @@ function profile(){
 }
 function lock(value){
  busy=value;
- document.querySelectorAll('#hall button,#hall input').forEach(el=>el.disabled=value);
+ document.querySelectorAll('#hall button,#hall input').forEach(el=>el.disabled=value||el.dataset.key==='necromancer');
  if(!value&&user)choose(selected)
 }
 function problem(e){return messages[e.message]||'Сервер недоступен. Попробуй ещё раз.'}
