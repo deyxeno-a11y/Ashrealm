@@ -1,4 +1,5 @@
 import {skillArt} from './skill-art.js?v=2';
+import {showSpecialization,validSpecialization,updateSpecializationHUD,specializations} from './specialization.js?v=1';
 import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon} from './equipment.js?v=24';
@@ -102,11 +103,12 @@ function effect(type,x,y,d,color,data={}){
  fx.push({type,x,y,d,t:time,color,...data})
 }
 const loadout=gear(nickname,'warrior');
- const skillNames=["Вихрь клинков","Раскол земли","Берсерк","Аватар войны"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.warrior';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const ascended=()=>[0,1,2].includes(skillData.ascension);const pendingAscension=()=>level>=10&&!ascended();const unlocked=i=>i===3?level>=30:i===0||(i===1&&ascended())||(i===2&&level>=20)||skillData.ranks[i]>0;const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);let ultimateUntil=0;const cooldown=i=>(i===3?24-(rank(3)-1)*.5:skills[i])*(1-statsNow().cooldownReduction);
+ const skillNames=["Вихрь клинков","Раскол земли","Берсерк","Аватар войны"];const skillKey='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.warrior';let skillData={ranks:[1,0,0],books:[0,0,0]};try{const saved=JSON.parse(localStorage.getItem(skillKey));if(saved?.ranks&&saved?.books)skillData=saved}catch{}const saveSkills=()=>{try{localStorage.setItem(skillKey,JSON.stringify(skillData))}catch{}};const ascended=()=>[0,1,2].includes(skillData.ascension);const specialization=()=>level>=20&&ascended()&&validSpecialization(skillData.specialization)?skillData.specialization:-1;const pendingFirst=()=>level>=10&&!ascended();const pendingSecond=()=>level>=20&&ascended()&&specialization()<0;const pendingAscension=()=>pendingFirst()||pendingSecond();const unlocked=i=>i===3?level>=30:i===0||(i===1&&ascended())||(i===2&&level>=20)||skillData.ranks[i]>0;const rank=i=>unlocked(i)?Math.max(1,skillData.ranks[i]||0):0;const boost=i=>1+.1*(rank(i)-1);let ultimateUntil=0;const cooldown=i=>(i===3?24-(rank(3)-1)*.5:skills[i])*(1-statsNow().cooldownReduction);
 const statsNow=()=>{const st=gearStats(attributes('warrior',level,bonus,time<rage),loadout);if(skillData.ascension===0)st.defense*=1.25;if(skillData.ascension===1)st.attack*=1.15;if(skillData.ascension===2)st.health=Math.round(st.health*1.2);if(time<ultimateUntil)st.attack*=1.3;return st};
 function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
  const {crit,value}=hit(statsNow(),n,rand(),skill);
+ if(specialization()===2&&time<rage&&hp>0){const heal=Math.min(statsNow().health-hp,Math.min(m.hp,value)*.1);if(heal>0){hp+=heal;glowHealAt=time}}
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
@@ -118,10 +120,11 @@ function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(xp>=level*95){xp-=level*95;level++;hp=Math.min(statsNow().health,hp+75);say('Уровень '+level+'  ·  Урон +15%');burst(0,0,'#ffda82',45)}
 }
 function closest(p,list=mobs){let best=null,d=Infinity;for(const m of list)if(m.hp>0&&dist(p,m)<d){best=m;d=dist(p,m)}return best}
-const hero={x:0,y:0},queue=[];
+const hero={x:0,y:0},queue=[],shockwaves=[];let glowHealAt=-10;
 let aim=.15,stride=0,running=false,rage=0,action=null,locked=null,combo=1,manual=null;
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 function cast(i){
+ if(pendingAscension())return;
  if(!unlocked(i)||mp<manaCosts[i])return;
  if(revive||paused||ready[i]>time||queue.includes(i))return;
  if(i===3){if(!mobs.some(m=>m.hp>0)||time<ultimateUntil)return;mp-=manaCosts[3];ultimateUntil=time+6;ready[3]=time+cooldown(3);burst(hero.x,hero.y,'#ffb35c',48,180);say('Аватар войны · 6 сек');return}
@@ -139,18 +142,18 @@ canvas.onpointerdown=e=>{
 function strike(m,n,col,skill=false){
  damage(m,n,col,skill);burst(m.x,m.y,col,9,162)
 }
-function splitEarth(a){
- const x=hero.x,y=hero.y,dx=Math.cos(a),dy=Math.sin(a);
+function splitEarth(a,origin=hero,mult=1){
+ const x=origin.x,y=origin.y,dx=Math.cos(a),dy=Math.sin(a);
  shake=6;burst(x+dx*70,y+dy*70,'#ff9743',42,245);
  const paths=[];
  for(let j=-3;j<=3;j++){
   const path=[36,0];for(let k=1;k<=8;k++)path.push(36+k*(24-Math.abs(j)*3)+R(12),j*k*5+R(24)-12);
   paths.push(path)
  }
- effect('crack',x,y,.86,'#ff7221',{a,paths});
+ effect('crack',x,y,mult===1?.86:.65,mult===1?'#ff7221':'#ffdc90',{a,paths,echo:mult!==1});if(mult===1&&specialization()===1)shockwaves.push({at:time+.45,a,x,y});
  for(const m of mobs){
   const f=(m.x-x)*dx+(m.y-y)*dy,s=Math.abs((m.y-y)*dx-(m.x-x)*dy);
-  if(f>=-12&&f<=228&&s<46+f*.44)strike(m,213*boost(1),'#ffbf68',true)
+  if(f>=-12&&f<=228&&s<46+f*.44)strike(m,213*boost(1)*mult,mult===1?'#ffbf68':'#ffe1a0',true)
  }
 }
 function fight(dt){
@@ -160,7 +163,7 @@ function fight(dt){
  if(action){
   const b=action,p=(time-b.t)/b.d;
   if(b.i===0){
-   while(b.hits<4&&p>=.09+b.hits*.25){
+   while(b.hits<(specialization()===0?6:4)&&p>=.09+b.hits*(specialization()===0?.15:.25)){
     b.hits++;
     for(const m of mobs)if(dist(m,hero)<108)strike(m,54*boost(0),'#ffe8a7',true)
    }
@@ -212,7 +215,7 @@ function receive(){
  effect('text',hero.x,hero.y-42,.84,'#ff5252',{value:'−'+loss,crit:true});
  burst(hero.x,hero.y,'#ff5439',12,120);
  if(!hp){
-  ultimateUntil=0;revive=time+5;document.getElementById('sheet')?.close();deathMenu(5,wave);action=null;queue.length=0;streak=0;lastKill=-10;
+  shockwaves.length=0;ultimateUntil=0;revive=time+5;document.getElementById('sheet')?.close();deathMenu(5,wave);action=null;queue.length=0;streak=0;lastKill=-10;
   running=false;locked=manual=null;rage=0;
   for(const m of mobs)m.swing=null
  }
@@ -240,6 +243,7 @@ function step(dt){if(pendingAscension())return;
   if(!m.swing&&!n.swing&&d>0&&d<gap){const k=(gap-d)*Math.min(.4,dt*8)/d,x=(m.x-n.x)*k,y=(m.y-n.y)*k;m.x+=x;m.y+=y;n.x-=x;n.y-=y}
  }
  fight(dt);
+ while(shockwaves.length&&shockwaves[0].at<=time){const e=shockwaves.shift();splitEarth(e.a,e,.5)}
  receive();
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
@@ -341,7 +345,7 @@ let cityPose=null;
 function warrior(){
  const hot=time<rage,p=action?clamp((time-action.t)/action.d,0,1):0,i=action?.i;
  const spin=i===0,slam=i===1;
- const s=spin?aim+p*tau*2:aim,side=Math.cos(s)<0?-1:1;
+ const s=spin?aim+p*tau*(specialization()===0?3:2):aim,side=Math.cos(s)<0?-1:1;
  const walk=running?Math.sin(stride):0,wind=running?9:3;
  const swing=clamp((p-.28)/.45,0,1),cut=swing*swing*(3-2*swing);
  const drive=Math.sin(pi*p),bob=running?Math.abs(walk)*4:Math.sin(time*3)*1.2;
@@ -403,7 +407,7 @@ function warrior(){
  arm(-1,-7);arm(1,4);
  if(spin||action&&swing>.06&&swing<1){
   at(0,-9,a);c.scale(1,spin?1:slam?side:combo);
-  c.globalCompositeOperation='lighter';if(!revive&&time<ultimateUntil){at(hero.x,hero.y-12);glow(0,0,72,'#ff9b3455');for(let j=0;j<3;j++){const ang=time*2.5+j*tau/3;ring(0,0,38+j*7,'#ffb35c',2,ang,ang+1.2);at(0,0,ang);line([40,-5,53,0,40,5],'#ffe2a2',2);end()}end()}
+  c.globalCompositeOperation='lighter';
   for(let j=0;j<(spin?2:1);j++){
    c.rotate(j*pi);
    for(let k=0;k<12;k++){
@@ -430,7 +434,7 @@ function renderEffect(f){
   c.rotate(f.a);
   for(const path of f.paths){
    const pts=path.slice(0,2*Math.min(9,2+Math.floor(u*42)));
-   line(pts,'#100812',10);line(pts,'#c1370b',6);line(pts,'#ffbd43',3);line(pts,'#fff9c6',1.2)
+   line(pts,'#100812',10);line(pts,'#c1370b',6);line(pts,f.echo?'#fff1af':'#ffbd43',3);line(pts,'#fff9c6',1.2)
   }
   glow(74,0,95,'#ff4a1460')
  }else if(f.type==='text'){
@@ -460,7 +464,8 @@ function draw(){
    c.fillStyle='#e65b79';c.beginPath();c.arc(mob.x,mob.y,16,0,Math.PI*2);c.fill();
   }finally{c.restore()}
  }if(!revive)warrior();
- c.globalCompositeOperation='lighter';
+ c.globalCompositeOperation='lighter';if(!revive&&time<ultimateUntil){at(hero.x,hero.y-12);glow(0,0,72,'#ff9b3455');for(let j=0;j<3;j++){const ang=time*2.5+j*tau/3;ring(0,0,38+j*7,'#ffb35c',2,ang,ang+1.2);at(0,0,ang);line([40,-5,53,0,40,5],'#ffe2a2',2);end()}end()}
+ if(!revive&&time-glowHealAt<.45){glow(hero.x,hero.y,40,'#f45e7977');ring(hero.x,hero.y+17,30,'#ff9baf',2)}
  for(const f of fx)if(f.type==='blast')renderEffect(f);
  for(const p of sparks){c.globalAlpha=p.l/p.max;line([p.x,p.y,p.x-p.vx*.043,p.y-p.vy*.043],p.color,2.3)}
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
@@ -468,7 +473,7 @@ function draw(){
 }
 let uiAt=0;
 function openSkillUpgrade(){if(revive)return;const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});function render(){d.replaceChildren();const h=document.createElement('h3');h.textContent='Умения · Золото '+gold;d.append(h);skillNames.forEach((name,i)=>{const r=rank(i),cost=100*r*r;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #504738';const info=document.createElement('div');info.style.flex='1';info.textContent=name+' · '+(r?r+'/10':'Не изучено')+(i===3?'':' · Книг: '+skillData.books[i])+(i===3?(r?' · КД '+(24-(r-1)*.5)+' сек.':' · Ур. 30'):r?' · '+(i===2&&'warrior'==='warrior'?'Длительность':'Урон')+' +'+((r-1)*10)+'%':' · Ур. '+(i===2?20:10)+' или книга');const b=document.createElement('button');b.textContent=!r?'Изучить':r===10?'Максимум':'↑ '+cost+' зол.';b.disabled=r===10||(!r?!skillData.books[i]:gold<cost);b.onclick=()=>{if(!r){if(!skillData.books[i])return;skillData.books[i]--;skillData.ranks[i]=1}else{if(gold<cost||r>=10)return;gold-=cost;skillData.ranks[i]=r+1}saveSkills();render();ui()};row.append(info,b);d.append(row)});const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close)}render();d.showModal()}
-function ui(){for(const [slot,type] of [['hpPotionSlot','hpPotion'],['mpPotionSlot','mpPotion']]){const el=$(slot);if(el){if(!el.querySelector('canvas'))el.prepend(potionIcon({icon:type,rarity:'white',name:type==='hpPotion'?'Зелье здоровья':'Зелье маны'},'warrior'));const n=loadout.items.find(a=>a.icon===type)?.count||0;el.querySelector('small').textContent=n;el.classList.toggle('empty',!n)}}
+function ui(){updateSpecializationHUD('warrior',specialization(),buttons);for(const [slot,type] of [['hpPotionSlot','hpPotion'],['mpPotionSlot','mpPotion']]){const el=$(slot);if(el){if(!el.querySelector('canvas'))el.prepend(potionIcon({icon:type,rarity:'white',name:type==='hpPotion'?'Зелье здоровья':'Зелье маны'},'warrior'));const n=loadout.items.find(a=>a.icon===type)?.count||0;el.querySelector('small').textContent=n;el.classList.toggle('empty',!n)}}
  updateVitals({...statsNow(),currentMana:mp},xp,hp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(statsNow()).toLocaleString('ru-RU')+'</strong><br>Убито '+kills;
@@ -491,10 +496,10 @@ $('auto').onclick=()=>{auto=!auto;manual=locked=null;if(!auto){queue.length=0;sa
 $('skillUpgrade').onclick=openSkillUpgrade;
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';ui()};
 let last=0;
-function showAscension(){if(!pendingAscension()||document.getElementById('ascensionDialog'))return;const d=document.createElement('dialog');d.id='ascensionDialog';d.style.cssText='width:min(720px,94vw);max-height:90dvh;overflow:auto;box-sizing:border-box;background:radial-gradient(ellipse at top,#49232b,#21151b 65%);color:#f2e3cb;border:1px solid #b69a65;border-radius:16px;padding:clamp(12px,3vw,28px);box-shadow:0 0 55px #9570e64d;text-align:center';d.innerHTML='<div style="font-size:11px;letter-spacing:4px;color:#e8a3a0">ПЕРВОЕ ВОЗВЫШЕНИЕ · УРОВЕНЬ 10</div><div style="font-size:38px;color:#e4a5a0;text-shadow:0 0 22px #bc6464">✧</div><h2 style="font: bold clamp(22px,4vw,34px) Georgia;margin:5px">Рыцарь</h2><p style="color:#b9a0a0">Сталь закалила твою волю. Выбери свой путь.</p><p style="border:1px solid #a98a58;padding:8px;color:#ffdb98;border-radius:8px">Новое умение: Раскол земли</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px" data-choices></div><p style="font-size:12px;color:#a57878">Можно выбрать только одну постоянную пассивку.</p><button data-confirm disabled>Принять возвышение</button>';d.querySelector('h2').before(ascensionArt('warrior'));d.querySelector('h2').previousElementSibling.previousElementSibling.style.display='none';let chosen=-1;const choices=[['◆','Несокрушимый','+25% физической защиты'],['⚔','Жажда битвы','+15% физической атаки'],['♥','Железное сердце','+20% максимального здоровья']];const confirm=d.querySelector('[data-confirm]');confirm.style.cssText='position:static;display:block;margin:18px auto 8px;min-height:44px;padding:12px 22px;border:1px solid #e3c184;border-radius:8px;background:#512c32;color:#ffe7b8';choices.forEach(([symbol,name,desc],i)=>{const b=document.createElement('button');b.style.cssText='display:grid;gap:7px;justify-items:center;align-content:center;min-height:115px;padding:10px;border:1px solid #a16b69;border-radius:9px;background:#321e26;color:#ffe3dc;white-space:normal';b.innerHTML='<span style="font-size:28px;color:#e6b0a0">'+symbol+'</span><strong>'+name+'</strong><small>'+desc+'</small>';b.firstElementChild.replaceWith(ascensionArt('warrior',i));b.onclick=()=>{chosen=i;for(const x of d.querySelector('[data-choices]').children){x.style.borderColor=x===b?'#f2d18a':'#a16b69';x.style.background=x===b?'#603239':'#321e26';x.setAttribute('aria-pressed',String(x===b))}confirm.disabled=false;confirm.scrollIntoView({block:'end',behavior:'smooth'})};b.type='button';d.querySelector('[data-choices]').append(b)});const accept=()=>{if(chosen<0||!pendingAscension())return;skillData.ascension=chosen;skillData.ranks[1]=Math.max(1,skillData.ranks[1]||0);saveSkills();d.close();d.remove();paused=false;$('pause').textContent='Ⅱ';ui()};confirm.type='button';confirm.onclick=accept;d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal();d.animate([{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'ease-out'})}
+function showAscension(){if(!pendingFirst()||document.getElementById('ascensionDialog'))return;const d=document.createElement('dialog');d.id='ascensionDialog';d.style.cssText='width:min(720px,94vw);max-height:90dvh;overflow:auto;box-sizing:border-box;background:radial-gradient(ellipse at top,#49232b,#21151b 65%);color:#f2e3cb;border:1px solid #b69a65;border-radius:16px;padding:clamp(12px,3vw,28px);box-shadow:0 0 55px #9570e64d;text-align:center';d.innerHTML='<div style="font-size:11px;letter-spacing:4px;color:#e8a3a0">ПЕРВОЕ ВОЗВЫШЕНИЕ · УРОВЕНЬ 10</div><div style="font-size:38px;color:#e4a5a0;text-shadow:0 0 22px #bc6464">✧</div><h2 style="font: bold clamp(22px,4vw,34px) Georgia;margin:5px">Рыцарь</h2><p style="color:#b9a0a0">Сталь закалила твою волю. Выбери свой путь.</p><p style="border:1px solid #a98a58;padding:8px;color:#ffdb98;border-radius:8px">Новое умение: Раскол земли</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px" data-choices></div><p style="font-size:12px;color:#a57878">Можно выбрать только одну постоянную пассивку.</p><button data-confirm disabled>Принять возвышение</button>';d.querySelector('h2').before(ascensionArt('warrior'));d.querySelector('h2').previousElementSibling.previousElementSibling.style.display='none';let chosen=-1;const choices=[['◆','Несокрушимый','+25% физической защиты'],['⚔','Жажда битвы','+15% физической атаки'],['♥','Железное сердце','+20% максимального здоровья']];const confirm=d.querySelector('[data-confirm]');confirm.style.cssText='position:static;display:block;margin:18px auto 8px;min-height:44px;padding:12px 22px;border:1px solid #e3c184;border-radius:8px;background:#512c32;color:#ffe7b8';choices.forEach(([symbol,name,desc],i)=>{const b=document.createElement('button');b.style.cssText='display:grid;gap:7px;justify-items:center;align-content:center;min-height:115px;padding:10px;border:1px solid #a16b69;border-radius:9px;background:#321e26;color:#ffe3dc;white-space:normal';b.innerHTML='<span style="font-size:28px;color:#e6b0a0">'+symbol+'</span><strong>'+name+'</strong><small>'+desc+'</small>';b.firstElementChild.replaceWith(ascensionArt('warrior',i));b.onclick=()=>{chosen=i;for(const x of d.querySelector('[data-choices]').children){x.style.borderColor=x===b?'#f2d18a':'#a16b69';x.style.background=x===b?'#603239':'#321e26';x.setAttribute('aria-pressed',String(x===b))}confirm.disabled=false;confirm.scrollIntoView({block:'end',behavior:'smooth'})};b.type='button';d.querySelector('[data-choices]').append(b)});const accept=()=>{if(chosen<0||!pendingFirst())return;skillData.ascension=chosen;skillData.ranks[1]=Math.max(1,skillData.ranks[1]||0);saveSkills();d.close();d.remove();paused=false;$('pause').textContent='Ⅱ';ui()};confirm.type='button';confirm.onclick=accept;d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal();d.animate([{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'ease-out'})}
 function loop(now){
  const dt=last?Math.min(.16,(now-last)/1000):0;last=now;
- if(pendingAscension()){showAscension();draw()}else if(!paused){const steps=Math.max(1,Math.ceil(dt/.034));for(let k=0;k<steps&&!pendingAscension();k++)step(dt/steps);draw();if(time>=uiAt){ui();uiAt=time+.09}}
+ if(pendingAscension()){if(pendingFirst())showAscension();else showSpecialization('warrior',i=>{if(!pendingSecond()||!validSpecialization(i))return false;const next={...skillData,specialization:i};try{localStorage.setItem(skillKey,JSON.stringify(next))}catch{return false}skillData=next;paused=false;$('pause').textContent='Ⅱ';say(specializations['warrior'][i].name+' · Возвышение принято');ui();return true});draw()}else if(!paused){const steps=Math.max(1,Math.ceil(dt/.034));for(let k=0;k<steps&&!pendingAscension();k++)step(dt/steps);draw();if(time>=uiAt){ui();uiAt=time+.09}}
  frame=requestAnimationFrame(loop)
 }
 
