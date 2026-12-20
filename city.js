@@ -312,6 +312,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(kind==='guide'){move(p.x-76,p.y+39,()=>showDialogue('guide'))}
   else if(kind==='archivist')move(p.x-70,p.y+36,()=>showDialogue('archivist'));
   else if(kind==='alchemist')move(p.x+65,p.y+40,()=>showDialogue('alchemist'));
+  else if(kind==='merchant')move(p.x-65,p.y+36,()=>showDialogue('merchant'));
   else if(kind==='guardLeft'||kind==='guardRight')move(p.x,p.y+100,()=>showDialogue(kind));
   else move(p.x,p.y+23,()=>showDialogue('gate'));
  }
