@@ -367,8 +367,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent='Найти летописца Сайру';
     el('cityDialogAction').onclick=()=>approach(archivist,'archivist');
    }else if(tutorialStep===4){
-    el('cityDialogText').textContent='Сайра передала мне запись. Значит, твоя искра действительно связана с расколотой Печатью. Теперь у нас есть причина исследовать разлом. У Врат будь осторожен: твоя задача — вернуться с ответом, а не доказать силу.';
-    el('cityDialogAction').textContent='К испытанию';
+    el('cityDialogText').textContent='Сайра передала мне запись. Значит, твоя искра действительно связана с расколотой Печатью. Прежде чем исследовать разлом, пройди инструктаж у стража. Пока я не разрешу, Башня останется запечатанной.';
+    el('cityDialogAction').textContent='К стражу на инструктаж';
     el('cityDialogAction').onclick=()=>approach(gateGuards[0],'guardLeft');
    }else if(tutorialStep===5){
     el('cityDialogText').textContent="Страж подтвердил твою готовность продолжать обучение. В хрониках сохранились свидетельства о чёрной пыли Бездны. После Пепельного Затмения древняя сила хранителей рассеялась среди людей. Теперь открой значок «Умения» в меню города. Там ты впервые пробудишь свою классовую способность.";
@@ -423,6 +423,11 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    lesson.innerHTML='<div style="font:700 19px Georgia;color:#f8d995;text-align:center;margin-bottom:8px">✧ ТАИНСТВО ПРЕОБРАЖЕНИЯ ✧</div><div>⚗ <b>Шаг I.</b> Положи в круг <b>6 предметов экипировки</b>. Надетые вещи и материалы не подходят.</div><div>✦ <b>Шаг II.</b> Изучи шансы. Уровень, редкость и качество (+%) вложенных вещей влияют на вероятность ценной награды.</div><div>✺ <b>Шаг III.</b> Подтверди обмен. Шесть вещей исчезнут навсегда, а круг создаст <b>один случайный предмет</b>. Результат может оказаться и хуже ожидаемого.</div><div style="margin-top:9px;color:#b6dfc7">🎁 '+(granted?'Для первого опыта я передал тебе шесть учебных вещей. Они уже в инвентаре.':firstLesson?'Освободи шесть мест в инвентаре, чтобы получить учебные вещи.':'Алхимия не требует золота.')+'</div>';
    el('cityDialogText').after(lesson);
    if(tutorialStep===11&&granted)advanceTutorial(12);el('cityDialogAction').textContent='Обмен экипировки';el('cityDialogAction').onclick=()=>{if(firstLesson&&!localStorage.getItem('ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id)){if(grantAlchemyQuestItems())advanceTutorial(12);else{alert('Освободи 6 мест в инвентаре для учебной экипировки.');return}}keys.clear();closeDialogue();openAlchemy(nickname,id)};
+  }else if(tutorialStep<13){
+   el('cityDialogName').textContent='Запечатанные Врата';
+   el('cityDialogText').textContent='Печать Элиры удерживает вход в Башню. Сначала заверши подготовку в городе. Башня откроется по сюжетному заданию №14.';
+   el('cityDialogAction').textContent='Вернуться к подготовке';
+   el('cityDialogAction').onclick=()=>{if(tutorialStep===4)approach(gateGuards[0],'guardLeft');else approach(guide,'guide')};
   }else{
    el('cityDialogName').textContent='Башня испытаний';
    el('cityDialogText').textContent='Восхождение начинается снизу. Выбирай доступный этаж и поднимайся к вершине башни.';
