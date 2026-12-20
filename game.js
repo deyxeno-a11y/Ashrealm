@@ -3,7 +3,7 @@ import {affixValue,itemLevel,equipment,icon,gear,gearStats,equip,canEquip,delta,
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=gear45a';
-import {startCity} from './city.js?v=passive45';
+import {startCity} from './city.js?v=chapter8';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
 import mage from './mage.js?v=towerbalance3';
 import archer from './archer.js?v=towerbalance3';
