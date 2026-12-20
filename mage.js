@@ -480,5 +480,5 @@ function loop(now){
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
  resize();start();ui();frame=requestAnimationFrame(loop);
- return {snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('ascensionDialog')?.remove();document.getElementById('skillUpgradeDialog')?.remove();deathMenu(0,wave);document.getElementById('gearToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
+ return {loadout,statsNow,snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('ascensionDialog')?.remove();document.getElementById('skillUpgradeDialog')?.remove();deathMenu(0,wave);document.getElementById('gearToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
 }
