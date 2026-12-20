@@ -238,6 +238,23 @@ $('inspect').onclick=()=>{
 $('dismiss').onclick=()=>$('sheet').close();
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
 mode(false);requestAnimationFrame(animate);
+// One-time account-specific reset after the server wipe. Clear only Deyxeno's browser progress.
+(function resetDeyxenoProgress(){
+ const marker='ash.reset.deyxeno.20261220.v2';
+ try{
+  if(localStorage.getItem(marker))return;
+  const saved=read(rememberedKey),session=read(key);
+  const current=String(saved?.name||session?.name||'').toLowerCase();
+  if(current!=='deyxeno')return;
+  for(const k of Object.keys(localStorage)){
+   const lower=k.toLowerCase();
+   if(lower.includes('deyxeno')&&lower.startsWith('ash.'))localStorage.removeItem(k);
+  }
+  localStorage.removeItem(key);
+  localStorage.removeItem(rememberedKey);
+  localStorage.setItem(marker,'1');
+ }catch(e){console.warn('Account reset:',e)}
+})();
 const remembered=read(rememberedKey);
 if(remembered?.name)$('nick').value=remembered.name;
 const cached=read(key);
