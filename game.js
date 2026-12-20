@@ -188,51 +188,22 @@ async function save(){
 }
 async function leave(){
  if(!battle||$('back').disabled)return;
- $('back').disabled=true;
- clearInterval(timer);
- const exitingBattle=battle;
+ $('back').disabled=true;clearInterval(timer);
  let finalState;
- try{finalState=exitingBattle.snapshot()}catch(error){console.error('Arena snapshot failed:',error);finalState=cityState||user.heroes?.[active]||{}}
- // Persist the final snapshot before tearing down the arena; never block rendering on network.
- try{write(localKey(),{rev:user.rev,state:finalState})}catch(error){console.warn('Local battle backup failed:',error)}
- try{exitingBattle.stop()}catch(error){console.error('Arena stop failed:',error)}
+ try{finalState=battle.snapshot()}catch(e){console.error('Battle snapshot:',e);finalState=cityState||user.heroes?.[active]||{}}
+ try{write(localKey(),{rev:user.rev,state:finalState})}catch{}
+ try{battle.stop()}catch(e){console.warn('Battle stop:',e)}
+ battle=null;
  try{
   const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;
   if(localStorage.getItem(quest+'.battle')==='completed')localStorage.setItem(quest+'.battle','returned');
  }catch{}
- try{$('bagOverlay').hidden=true}catch{}
- // Battle may leave fullscreen overlays or a locked scroll state on mobile.
- for(const dialog of document.querySelectorAll('dialog[open]')){try{dialog.close()}catch{dialog.removeAttribute('open')}}
- document.body.style.overflow='';document.documentElement.style.overflow='';
- monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;
- $('back').disabled=false;
- try{
-  openCity(finalState);
-  // Always keep a visible recovery control even if the mobile canvas fails to paint.
-  let rescue=document.getElementById('ashCityReturnRescue');
-  if(!rescue){rescue=document.createElement('button');rescue.id='ashCityReturnRescue';rescue.type='button';rescue.textContent='↩ Выбор героя';rescue.style.cssText='position:fixed;bottom:12px;left:12px;z-index:2147483646;padding:10px 14px;background:#20384a;color:#f6dda5;border:1px solid #b99962;border-radius:9px;font:600 12px system-ui;box-shadow:0 4px 18px #0009';document.body.append(rescue)}
-  rescue.hidden=false;
-  rescue.onclick=()=>{try{closeCity()}catch{}rescue.hidden=true;$('arena').hidden=true;$('prologue').hidden=true;$('hall').hidden=false;cityState=null;profile();requestAnimationFrame(animate)};
-  requestAnimationFrame(()=>{if(!$('city').hidden){$('cityCanvas').style.visibility='visible';$('cityCanvas').style.opacity='1';$('cityCanvas').style.display='block'}});
- }catch(error){
-  console.error('City return failed:',error);
-  try{closeCity()}catch{}
-  $('arena').hidden=true;$('prologue').hidden=true;$('hall').hidden=false;
-  document.title='AshRealm · Выбор героя';
-  try{profile()}catch(e){console.error('Profile recovery failed:',e)}
-  requestAnimationFrame(animate);
-  $('message').textContent='Не удалось загрузить город. Выбери героя и войди повторно: '+String(error?.message||error);
- }
- // The UI is already visible. Finish saving in the background, retaining local recovery on failure.
- try{
-  const prior=pending;
-  if(prior)await Promise.race([Promise.resolve(prior).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,4500))]);
-  const currentRev=user.rev;
-  const saved=await session('save',finalState);
-  Object.assign(user,saved);rememberAccount();
-  const cached=read(localKey());
-  if(cached?.rev===currentRev&&JSON.stringify(cached.state)===JSON.stringify(finalState))write(localKey(),null);
- }catch(error){console.warn('Battle exit sync deferred:',error)}
+ // On mobile, reinitializing the city canvas in the same document can leave a black surface.
+ // Reload into a fresh renderer; the local snapshot is retained until the save completes.
+ try{sessionStorage.setItem('ash.resume.city.v1',JSON.stringify({name:user.name,selected:active,state:finalState}))}catch{}
+ const cover=document.createElement('div');cover.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#101e2d;color:#f0d5a2;display:grid;place-items:center;text-align:center;font:600 17px system-ui';cover.textContent='Возвращение в Эшгард…';document.body.append(cover);
+ try{const prior=pending;if(prior)await Promise.race([Promise.resolve(prior).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1200))]);const data=await Promise.race([session('save',finalState),new Promise((_,reject)=>setTimeout(()=>reject(Error('save timeout')),1800))]);Object.assign(user,data);rememberAccount()}catch(e){console.warn('City reload save deferred:',e)}
+ location.reload();
 }
 
 async function play(){
@@ -319,6 +290,7 @@ if(cached?.token&&cached?.name){
   serverReady=true;rememberAccount();
   $('message').textContent='';$('retry').hidden=true;
   profile();
+  try{const raw=sessionStorage.getItem('ash.resume.city.v1');if(raw){sessionStorage.removeItem('ash.resume.city.v1');const resume=JSON.parse(raw);if(resume.name===user.name&&Object.hasOwn(classes,resume.selected)){selected=resume.selected;active=resume.selected;openCity(resume.state)}}}catch(error){console.error('City resume failed:',error);$('hall').hidden=false;$('city').hidden=true}
  }catch(e){
   if(e.message==='auth'){
    serverReady=false;write(key,null);user=null;profile();mode(false);
