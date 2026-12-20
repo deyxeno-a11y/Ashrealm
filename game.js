@@ -201,9 +201,12 @@ async function leave(){
   if(localStorage.getItem(quest+'.battle')==='completed')localStorage.setItem(quest+'.battle','returned');
  }catch{}
  try{$('bagOverlay').hidden=true}catch{}
+ // Battle may leave fullscreen overlays or a locked scroll state on mobile.
+ for(const dialog of document.querySelectorAll('dialog[open]')){try{dialog.close()}catch{dialog.removeAttribute('open')}}
+ document.body.style.overflow='';document.documentElement.style.overflow='';
  monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;
  $('back').disabled=false;
- try{openCity(finalState)}catch(error){
+ try{openCity(finalState);requestAnimationFrame(()=>{if(!$('city').hidden){$('cityCanvas').style.visibility='visible';$('cityCanvas').style.opacity='1'}})}catch(error){
   console.error('City return failed:',error);
   try{closeCity()}catch{}
   $('arena').hidden=true;$('prologue').hidden=true;$('hall').hidden=false;
