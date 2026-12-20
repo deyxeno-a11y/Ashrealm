@@ -366,7 +366,7 @@ function ranger(){
  const col=action?(colors[action.i]||'#ffd27c'):lastColor;
  const wind=4*Math.sin(time*4)+recoil*5,bob=1.4*Math.sin(time*3)-drawPower;
  const brass='#dea760',trim='#ffe1a0',shade='#080d17';
- at(0,0);c.scale(1,.55);if(!cityPose){glow(0,0,79,'#2acbc435');ring(0,0,64,'#65ebe057',1.3);
+ at(0,0);c.scale(1,.55);if(!portrait&&!cityPose){glow(0,0,79,'#2acbc435');ring(0,0,64,'#65ebe057',1.3);
  at(0,0,time*.23);rune(55,14,'#7edcd577');end()}glow(0,26,cityPose?33:47,'#03040bfa');end();
  at(0,-18);c.scale(facing,1);c.lineJoin='round';c.lineCap='round';
  // Boots and planted stance
