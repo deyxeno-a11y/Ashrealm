@@ -378,15 +378,21 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    el('cityDialogText').after(lesson);
    if(tutorialStep===11&&granted)advanceTutorial(12);el('cityDialogAction').textContent='Обмен экипировки';el('cityDialogAction').onclick=()=>{if(firstLesson&&!localStorage.getItem('ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id)){if(grantAlchemyQuestItems())advanceTutorial(12);else{alert('Освободи 6 мест в инвентаре для учебной экипировки.');return}}keys.clear();closeDialogue();openAlchemy(nickname,id)};
   }else{
-   el('cityDialogName').textContent='Врата испытаний';
-   el('cityDialogText').textContent='Путь испытаний · повышай уровень героя, чтобы открывать следующие ступени.';
+   el('cityDialogName').textContent='Башня испытаний';
+   el('cityDialogText').textContent='Восхождение начинается снизу. Выбирай доступный этаж и поднимайся к вершине башни.';
    el('trialChain')?.remove();
-   const chain=document.createElement('div');chain.id='trialChain';chain.style.cssText='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0;max-height:32vh;overflow:auto;padding:4px';
-   const level=state.level||1;
-   for(let n=1;n<=45;n++){const node=document.createElement('div');const open=n<=level;node.style.cssText='padding:9px 2px;text-align:center;border-radius:6px;font:600 13px system-ui;border:1px solid '+(n===level?'#eac580':open?'#4b9b89':'#536170')+';background:'+(n===level?'#59482d':open?'#153b39':'#101b29')+';color:'+(open?'#f5dfae':'#8594a5');node.textContent=(n===level?'◆ ':open?'✓ ':'🔒 ')+n;node.title='Уровень героя '+n;chain.append(node)}
-   el('cityDialogAction').before(chain);
-   el('cityDialogAction').textContent='Начать бой';
+   const tower=document.createElement('div');tower.id='trialChain';tower.className='ash-trial-tower';
+   tower.style.cssText='max-height:min(48dvh,420px);overflow-y:auto;overscroll-behavior:contain;padding:12px 10px;margin:10px 0;border:1px solid #7e694a;border-radius:12px;background:radial-gradient(ellipse at top,#254d59,#101a2a 70%);box-shadow:inset 0 0 35px #02070b';
+   const level=Math.max(1,Number(state.level)||1);let selectedFloor=Math.min(45,level);
+   const roof=document.createElement('div');roof.textContent='✦  ВЕРШИНА БАШНИ  ✦';roof.style.cssText='text-align:center;color:#d8b978;letter-spacing:.15em;font:700 12px system-ui;padding:8px';tower.append(roof);
+   const floorButtons=new Map();
+   function chooseFloor(n){selectedFloor=n;for(const [floor,button] of floorButtons){const chosen=floor===n;button.style.borderColor=chosen?'#f5d18b':floor<=level?'#527e80':'#334656';button.style.background=chosen?'linear-gradient(110deg,#72532d,#324e55)':'linear-gradient(110deg,#142535,#1c2b38)';button.setAttribute('aria-pressed',String(chosen))}el('cityDialogAction').textContent='Войти · этаж '+n}
+   for(let n=45;n>=1;n--){const unlocked=n<=level;const node=document.createElement('button');node.type='button';node.disabled=!unlocked;node.textContent=(unlocked?'✦':'🔒')+'   '+String(n).padStart(2,'0')+' ЭТАЖ'+(n%5===0?'   ◆ Рубеж':'');node.title=unlocked?'Выбрать этаж '+n:'Откроется на уровне '+n;node.style.cssText='display:block;width:100%;min-height:38px;margin:4px 0;padding:8px 12px;text-align:left;border:1px solid #334656;border-radius:7px;color:'+(unlocked?'#f3e0b9':'#7d8995')+';font:600 12px system-ui;letter-spacing:.06em;cursor:'+(unlocked?'pointer':'not-allowed')+';opacity:'+(unlocked?'1':'.55');node.onclick=()=>chooseFloor(n);floorButtons.set(n,node);tower.append(node)}
+   el('cityDialogAction').before(tower);
+   chooseFloor(selectedFloor);
+   requestAnimationFrame(()=>floorButtons.get(selectedFloor)?.scrollIntoView({block:'nearest',behavior:'instant'}));
    el('cityDialogAction').onclick=()=>{if(tutorialStep===4){try{localStorage.setItem(battleQuestKey,'started')}catch{}}onFight()};
+
   }
   el('cityDialog').hidden=false;
   decorateDialogueAction();
@@ -396,7 +402,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(Math.hypot(x-archivist.x,y-(archivist.y-65))<95){approach(archivist,'archivist');return true}
   if(Math.hypot(x-alchemist.x,y-(alchemist.y-65))<95){approach(alchemist,'alchemist');return true}
   if(Math.hypot(x-guide.x,y-(guide.y-65))<100){approach(guide,'guide');return true}
-  if(Math.abs(x-gate.x)<145&&y<385){approach(gate,'gate');return true}
+  if(Math.abs(x-gate.x)<170&&y<410){target.x=hero.x;target.y=hero.y;arrival=null;showDialogue('gate');return true}
   return false;
  }
  function click(e){
