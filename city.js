@@ -1,3 +1,4 @@
+import {passiveIcon} from './passive-icons.js?v=1';
 import {passives} from './passives.js?v=learn1';
 import {necroPassives,necroPassiveIcon} from './necromancer-passive-art.js?v=1';
 import {skillDetails} from './skill-catalog.js?v=1';
@@ -49,7 +50,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     entries.forEach(([name,desc],i)=>{
      const rank=Number(data.passiveRanks?.[i])||0,required=i===0?1:(i+1)*5;
      const row=document.createElement('div');row.style.cssText='display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #8f825744';
-     const icon=id==='necromancer'?necroPassiveIcon(i):questIcon('passive',50);
+     const icon=id==='necromancer'?necroPassiveIcon(i):passiveIcon(id,i);
      icon.style.width='50px';icon.style.height='50px';icon.style.flex='none';
      const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
      const title=document.createElement('strong');title.textContent=name+' · '+(rank?'Ранг '+rank:'Не изучено');title.style.color='#f2d49b';
