@@ -1,7 +1,7 @@
 import {skillArt} from './skill-art.js?v=1';
 import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
-import {gear,gearStats,dropGear,addPotion,usePotion} from './equipment.js?v=24';
+import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon} from './equipment.js?v=24';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js?v=balance2';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=hud4';
@@ -9,11 +9,11 @@ export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
 <header><div><small id="level">AshRealm</small><h1>Воин</h1><div id="vitals"></div><div id="mana" aria-label="Мана"></div><div id="bar"><div id="xp"></div></div><button id="back" type="button">‹ Герои</button> <button id="details" type="button">Параметры</button> <span id="sync"></span></div><div id="stats"></div></header>
 <div id="wave"></div><div id="loot"></div><div id="notice"></div>
-<footer><button id="skillUpgrade" type="button">Умения</button><button class="on" id="auto">Авто ✓</button>
+<footer><span class="potionSlot" id="hpPotionSlot" title="Зелье здоровья · автоматически"><small></small></span><button id="skillUpgrade" type="button">Умения</button><button class="on" id="auto">Авто ✓</button>
 <button class="skill" title="Четыре удара вокруг воина" style="--c:#ffd283"><b>⚔</b>Вихрь<i></i><em></em></button>
 <button class="skill" title="Раскол земли перед воином" style="--c:#ff842e"><b>ϟ</b>Раскол<i></i><em></em></button>
 <button class="skill" title="На 5 секунд повышает скорость атаки и урон" style="--c:#ff5649"><b>♨</b>Берсерк<i></i><em></em></button>
-<button id="pause" aria-label="Пауза">Ⅱ</button></footer>
+<button id="pause" aria-label="Пауза">Ⅱ</button><span class="potionSlot" id="mpPotionSlot" title="Зелье маны · автоматически"><small></small></span></footer>
 `;
  
 'use strict';
@@ -467,7 +467,7 @@ function draw(){
 }
 let uiAt=0;
 function openSkillUpgrade(){if(revive)return;const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});function render(){d.replaceChildren();const h=document.createElement('h3');h.textContent='Умения · Золото '+gold;d.append(h);skillNames.forEach((name,i)=>{const r=rank(i),cost=100*r*r;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #504738';const info=document.createElement('div');info.style.flex='1';info.textContent=name+' · '+(r?r+'/10':'Не изучено')+' · Книг: '+skillData.books[i]+(r?' · '+(i===2&&'warrior'==='warrior'?'Длительность':'Урон')+' +'+((r-1)*10)+'%':' · Ур. '+(i===2?20:10)+' или книга');const b=document.createElement('button');b.textContent=!r?'Изучить':r===10?'Максимум':'↑ '+cost+' зол.';b.disabled=r===10||(!r?!skillData.books[i]:gold<cost);b.onclick=()=>{if(!r){if(!skillData.books[i])return;skillData.books[i]--;skillData.ranks[i]=1}else{if(gold<cost||r>=10)return;gold-=cost;skillData.ranks[i]=r+1}saveSkills();render();ui()};row.append(info,b);d.append(row)});const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close)}render();d.showModal()}
-function ui(){
+function ui(){for(const [slot,type] of [['hpPotionSlot','hpPotion'],['mpPotionSlot','mpPotion']]){const el=$(slot);if(el){if(!el.querySelector('canvas'))el.prepend(potionIcon({icon:type,rarity:'white',name:type==='hpPotion'?'Зелье здоровья':'Зелье маны'},'warrior'));const n=loadout.items.find(a=>a.icon===type)?.count||0;el.querySelector('small').textContent=n;el.classList.toggle('empty',!n)}}
  updateVitals({...statsNow(),currentMana:mp},xp,hp);
  $('level').textContent=nickname+'  /  Ур. '+level;$('xp').style.width=xp/level/95*100+'%';
  $('stats').innerHTML='<strong class="goldAmount"></strong> золота<br><strong>⚔ БМ '+combatPower(statsNow()).toLocaleString('ru-RU')+'</strong><br>Убито '+kills;
