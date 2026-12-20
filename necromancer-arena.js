@@ -1,5 +1,5 @@
-import necromancerPortrait from './necromancer.js?v=20261220-casts4';
-import {createNecroSkills,necroSkills} from './necromancer-skills.js?v=4';
+import necromancerPortrait from './necromancer.js?v=20261220-windup5';
+import {createNecroSkills,necroSkills} from './necromancer-skills.js?v=5';
 import {necroProgress,necroSkillMenu} from './necromancer-progress.js?v=1';
 import {necroAscensionPanel} from './necromancer-ascension-ui.js?v=1';
 import {necroSkillIcon} from './necromancer-skill-art.js?v=1';
@@ -401,7 +401,7 @@ function battleHero(){
   renderCombatPortrait(time,true,{combat:true,cast:intensity,swing:windup,skill:activeSpell?castSkill:-1,phase:p});
   portraitFrame=frame
  }
- c.save();c.translate(hero.x,hero.y);c.drawImage(combatPortrait,-75,-116,150,136);c.restore()
+ c.save();c.translate(hero.x,hero.y);c.drawImage(combatPortrait,-100,-149,200,180);c.restore()
 }
 function draw(){
  c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);
