@@ -26,7 +26,34 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Обучение · поговори с Элирой о вратах',
   'Обучение завершено · продолжай испытания'
  ];
- function tutorialObjective(){el('cityObjective').textContent=tutorialObjectives[tutorialStep]}
+ const questIcons={
+  scroll:'<path d="M8 5h13v19H8q-4 0-4-4V9q0-4 4-4zm0 0q-4 0-4 4t4 4h13M9 17h8m-8 4h6"/>',
+  hero:'<path d="M12 5l5 2v6l-5 4-5-4V7zM4 26v-4q0-4 8-4t8 4v4M21 8l4 4-4 4"/>',
+  bag:'<path d="M5 12h22l-2 15H7zM10 12V9a6 6 0 0 1 12 0v3M12 19h8"/>',
+  gate:'<path d="M5 27V10l11-6 11 6v17M11 27V14h10v13M4 27h24M16 8v4"/>',
+  done:'<path d="M6 16l7 7 13-15M4 4h24v24H4z"/>'
+ };
+ function questIcon(type,size=23){
+  const wrap=document.createElement('span');
+  wrap.setAttribute('aria-hidden','true');
+  wrap.style.cssText='display:inline-grid;place-items:center;flex:none;width:'+size+'px;height:'+size+'px;border:1px solid #b79557;border-radius:5px;background:linear-gradient(145deg,#263d48,#101b2c);box-shadow:inset 0 0 7px #b69b4a33;vertical-align:middle';
+  wrap.innerHTML='<svg width="'+Math.round(size*.76)+'" height="'+Math.round(size*.76)+'" viewBox="0 0 32 32" fill="none" stroke="#edcf91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(questIcons[type]||questIcons.scroll)+'</svg>';
+  return wrap;
+ }
+ const questKinds=['scroll','hero','bag','gate','done'];
+ function tutorialObjective(){
+  const node=el('cityObjective');
+  node.replaceChildren(questIcon(questKinds[tutorialStep],22),document.createTextNode(' '+tutorialObjectives[tutorialStep]));
+  node.style.display='flex';node.style.alignItems='center';node.style.gap='7px';
+ }
+ function decorateQuestDialogue(){
+  const name=el('cityDialogName');
+  name.querySelector('.ashQuestIcon')?.remove();
+  if(dialogue!=='guide')return;
+  const icon=questIcon(questKinds[tutorialStep],24);icon.classList.add('ashQuestIcon');
+  name.prepend(icon);
+  name.style.display='flex';name.style.alignItems='center';name.style.gap='9px';
+ }
  function advanceTutorial(step){
   if(tutorialStep!==step-1)return;
   tutorialStep=step;
@@ -76,6 +103,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    metGuide=true;
    el('trialChain')?.remove();
    el('cityDialogName').textContent='Элира · Хранительница';
+   decorateQuestDialogue();
    if(tutorialStep===0){
     el('cityDialogText').textContent='Добро пожаловать в Эшгард, '+nickname+'. Печать ослабла, но её свет ещё защищает нас. Прежде чем идти к вратам, узнай, на что способен твой герой. Открой окно характеристик: там показаны твои сила, защита и развитие.';
     el('cityDialogAction').textContent='Понятно · открыть героя';
