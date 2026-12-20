@@ -1,3 +1,4 @@
+import {drawAshGuard} from './ash-guard-model.js?v=1';
 import {drawTowerSecondFloor} from './tower-floor-art.js?v=1';
 import {skillDetails} from './skill-catalog.js?v=1';
 import {refreshSkillAlert} from './skill-upgrade-alert.js?v=alertstack4';
@@ -84,11 +85,11 @@ function spawn(boss=false,initial=false){
  const unlocked=Math.min(types.length,enemyLevel);
  // The current hero level always has a featured enemy; older enemies remain in the mix.
  const featured=types[(enemyLevel-1)%types.length];
- const type=boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
+ const type=!boss&&document.documentElement.dataset.ashTowerFloor==='2'?'ashguard':boss?'guardian':rand()<.72?featured:types[Math.floor(R(unlocked))];
  const variant=boss?enemyLevel:type===featured?enemyLevel:1+Math.floor(R(enemyLevel));
- const healthFactor={hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
+ const healthFactor={ashguard:1.65,hunter:.78,guardian:2.5,cultist:.85,frost:1.05,necromancer:1.35,phantom:.9}[type];
  const hp=(boss?780:65+R(35))*(1+wave*.085)*(boss?1:Math.min(1.65,healthFactor))*(1+(variant-1)*.018)*(wave<10?(boss?.75:.85):1);
- mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
+ mobs.push({x:r*Math.cos(a),y:r*Math.sin(a)*.88,hp,max:hp,boss,type,variant,phase:R(tau),v:boss?58:({ashguard:49,hunter:115,guardian:39,cultist:52,frost:64,necromancer:47,phantom:96}[type]+R(15)),flash:0,spawnTime:time,teleportAt:time+3+R(2),summonAt:time+7+R(3)})
 }
 let hp=0,revive=0,mp=0,hpPotAt=0,mpPotAt=0;const manaCosts=[9,20,25,50];
 function start(clear=false){
@@ -260,6 +261,7 @@ function step(dt){if(pendingAscension())return;
  drops=drops.filter(d=>!d.dead)
 }
 function demon(m){
+ if(m.type==='ashguard'){drawAshGuard(c,m,time);return;}
  const names={hunter:'Теневой волк',guardian:'Каменный голем',cultist:'Культист Бездны',frost:'Ледяной элементаль',necromancer:'Некромант',phantom:'Призрачный рыцарь'};
  const colors={hunter:'#d89b85',guardian:'#e9bd76',cultist:'#d69af8',frost:'#a8f4ff',necromancer:'#91e8b0',phantom:'#a9a5ff'};
  const kind=m.type||'hunter',accent=colors[kind]||'#e9bd76',phase=time*9+m.phase,walk=Math.sin(phase),bob=Math.sin(phase*2)*1.2;
