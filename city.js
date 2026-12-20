@@ -157,8 +157,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Глава III · возвращайся к Элире',
   'Глава IV · поговори с алхимиком',
   'Глава IV · возвращайся к Элире',
-  'Глава V · След Пепельного Затмения: поговори с Сайрой',
-  'Глава V · передай Элире расшифрованную запись'
+  'Глава V · исследуй первый этаж Башни',
+  'Глава V · расскажи Сайре о следах Печати'
  ];
  const questIcons={
   scroll:'<path d="M8 5h13v19H8q-4 0-4-4V9q0-4 4-4zm0 0q-4 0-4 4t4 4h13M9 17h8m-8 4h6"/>',
@@ -177,13 +177,14 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   return wrap;
  }
  const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done','scroll','done'];
- const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Расшифровать запись у Сайры','Передать запись Элире'];
+ const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке'];
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
-  if([0,5,8,10,12,14].includes(tutorialStep))return [guide,'guide'];
+  if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
   if(tutorialStep===3)return [guide,'guide'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
-  if(tutorialStep===13)return [archivist,'archivist'];
+  if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
+  if(tutorialStep===14)return [guide,'guide'];
   if(tutorialStep===4)return [gate,'gate'];
   return null;
  }
@@ -268,6 +269,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  document.addEventListener('click',tutorialClick,true);
  const keys=new Set();
+ if(tutorialStep===13&&localStorage.getItem(tutorialKey+'.tower1')==='complete'){tutorialStep=14;localStorage.setItem(tutorialKey,'14')}
  if(tutorialStep===4){try{if(localStorage.getItem(battleQuestKey)==='returned'){localStorage.removeItem(battleQuestKey);tutorialStep=5;localStorage.setItem(tutorialKey,'5')}}catch{}}
  try{const action=localStorage.getItem(tutorialKey+'.action');if((tutorialStep===6&&action==='skills')||(tutorialStep===7&&action==='upgraded')||(tutorialStep===9&&action==='passives')){tutorialStep++;localStorage.setItem(tutorialKey,String(tutorialStep));localStorage.removeItem(tutorialKey+'.action')}}catch{}
  el('cityHeroName').textContent=nickname;
@@ -311,10 +313,10 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  function showDialogue(kind){
   dialogue=kind;
   el('trialChain')?.remove();
-  if(kind==='archivist'&&tutorialStep===13){
+  if(kind==='archivist'&&tutorialStep===14){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
-   const lines=['Элира отправила тебя? Хорошо. Вчера из-под выцветших строк хроники проступила новая запись. Печать не просто раскололи — её осколки кто-то намеренно рассеял за Вратами.','Я смогла разобрать только три слова: «Пепел помнит имя». Внизу — знак хранителей, но его перечёркивает чужая руна. Это похоже на предупреждение, оставленное до Затмения.','Возьми расшифровку и отнеси Элире. Не спеши за Врата: прежде нам нужно понять, кто оставил эту метку.'];
-   let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Забрать расшифровку':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{advanceTutorial(14);showQuestCompletion('Сайра расшифровала запись: «Пепел помнит имя».',()=>approach(guide,'guide'))}}};next();
+   const lines=['Ты вернулся с первого этажа Башни? На найденных следах проступает древняя руна. Теперь я могу прочесть повреждённые строки. Вчера из-под выцветших строк хроники проступила новая запись. Печать не просто раскололи — её осколки кто-то намеренно рассеял за Вратами.','Я смогла разобрать только три слова: «Пепел помнит имя». Внизу — знак хранителей, но его перечёркивает чужая руна. Это похоже на предупреждение, оставленное до Затмения.','Возьми расшифровку и отнеси Элире. Не спеши за Врата: прежде нам нужно понять, кто оставил эту метку.'];
+   let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Забрать расшифровку':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{try{localStorage.setItem(tutorialKey+'.chapter5','complete')}catch{}closeDialogue();showQuestCompletion('Сайра расшифровала запись: «Пепел помнит имя».',()=>approach(guide,'guide'))}}};next();
   }else if(kind==='archivist'){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
    const lines=[
@@ -394,13 +396,14 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent="Найти Мерида";
     el('cityDialogAction').onclick=()=>{approach(alchemist,'alchemist')};
    }else if(tutorialStep===12){
-    el('cityDialogText').textContent='Мерид рассказал мне о пыли Печати. Но Сайра нашла кое-что тревожнее: строки древней хроники изменились после твоего возвращения. Похоже, Затмение оставило след, который отзывается на твою искру. Попроси Сайру расшифровать запись.';
+    el('cityDialogText').textContent='Мерид рассказал мне о пыли Печати. Сайра заметила странные изменения в хрониках, но ей нужны следы энергии из Башни. Войди на первый этаж, победи пять противников и вернись с наблюдениями. Это начало расследования Затмения.';
     el('cityDialogAction').textContent='Глава V · След Пепельного Затмения';
-    el('cityDialogAction').onclick=()=>{advanceTutorial(13);showQuestCompletion('Глава IV завершена. Начато расследование Пепельного Затмения.',()=>approach(archivist,'archivist'))};
+    el('cityDialogAction').onclick=()=>{advanceTutorial(13);showQuestCompletion('Глава IV завершена. Начато расследование Пепельного Затмения.',()=>approach(gate,'gate'))};
    }else if(tutorialStep===13){
-    el('cityDialogText').textContent='Сайра ждёт у архива. Найди её и узнай, почему древняя запись изменилась после твоего испытания.';
-    el('cityDialogAction').textContent='К Сайре';
-    el('cityDialogAction').onclick=()=>approach(archivist,'archivist');
+    const cleared=localStorage.getItem(tutorialKey+'.tower1')==='complete';
+    el('cityDialogText').textContent=cleared?'Ты вернулся с первого этажа и собрал достаточно следов. Теперь отнеси наблюдения Сайре.':'Исследуй первый этаж Башни: победи пять противников и возвращайся в город. Только тогда Сайра сможет прочесть запись.';
+    el('cityDialogAction').textContent=cleared?'К Сайре':'К первому этажу';
+    el('cityDialogAction').onclick=()=>approach(cleared?archivist:gate,cleared?'archivist':'gate');
    }else if(tutorialStep===14){
     el('cityDialogText').textContent='«Пепел помнит имя»… Так говорили хранители перед падением Печати. Значит, кто-то заранее знал о расколе. Мы не отправим тебя в разлом вслепую. Я соберу сведения о перечёркнутой руне, а ты пока укрепляй снаряжение и изучай испытания. Следующая часть истории откроет путь к поиску осколков.';
     el('cityDialogAction').textContent='Завершить главу V';
@@ -432,7 +435,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    chooseFloor(selectedFloor);
    requestAnimationFrame(()=>floorButtons.get(selectedFloor)?.scrollIntoView({block:'nearest',behavior:'instant'}));
    let enteringFloor=false;
-   function enterSelectedFloor(){if(enteringFloor||selectedFloor>level)return;enteringFloor=true;if(tutorialStep===4){try{localStorage.setItem(battleQuestKey,'started')}catch{}}onFight()}
+   function enterSelectedFloor(){if(enteringFloor||selectedFloor>level)return;enteringFloor=true;if(tutorialStep===4){try{localStorage.setItem(battleQuestKey,'started')}catch{}}if(tutorialStep===13&&selectedFloor!==1){enteringFloor=false;el('cityDialogText').textContent='Для сюжетного задания выбери 1-й этаж Башни.';return}onFight(selectedFloor)}
    el('cityDialogAction').onclick=enterSelectedFloor;
 
   }
