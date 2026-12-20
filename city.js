@@ -334,7 +334,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     'Элира должна узнать об этом. Я передам ей запись. А тебе предстоит проверить, отзывается ли твоя сила на разлом у Врат. Не ради добычи — ради ответа.'
    ];
    let page=0;
-   const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{if(tutorialStep===3){advanceTutorial(4);showQuestCompletion('Сайра раскрыла тайну исчезнувшего имени.',()=>approach(guide,'guide'))}else closeDialogue()}}};
+   const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять поручение':'Продолжить · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{if(tutorialStep===3&&!marketLessonDone()){closeDialogue();approach(merchant,'merchant')}else if(tutorialStep===3){advanceTutorial(4);showQuestCompletion('Сайра раскрыла тайну исчезнувшего имени.',()=>approach(guide,'guide'))}else closeDialogue()}}};
    next();
   }else if(kind==='guardLeft'||kind==='guardRight'){
    const left=kind==='guardLeft';
@@ -474,8 +474,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  function nearestInteraction(x,y){
   if(Math.hypot(x-merchant.x,y-(merchant.y-65))<95){approach(merchant,'merchant');return true}
   for(const g of gateGuards){if(Math.hypot(x-g.x,y-(g.y-65))<66){approach(g,g.side<0?'guardLeft':'guardRight');return true}}
-  if(Math.hypot(x-merchant.x,y-merchant.y)<145)approach(merchant,'merchant');
-  else if(Math.hypot(x-archivist.x,y-(archivist.y-65))<95){approach(archivist,'archivist');return true}
+  if(Math.hypot(x-archivist.x,y-(archivist.y-65))<95){approach(archivist,'archivist');return true}
   if(Math.hypot(x-alchemist.x,y-(alchemist.y-65))<95){approach(alchemist,'alchemist');return true}
   if(Math.hypot(x-guide.x,y-(guide.y-65))<100){approach(guide,'guide');return true}
   if(Math.abs(x-gate.x)<170&&y<410){target.x=hero.x;target.y=hero.y;arrival=null;showDialogue('gate');return true}
