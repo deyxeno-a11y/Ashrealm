@@ -15,6 +15,8 @@ const labels={mage:'Маг',archer:'Лучник',warrior:'Воин',necromancer
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк',necromancer:'Призыв скелетов  ·  Взрыв трупов  ·  Проклятие смерти  ·  Костяной голем'};
 const cards=[...document.querySelectorAll('.card')];
 let selected='mage',creating=true,user=null,battle=null,busy=false,pending=null,last='',active='',timer,serverReady=false;
+const mobileArenaQuery=matchMedia('(max-width: 680px) and (orientation: portrait), (max-width: 950px) and (max-height: 510px) and (orientation: landscape)');
+let mobileArenaCleanup=null;
 const key='ash.arena.session.v1';
 const rememberedKey='ash.arena.remembered.v1';
 const monitor=document.createElement('div');
@@ -147,7 +149,8 @@ function openFight(floor=null){
  $('hall').hidden=true;$('arena').hidden=false;monitor.style.display='block';
  try{
   battle=classes[active](null,state,user.name);
-  towerInitialKills=Number(battle.snapshot().kills)||0;
+  const towerStart=battle.snapshot();
+  towerInitialKills=Number(towerStart.kills)||0;
   setupArenaMenu();
   if(currentTowerFloor!==null){
    const floorNumber=currentTowerFloor,needed=towerFloorEnemyCount(floorNumber);
@@ -175,9 +178,10 @@ function openFight(floor=null){
     document.body.append(title);
    }
    const banner=document.createElement('div');banner.id='towerClearStatus';banner.style.cssText='position:fixed;top:max(58px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:200;min-width:180px;max-width:90vw;text-align:center;padding:9px 14px;border:1px solid #bb9b63;border-radius:9px;background:#101b29ef;color:#ffe1a0;font:600 13px system-ui;pointer-events:none';$('arena').append(banner);
-   const update=()=>{if(!battle||$('arena').hidden){clearInterval(towerClearTimer);return}const count=Math.max(0,(Number(battle.snapshot().kills)||0)-towerInitialKills);banner.textContent=floorNumber===2?'II этаж · Пепельная печать · '+Math.min(count,needed)+' / '+needed:'Этаж '+floorNumber+' · Зачистка '+Math.min(count,needed)+' / '+needed;if(floorNumber===2&&count>=needed-1&&document.documentElement.dataset.ashTowerBoss==='waiting'){document.documentElement.dataset.ashTowerBoss='summon';banner.textContent='Печать разрушена · Пробуждается финальный страж!'}if(floorNumber===2&&document.documentElement.dataset.ashTowerBoss==='fighting'&&count<needed)banner.textContent='II этаж · Финальный бой: Страж Печати';if(count>=needed&&!towerCleared){towerCleared=true;clearInterval(towerClearTimer);banner.textContent=floorNumber===2?'II этаж · Печать очищена!':'Этаж '+floorNumber+' полностью зачищен!';$('back').textContent='✓ Забрать награду и в город';const done=document.createElement('button');done.type='button';done.textContent='✓ Этаж зачищен · Вернуться в город';done.style.cssText='position:fixed;left:50%;bottom:85px;transform:translateX(-50%);z-index:201;padding:14px 18px;border:1px solid #d6b77b;border-radius:10px;background:#264d40;color:#fff3cf;font:700 14px system-ui;max-width:90vw';done.onclick=leave;$('arena').append(done)}};
+   const update=()=>{if(!battle||$('arena').hidden){clearInterval(towerClearTimer);return}const count=Math.max(0,(Number(battle.snapshot().kills)||0)-towerInitialKills);banner.textContent=floorNumber===2?'II этаж · Пепельная печать · '+Math.min(count,needed)+' / '+needed:'Этаж '+floorNumber+' · Зачистка '+Math.min(count,needed)+' / '+needed;if(floorNumber===2&&count>=needed-1&&document.documentElement.dataset.ashTowerBoss==='waiting'){document.documentElement.dataset.ashTowerBoss='summon';banner.textContent='Печать разрушена · Пробуждается финальный страж!'}if(floorNumber===2&&document.documentElement.dataset.ashTowerBoss==='fighting'&&count<needed)banner.textContent='II этаж · Финальный бой: Страж Печати';if(count>=needed&&!towerCleared){towerCleared=true;clearInterval(towerClearTimer);banner.textContent=floorNumber===2?'II этаж · Печать очищена!':'Этаж '+floorNumber+' полностью зачищен!';$('back').textContent='✓ Забрать награду и в город';const done=document.createElement('button');done.type='button';done.id='towerDesktopDone';done.textContent='✓ Этаж зачищен · Вернуться в город';done.style.cssText='position:fixed;left:50%;bottom:85px;transform:translateX(-50%);z-index:201;padding:14px 18px;border:1px solid #d6b77b;border-radius:10px;background:#264d40;color:#fff3cf;font:700 14px system-ui;max-width:90vw';done.onclick=leave;$('arena').append(done);showMobileTowerResult(floorNumber,needed,towerStart)}};
    towerClearTimer=setInterval(update,450);update();
   }
+  installMobileArena();
  }catch(error){
   console.error('Arena entry failed:',active,error);
   battle=null;$('arena').replaceChildren();$('arena').hidden=true;monitor.style.display='none';
@@ -222,7 +226,7 @@ async function save(){
 }
 async function leave(){
  if(!battle||$('back').disabled)return;
- $('back').disabled=true;clearInterval(timer);clearInterval(towerClearTimer);
+ $('back').disabled=true;clearInterval(timer);clearInterval(towerClearTimer);mobileArenaCleanup?.();mobileArenaCleanup=null;
  for(const id of ['towerFloor2Atmosphere','towerFloor2Sigil','towerFloor2Title','towerFloor2Style'])document.getElementById(id)?.remove();
  let finalState;
  try{finalState=battle.snapshot()}catch(e){console.error('Battle snapshot:',e);finalState=cityState||user.heroes?.[active]||{}}
@@ -357,6 +361,56 @@ const current=loadout.worn[item.slot];const comparison=document.createElement('d
 $('bagClose').onclick=()=>{qualityMode=false;dismantleMode=false;const o=$('bagOverlay');o.hidden=true;o.style.display='none';};
 
 
+// Reuse the live HUD controls on mobile; restore their original positions on desktop.
+function installMobileArena(){
+ mobileArenaCleanup?.();
+ const arena=$('arena'),header=arena.querySelector('header'),skill=$('skillUpgrade');
+ const status=document.createElement('div');status.className='mobileArenaStatus';
+ const nodes=[$('wave'),$('towerClearStatus'),$('loot')].filter(Boolean);
+ const markers=nodes.map(node=>{const marker=document.createComment('arena HUD position');node.before(marker);return [node,marker]});
+ let dismissedItem=null,gearObserver=null,skillObserver=null,gearNode=null,skillNode=null;
+ const gearKey=toast=>toast?.dataset.signature?.split('|')[0]?.split(':')[0]||null;
+ function renderGear(){
+  if(!gearNode)return;
+  const key=gearKey(gearNode);
+  gearNode.classList.toggle('mobileGearDismissed',!!key&&key===dismissedItem);
+  if(!gearNode.querySelector('.mobileGearClose')){
+   const close=document.createElement('button');close.type='button';close.className='mobileGearClose';close.textContent='×';close.setAttribute('aria-label','Скрыть предложение экипировки');
+   close.onclick=()=>{dismissedItem=gearKey(gearNode);renderGear()};
+   gearNode.append(close);
+  }
+ }
+ function renderSkills(){
+  if(!skill)return;
+  const subtitle=skillNode?.querySelector('strong')?.nextElementSibling?.textContent||'';
+  const count=skillNode?(Number(subtitle.match(/улучшений:\s*(\d+)/i)?.[1])||1):0;
+  if(count){skill.dataset.mobileUpgradeCount=String(count);skill.setAttribute('aria-label','Умения: доступно улучшений '+count)}
+  else{delete skill.dataset.mobileUpgradeCount;skill.setAttribute('aria-label','Умения')}
+ }
+ function watchToasts(){
+  const nextGear=$('gearToast'),nextSkill=$('skillUpgradeToast')||$('necroSkillToast');
+  if(gearNode!==nextGear){gearObserver?.disconnect();gearNode=nextGear;if(gearNode){gearObserver=new MutationObserver(renderGear);gearObserver.observe(gearNode,{childList:true,attributes:true,attributeFilter:['data-signature']});renderGear()}}
+  if(skillNode!==nextSkill){skillObserver?.disconnect();skillNode=nextSkill;if(skillNode){skillObserver=new MutationObserver(renderSkills);skillObserver.observe(skillNode,{childList:true,subtree:true,attributes:true,attributeFilter:['data-signature']})}renderSkills()}
+ }
+ function layout(){
+  arena.classList.toggle('mobileArena',mobileArenaQuery.matches);
+  if(mobileArenaQuery.matches){header.append(status);nodes.forEach(node=>status.append(node))}
+  else{markers.forEach(([node,marker])=>marker.after(node));status.remove()}
+ }
+ const observer=new MutationObserver(watchToasts);observer.observe(document.body,{childList:true});
+ mobileArenaQuery.addEventListener('change',layout);layout();watchToasts();
+ mobileArenaCleanup=()=>{observer.disconnect();gearObserver?.disconnect();skillObserver?.disconnect();mobileArenaQuery.removeEventListener('change',layout);markers.forEach(([node,marker])=>{marker.after(node);marker.remove()});status.remove();arena.classList.remove('mobileArena')};
+}
+function showMobileTowerResult(floor,needed,start){
+ const arena=$('arena'),panel=document.createElement('section');panel.id='mobileTowerResult';
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','mobileTowerResultTitle');
+ const end=battle.snapshot(),totalXP=s=>(Number(s.xp)||0)+95*(Math.max(1,Number(s.level)||1)-1)*Math.max(1,Number(s.level)||1)/2;
+ const amount=n=>Math.max(0,Math.round(n)).toLocaleString('ru-RU');
+ const gold=Number(end.gold||0)-Number(start.gold||0);
+ panel.innerHTML='<div class="mobileTowerCard"><span class="mobileTowerSeal" aria-hidden="true">✦</span><h2 id="mobileTowerResultTitle">Испытание пройдено</h2><p>Этаж '+floor+' · '+needed+' / '+needed+' противников</p><div class="mobileTowerRewards"><div><span>◈ Опыт</span><strong>+'+amount(totalXP(end)-totalXP(start))+'</strong></div><div><span>● Золото (баланс)</span><strong>'+(gold>=0?'+':'−')+amount(Math.abs(gold))+'</strong></div></div><button type="button">Вернуться в город</button></div>';
+ panel.querySelector('button').onclick=leave;arena.append(panel);
+ // These are the gains at victory, not an additional reward.
+}
 function setupArenaMenu(){
  const h=$('arena').querySelector('h1'),row=document.createElement('div');row.className='arenaQuickMenu';h.before(row);row.append(h);
  const icons=[['details','cityDetails','Персонаж'],['bag','cityBag','Инвентарь'],['skills','citySkills','Умения'],['quests','cityQuests','Задания']];
