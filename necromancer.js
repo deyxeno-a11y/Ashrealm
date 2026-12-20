@@ -27,7 +27,7 @@ export default function necromancer(canvas){
   c.restore()
  }
  return (t=0,selected=false,pose={})=>{
-  const w=canvas.width,h=canvas.height,combat=!!pose.combat;
+  pose=pose||{};const w=canvas.width,h=canvas.height,combat=!!pose.combat;
   c.clearRect(0,0,w,h);c.save();c.translate(w/2,h*.83);
   c.scale(Math.min(w/420,h/380),Math.min(w/420,h/380));
   const stride=pose.walk||Number(!!pose.moving),casting=Math.max(0,Math.min(1,pose.cast||0));
