@@ -31,6 +31,7 @@ export default function necromancer(canvas){
   c.clearRect(0,0,w,h);c.save();c.translate(w/2,h*.83);
   c.scale(Math.min(w/420,h/380),Math.min(w/420,h/380));
   const stride=pose.walk||Number(!!pose.moving),casting=Math.max(0,Math.min(1,pose.cast||0));
+  const swing=Math.max(-1,Math.min(1,pose.swing||0));
   const breath=Math.sin(t*2.4)*2.3,walkBob=Math.abs(Math.sin(t*10))*2.5*stride;
   c.translate(0,breath-walkBob);
   const robe=c.createLinearGradient(-70,-190,70,8);
@@ -62,23 +63,36 @@ export default function necromancer(canvas){
   c.fillRect(-15,-218,9,3);c.fillRect(6,-218,9,3);c.shadowBlur=0;
   path([[-3,-213],[3,-213],[0,-207]],'#26332d');
   for(let i=-2;i<=2;i++){c.fillStyle='#333c35';c.fillRect(i*4-1,-202,2,7)}
-  // Forearm and staff pivot together during a cast.
-  c.save();c.translate(43,-153);c.rotate(-casting*.48+Math.sin(t*10)*stride*.13);
-  path([[-15,-16],[11,-18],[20,13],[7,39],[-12,20]],metal,'#a7b8a7');
-  path([[-10,15],[10,22],[14,49],[-2,58],[-15,44]],'#182520','#637b67');
-  path([[-6,48],[8,46],[13,57],[-2,64]],'#c4ceb7','#5f7664');
-  const staffSway=Math.sin(t*2.9)*.028;
-  c.translate(40,4);c.rotate(staffSway-casting*.11);
-  line([[0,151],[8,-90]],'#263028',8);line([[0,151],[8,-90]],'#c2b99a',2);
-  path([[8,-119],[27,-98],[18,-76],[8,-65],[-2,-76],[-11,-98]],metal,'#d5d5bb');
-  glow(8,-96,20+casting*25,'#64ffaeaa');
-  path([[8,-113],[19,-96],[8,-79],[-3,-96]],'#78ffc0','#d6ffe8');
+  // Both hands follow the staff grip. The shoulder winds up, strikes, then settles.
+  c.save();c.translate(43,-153);c.rotate(-.08+swing*.62+Math.sin(t*10)*stride*.07);
+  path([[-15,-15],[10,-18],[17,11],[2,35],[-16,18]],metal,'#9fb4a4');
+  path([[0,25],[14,24],[7,51],[-11,61],[-20,47]],'#182520','#637b67');
+  line([[7,27],[0,47],[-15,55]],'#9db5a0',2);
+  // Staff is anchored at the right palm, behind the fingers.
+  c.save();c.translate(-15,58);c.rotate(-.10+swing*.35+Math.sin(t*2.9)*.018);
+  line([[0,130],[0,-155]],'#172720',10);
+  line([[-1,130],[-1,-155]],'#879e85',4);
+  line([[1,117],[1,-135]],'#d0c9a4',1.5);
+  path([[0,-186],[20,-169],[14,-146],[0,-132],[-14,-146],[-20,-169]],metal,'#d5d5bb');
+  glow(0,-164,21+casting*29,'#64ffaeaa');
+  path([[0,-181],[13,-163],[0,-146],[-13,-163]],'#78ffc0','#d6ffe8');
   if(casting>.12){
-   c.strokeStyle='#a3ffd3';c.lineWidth=2;for(let j=0;j<3;j++){
-    const r=20+j*9+casting*8;c.beginPath();c.ellipse(8,-96,r,r*.38,t*.8+j,0,tau);c.stroke()
-   }
+   c.strokeStyle='#a3ffd3';c.lineWidth=2;
+   for(let j=0;j<3;j++){const r=22+j*9+casting*7;c.beginPath();c.ellipse(0,-164,r,r*.35,t*.8+j,0,tau);c.stroke()}
   }
-  c.restore();c.restore();
+  c.restore();
+  path([[-24,48],[-12,47],[-6,55],[-12,66],[-24,65]],'#bbc9b6','#506958');
+  line([[-21,55],[-12,54]],'#e3e5cd',3);
+  c.restore();
+  if(casting>.18){
+   // The off hand reaches across to steady the staff during a spell.
+   const reach=Math.min(1,(casting-.18)*1.65);
+   c.save();c.globalAlpha=reach;
+   line([[-49,-132],[-24,-113],[16,-97]],'#18251f',15);
+   line([[-49,-132],[-24,-113],[16,-97]],'#748b73',5);
+   path([[9,-105],[24,-106],[29,-97],[19,-88],[9,-92]],'#c7d0bc','#5e7763');
+   c.restore()
+  };
   if(combat&&casting>.05){glow(0,-177,36*casting,'#85ffc266')}
   for(let i=0;i<12;i++){
    const a=i*2.4+t*.55,r=55+17*Math.sin(i*4),x=Math.cos(a)*r;
