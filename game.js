@@ -5,9 +5,9 @@ const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=hud4';
 import {startCity} from './city.js?v=20261220-hud5';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
-import mage from './mage.js?v=20261220-ascension20';
-import archer from './archer.js?v=20261220-ascension20';
-import warrior from './warrior.js?v=20261220-ascension20';
+import mage from './mage.js?v=20261220-quickmenu';
+import archer from './archer.js?v=20261220-quickmenu';
+import warrior from './warrior.js?v=20261220-quickmenu';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
@@ -39,7 +39,7 @@ const localKey=()=>key+'.'+user.name.toLowerCase()+'.'+active;
 const hasHero=id=>Boolean(user?.heroes&&Object.prototype.hasOwnProperty.call(user.heroes,id));
 const portraits=cards.map(b=>classes[b.dataset.key](b.querySelector('canvas')));
 setCharacterPortraitFactory((id,canvas)=>classes[id](canvas));
-const equippedProvider=id=>user?gear(user.name,id).worn:{};equippedProvider.icon=icon;setCharacterEquipmentProvider(equippedProvider);setCharacterNicknameProvider(()=>user?.name||$('nick')?.value.trim()||'');
+const equippedProvider=id=>user?(battle?.loadout||gear(user.name,id)).worn:{};equippedProvider.icon=icon;setCharacterEquipmentProvider(equippedProvider);setCharacterNicknameProvider(()=>user?.name||$('nick')?.value.trim()||'');
 function animate(t){
  if(battle||intro||city)return;
  portraits.forEach((draw,i)=>draw(t/1000,selected===cards[i].dataset.key));
@@ -139,7 +139,7 @@ function openFight(){
  closeCity();
  active=selected;const state=cityState||user.heroes?.[active]||{};cityState=null;
  $('hall').hidden=true;$('arena').hidden=false;monitor.style.display='block';
- battle=classes[active](null,state,user.name);
+ battle=classes[active](null,state,user.name);setupArenaMenu();
  document.title='AshRealm · '+labels[active];
  $('back').textContent='‹ В город';$('back').onclick=leave;
  last='';save();timer=setInterval(save,12000)
@@ -165,7 +165,7 @@ async function leave(){
  $('back').disabled=true;clearInterval(timer);battle.stop();
  await pending;await save();
  if(last!==JSON.stringify(battle.snapshot())&&!$('message').textContent)$('message').textContent='Нет связи. Прогресс сохранён на устройстве.';
- const finalState=battle.snapshot();
+ $('bagClose').click();const finalState=battle.snapshot();
  monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;openCity(finalState)
 }
 async function play(){
@@ -252,7 +252,7 @@ if(cached?.token&&cached?.name){
 
 // Inventory uses the same module-bound click handlers as the character sheet.
 let bagSort='power',qualityMode=false;
-$('cityBag').onclick=()=>{const o=$('bagOverlay'),g=$('bagGrid'),id=active||selected,loadout=gear(user.name,id),stats=attributes(id,cityState?.level||1,cityState?.bonus||0),meta=o.querySelector('.bagMeta'),detail=o.querySelector('footer');
+$('cityBag').onclick=()=>{const o=$('bagOverlay'),g=$('bagGrid'),id=active||selected,loadout=battle?.loadout||gear(user.name,id),stats=attributes(id,battle?.snapshot().level||cityState?.level||1,cityState?.bonus||0),meta=o.querySelector('.bagMeta'),detail=o.querySelector('footer');
 let sort=meta.querySelector('select');if(!sort){sort=document.createElement('select');sort.style.cssText='background:#182638;color:#e9d4ad;border:1px solid #776647;border-radius:4px;padding:5px;max-width:45%';for(const [v,t] of [['power','По БМ'],['slot','По типу'],['name','По названию']])sort.add(new Option(t,v));meta.insertBefore(sort,meta.lastElementChild)}
 sort.value=bagSort;sort.onchange=()=>{bagSort=sort.value;$('cityBag').onclick()};
 const items=[...loadout.items].sort((a,b)=>bagSort==='power'?delta(stats,loadout,b,combatPower)-delta(stats,loadout,a,combatPower):bagSort==='slot'?a.slot.localeCompare(b.slot,'ru'):a.name.localeCompare(b.name,'ru'));
@@ -263,3 +263,5 @@ if(item.rarity!=='unique'){const q=document.createElement('div');q.className='it
 const current=loadout.worn[item.slot];const comparison=document.createElement('div');comparison.className='itemComparison';comparison.textContent='Сейчас: '+(current?.name||'Пустой слот');panel.append(comparison);const power=document.createElement('div');power.className='itemStat';power.textContent='Изменение БМ';const val=document.createElement('strong');val.style.color=gain>0?'#8ee6a6':gain<0?'#f28e8e':'#c5cbd1';val.textContent=canEquip(id,item)?(gain>0?'+':'')+gain:'Недоступно';power.append(val);panel.append(power);const btn=document.createElement('button');btn.className='itemEquip';btn.textContent=!canEquip(id,item)?'Только '+({staff:'для мага',bow:'для лучника',sword:'для воина'}[item.icon]||'для экипировки'):current?.uid===item.uid?'Надето':'Надеть';btn.disabled=!canEquip(id,item)||current?.uid===item.uid;btn.onclick=()=>{equip(user.name,id,loadout,item);$('cityPower').textContent='⚔ БМ '+combatPower(gearStats(stats,loadout));$('cityBag').onclick()};panel.append(btn);const affixLabels={passiveHaste:'Пассивка: скорость атаки',passiveVitality:'Пассивка: максимум здоровья',passiveMight:'Пассивка: сила атаки',attack:id==='mage'?'Магическая атака':'Физическая атака',defense:'Физическая защита',health:'Здоровье',chance:'Шанс крита',skillDamage:'Урон умений',cooldownReduction:'Сокращение отката',multiplier:'Критический урон'};for(const [label,affix] of (item.rarity==='unique'?[...(item.chaosStats||[]).map((f,i)=>['Хаос '+(i+1),f]),...(item.chaosBonus||[]).map((f,i)=>['Прорыв '+(i+1),f])]:[['Случайный стат 1',item.randomStat],...(['green','blue','red','gold'].includes(item.rarity)?[['Случайный стат 2',item.randomStat2]]:[]),...(['blue','red','gold'].includes(item.rarity)?[['Случайный стат 3',item.randomStat3]]:[]),...(['red','gold'].includes(item.rarity)?[['Случайный стат 4',item.randomStat4]]:[]),...(item.rarity==='gold'?[['Случайный стат 5',item.randomStat5]]:[['Стат прорыва',item.extraStat]])])){const note=document.createElement('div');note.className='itemComparison';note.style.color=affix?'#9ae3b4':'#a9b5c3';note.textContent=label+': '+(affix?affixLabels[affix.key]+' +'+(['chance','skillDamage','cooldownReduction','multiplier','passiveHaste','passiveVitality','passiveMight'].includes(affix.key)?Math.round(affix.value*100)+'%':affix.value):'Закрыт');panel.append(note)}const br=document.createElement('button');br.className='itemEquip';const count=loadout.items.filter(x=>x.icon==='breakthrough'&&(x.rarity||'white')===(item.rarity||'white')).length;br.textContent=(item.extraStat||item.goldBreakthroughDone||item.uniqueBreakthroughDone)?'Прорыв выполнен':'Прорыв ('+count+')';br.disabled=!!item.extraStat||!!item.goldBreakthroughDone||!!item.uniqueBreakthroughDone||!count;br.onclick=()=>{if(!confirm(item.rarity==='unique'?'Потратить уникальный камень? 20% один стат, 5% два, 20% одно умение, 5% два, 50% неудача.':item.rarity==='gold'?'Потратить золотой камень? Шанс: 20% одно умение, 5% два, 75% ни одного. Повтор невозможен.':'Потратить 1 Прорыв '+(item.rarity==='red'?'героического':item.rarity==='blue'?'редкого':item.rarity==='green'?'улучшенного':'белого')+' качества и открыть случайный дополнительный стат?'))return;if(breakthrough(user.name,id,loadout,item)){$('cityPower').textContent='⚔ БМ '+combatPower(gearStats(stats,loadout));$('cityBag').onclick();const cell=[...g.children].find(x=>x.dataset.uid===item.uid);cell?.click()}};panel.append(br);if(item.rarity==='unique'){const p=document.createElement('div');p.className='itemComparison';p.textContent=item.uniqueBreakthroughDone?'Прорыв: '+(item.chaosBonus||[]).length+' статов, '+(item.uniqueSkillCount||0)+' умений':'Хаотический прорыв · одна попытка';panel.append(p)}if(item.rarity==='gold'){const skill=document.createElement('div');skill.className='itemComparison';skill.style.color='#ffd477';skill.textContent=item.goldBreakthroughDone?'Открыто умений: '+(item.goldSkillCount||0)+' / 2 · умения появятся позже':'Прорыв умений: 20% — одно, 5% — два';panel.append(skill)}if(item.rarity==='red'){const skill=document.createElement('div');skill.className='itemComparison';skill.style.color='#ff9b91';skill.textContent=item.heroicSkillUnlocked?'Героический навык открыт · появится в будущем обновлении':item.extraStat?'Героический навык не открыт':'Героический навык · шанс открытия при прорыве 10%';panel.append(skill)}if(item.extraStat){const note=document.createElement('div');note.className='itemComparison';note.style.color='#9ae3b4';note.textContent='Дополнительный стат открыт';panel.append(note)}for(const n of g.children)n.style.outline='';e.style.outline='2px solid #e9c783'}}g.append(e)}o.hidden=false;o.style.display='flex';};
 $('bagClose').onclick=()=>{qualityMode=false;const o=$('bagOverlay');o.hidden=true;o.style.display='none';};
 
+
+function setupArenaMenu(){const h=$('arena').querySelector('h1'),row=document.createElement('div');row.className='arenaQuickMenu';h.before(row);row.append(h);const make=(b,label,kind)=>{b.type='button';b.className='arenaQuickIcon';b.title=label;b.setAttribute('aria-label',label);const a=document.createElement('canvas');a.width=a.height=64;const c=a.getContext('2d');const g=c.createLinearGradient(0,0,64,64);g.addColorStop(0,'#344357');g.addColorStop(1,'#101522');c.fillStyle=g;c.fillRect(0,0,64,64);c.strokeStyle='#d7b575';c.fillStyle='#b99a64';c.lineWidth=2;c.lineJoin='round';if(kind===0){c.beginPath();c.arc(32,20,10,0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.moveTo(12,52);c.quadraticCurveTo(12,32,32,32);c.quadraticCurveTo(52,32,52,52);c.closePath();c.fill();c.stroke();}else if(kind===1){c.fillRect(12,24,40,28);c.strokeRect(12,24,40,28);c.beginPath();c.moveTo(22,24);c.lineTo(22,15);c.lineTo(42,15);c.lineTo(42,24);c.stroke();c.fillStyle='#293344';c.fillRect(27,32,10,9);c.strokeRect(27,32,10,9);}else{c.fillStyle='#74618e';c.fillRect(13,12,38,42);c.strokeRect(13,12,38,42);c.beginPath();c.moveTo(32,12);c.lineTo(32,54);c.stroke();c.fillStyle='#ffe1a1';c.beginPath();c.moveTo(32,20);c.lineTo(36,30);c.lineTo(45,34);c.lineTo(36,38);c.lineTo(32,48);c.lineTo(28,38);c.lineTo(19,34);c.lineTo(28,30);c.closePath();c.fill();}b.replaceChildren(a);row.append(b);};make($('details'),'Персонаж',0);const bag=document.createElement('button');make(bag,'Инвентарь',1);bag.onclick=()=>{$('cityBag').click()};make($('skillUpgrade'),'Умения',2);}
