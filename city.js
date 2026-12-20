@@ -58,8 +58,14 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
       const updated=starterSkillData();updated.ranks=Array.isArray(updated.ranks)?updated.ranks:[0,0,0,0];
       if(updated.ranks[0]>0||tutorialStep<6)return;
       updated.ranks[0]=1;try{localStorage.setItem(skillStorageKey,JSON.stringify(updated))}catch{}
-      if(tutorialStep===6)advanceTutorial(7);
-      if(tutorialStep===7)advanceTutorial(8);
+      const completed=tutorialStep===6||tutorialStep===7;
+      if(completed){
+       // Close the skill modal first, then show the quest reward and next objective.
+       d.close();d.remove();
+       if(tutorialStep===6)advanceTutorial(7);
+       advanceTutorial(8);
+       return;
+      }
       render();tutorialObjective();
      };
      row.append(action);
@@ -70,7 +76,6 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   d.append(h,intro,list,close);document.body.append(d);
   d.addEventListener('close',()=>d.remove(),{once:true});
   render();d.showModal();
-  if(tutorialStep===6)advanceTutorial(7);
  }
  el('citySkills').onclick=openCitySkills;
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
