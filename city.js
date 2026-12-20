@@ -70,7 +70,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
      const icon=id==='necromancer'?necroPassiveIcon(i):passiveIcon(id,i);
      icon.style.width='50px';icon.style.height='50px';icon.style.flex='none';
      const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
-     const title=document.createElement('strong');title.textContent=name+' · '+(rank?'Ранг '+rank:'Не изучено');title.style.color='#f2d49b';
+     const title=document.createElement('strong');title.textContent=name+' · '+(rank?'Ранг '+rank+'/10':'Не изучено')+' · '+(rank>=10?'Максимум':rank?'След. ранг: ур. '+Math.max([1,10,20,30][i],rank*5):'Открытие: ур. '+[1,10,20,30][i]);title.style.color='#f2d49b';
      const details=document.createElement('div');details.textContent=id==='necromancer'?desc:'Усиливает «'+desc+'». За ранг: +'+passives[id][i][2]+'%.';details.style.cssText='font-size:13px;color:#c9d4d6;line-height:1.5;margin-top:5px';
      info.append(title,details);row.append(icon,info);
      if(i===0){const button=document.createElement('button');button.type='button';button.className='city-primary';button.textContent=rank?'Изучено':tutorialStep<9?'По заданию':'Изучить';button.disabled=!!rank||tutorialStep<9;button.style.cssText='padding:9px;min-height:42px;flex:none;font-size:12px';
