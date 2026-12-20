@@ -1,9 +1,9 @@
 export const necroPassives=[
-{name:'Армия мёртвых',level:5,description:'+2% урона прислужников за ранг'},
-{name:'Костяная броня',level:10,description:'+3% защиты прислужников за ранг'},
-{name:'Пожиратель душ',level:15,description:'Восстановление 0,2% максимального HP за убийство за ранг'},
-{name:'Вечное служение',level:20,description:'+5% длительности призыва за ранг'},
-{name:'Легион смерти',level:25,description:'+3% шанса дополнительного скелета за ранг'}];
+{name:'Армия мёртвых',level:5,description:'+1,2% урона прислужников за ранг'},
+{name:'Костяная броня',level:10,description:'+2% защиты прислужников за ранг'},
+{name:'Пожиратель душ',level:15,description:'Восстановление 0,1% максимального HP за убийство за ранг'},
+{name:'Вечное служение',level:20,description:'+2,5% длительности призыва за ранг'},
+{name:'Легион смерти',level:25,description:'+1,5% шанса дополнительного скелета за ранг'}];
 export function necroPassiveIcon(i){
 const a=document.createElement('canvas');a.width=a.height=128;const c=a.getContext('2d');c.scale(2,2);
 const accent=['#8ef4a4','#d5dfc4','#71e9cf','#d6b3ff','#a7d97c'][i]||'#8ef4a4';
