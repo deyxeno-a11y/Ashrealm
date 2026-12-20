@@ -388,20 +388,25 @@ function renderEffect(f){
 }
 const combatPortrait=document.createElement('canvas');combatPortrait.width=420;combatPortrait.height=380;
 const renderCombatPortrait=necromancerPortrait(combatPortrait);let portraitFrame=-1;
+let bodySwing=0;
 function battleHero(){
  const frame=Math.floor(time*30);
  if(frame!==portraitFrame){
-  const spellPhase=(time-castAt)/.86;
-  const boltPhase=(time-boltAt)/.54;
-  const activeSpell=spellPhase>=0&&spellPhase<1;
-  const p=activeSpell?spellPhase:boltPhase;
-  const active=p>=0&&p<1;
-  const windup=active?(p<.38?-Math.sin(Math.PI*p/.38):p<.73?Math.sin(Math.PI*(p-.38)/.35):0):0;
-  const intensity=active?Math.sin(Math.PI*p):0;
-  renderCombatPortrait(time,true,{combat:true,cast:intensity,swing:windup,skill:activeSpell?castSkill:-1,phase:p});
+  const spellPhase=(time-castAt)/.92,boltPhase=(time-boltAt)/.82;
+  const activeSpell=spellPhase>=0&&spellPhase<1,p=activeSpell?spellPhase:boltPhase;
+  let swing=0;
+  if(p>=0&&p<.28)swing=-Math.sin(p/.28*Math.PI/2);
+  else if(p<.39&&p>=.28)swing=-1;
+  else if(p<.63&&p>=.39)swing=-Math.cos((p-.39)/.24*Math.PI);
+  else if(p<.75&&p>=.63)swing=1;
+  else if(p<1&&p>=.75)swing=Math.cos((p-.75)/.25*Math.PI/2);
+  const intensity=p>=0&&p<1?Math.sin(Math.PI*p):0;
+  bodySwing=swing;
+  renderCombatPortrait(time,true,{combat:true,cast:intensity,swing,skill:activeSpell?castSkill:-1,phase:p});
   portraitFrame=frame
  }
- c.save();c.translate(hero.x,hero.y);c.drawImage(combatPortrait,-100,-149,200,180);c.restore()
+ c.save();c.translate(hero.x+bodySwing*8,hero.y);c.rotate(bodySwing*.12);
+ c.drawImage(combatPortrait,-100,-149,200,180);c.restore()
 }
 function draw(){
  c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);
