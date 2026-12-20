@@ -84,13 +84,24 @@ function renderEquipped(id){
  }
 }
 const manaText=stats=>String(Math.round(stats.currentMana??stats.mana))+' / '+stats.mana;
+const primaryStats={
+ warrior:{name:'Сила',code:'STR',effects:['Физическая атака','Урон умений'],icon:'<path d="M7 25 25 7m-7-2 9 0v9M5 18l9 9M4 28l5-5"/>'},
+ archer:{name:'Ловкость',code:'DEX',effects:['Физическая атака','Скорость атаки','Шанс критического удара'],icon:'<path d="M6 27Q3 15 17 4M6 27Q20 30 28 14M5 27l23-23M20 4h8v8"/>'},
+ mage:{name:'Интеллект',code:'INT',effects:['Магическая атака','Урон умений'],icon:'<path d="m16 3 4 9 9 4-9 4-4 9-4-9-9-4 9-4zM16 9v14M9 16h14"/>'},
+ necromancer:{name:'Интеллект',code:'INT',effects:['Магическая атака','Сила призванных существ'],icon:'<path d="M9 23V12a7 7 0 0 1 14 0v11M7 23h18M11 17h10M12 12h2m4 0h2M12 23v5m8-5v5"/>'}
+};
+function renderPrimaryStat(id){
+ const host=$('characterPrimaryStat');if(!host)return;
+ const stat=primaryStats[id];if(!stat)return;
+ host.innerHTML='<span class="primary-stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="35" height="35" fill="none" stroke="#efcd87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+stat.icon+'</svg></span><span class="primary-stat-info"><small>ОСНОВНАЯ ХАРАКТЕРИСТИКА</small><strong>'+stat.name+' <em>'+stat.code+'</em></strong><span>Влияет на: '+stat.effects.join(' · ')+'</span></span>';
+}
 export function showSheet(stats,xp=0,hp=stats.health){
  const dialog=$('sheet');
  $('sheetTitle').textContent=(nicknameProvider?.()?nicknameProvider()+' · ':'')+stats.name+' · Ур. '+stats.level;
  $('characterName').textContent=nicknameProvider?.()||stats.name;
  $('characterLevel').textContent='Уровень '+stats.level;
  $('characterPower').textContent=combatPower(stats).toLocaleString('ru-RU');
- const id=stats.name==='Некромант'?'necromancer':stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior';characterPortrait(id);renderEquipped(id);
+ const id=stats.name==='Некромант'?'necromancer':stats.name==='Маг'?'mage':stats.name==='Лучник'?'archer':'warrior';characterPortrait(id);renderEquipped(id);renderPrimaryStat(id);
  $('sheetXP').textContent='Опыт  '+xp+' / '+stats.level*95+(stats.rage?'   ·   Берсерк':'');
  const rows=[
   ['Здоровье',hp+' / '+stats.health],
