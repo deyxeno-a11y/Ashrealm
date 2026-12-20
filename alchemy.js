@@ -59,7 +59,7 @@ export function openAlchemy(nick,id){
   later(()=>{caption.textContent='Печать вспыхивает…'},1350);
   later(()=>{if(!reward)return;const prize=make('div','ashAlchemyPrize');prize.style.setProperty('--rarity',colors[rank(reward)]);prize.append(icon(reward,id));stage.append(prize);caption.textContent='✦ '+reward.name+' ✦'},2050);
   later(finish,3550);
-  document.body.append(overlay);
+  dialog.append(overlay);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)later(finish,200);
  }
  const testGrant=make('button','alchemySubmit','🎁 Получить 60 предметов для теста');testGrant.type='button';testGrant.style.cssText='margin-top:9px;background:linear-gradient(110deg,#384b68,#735b35);border:1px solid #c7a369';
