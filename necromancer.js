@@ -1,23 +1,91 @@
-// Animated necromancer portrait. Combat integration follows separately.
+// Shared animated character art for selection, city and combat.
 export default function necromancer(canvas){
- const c=canvas.getContext('2d');return (t=0,selected=false)=>{
- const w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);c.save();c.translate(w/2,h*.83);c.scale(Math.min(w/420,h/380),Math.min(w/420,h/380));const bob=Math.sin(t*2)*3;c.translate(0,bob);
- const poly=(p,f,s='#313c39',lw=1.5)=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=f;c.fill();c.strokeStyle=s;c.lineWidth=lw;c.stroke()};
- const grad=(x,y,X,Y,colors)=>{const g=c.createLinearGradient(x,y,X,Y);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g};
- const metal=grad(-50,-160,50,-130,['#242c31','#b4c1bb','#53605c','#141d23']),robe=grad(-65,-180,70,-20,['#11151e','#36433f','#10131c','#28312f']);
- c.save();c.scale(1,.25);const aura=c.createRadialGradient(0,0,5,0,0,115);aura.addColorStop(0,'#5ae6a044');aura.addColorStop(1,'#5ae6a000');c.fillStyle=aura;c.fillRect(-120,-120,240,240);c.strokeStyle='#66b98b88';c.lineWidth=3;c.beginPath();c.arc(0,0,87,0,Math.PI*2);c.stroke();c.restore();
- poly([[-36,-172],[-60,-108],[-80,-4],[-32,9],[0,-5],[43,8],[74,-4],[54,-110],[32,-172]],robe,'#68756b');
- for(let i=-2;i<=2;i++)poly([[i*15,-130],[i*25-9,-5],[i*25+9,-3]],'#151e24','#394840',.7);
- poly([[-34,-185],[-55,-155],[-33,-114],[0,-130],[34,-114],[55,-155],[32,-185]],metal,'#83948a');
- poly([[-36,-185],[-60,-190],[-75,-167],[-52,-153],[-29,-168]],metal);poly([[36,-185],[60,-190],[75,-167],[52,-153],[29,-168]],metal);
- poly([[-55,-161],[-67,-110],[-53,-90],[-39,-111],[-34,-155]],robe);poly([[54,-161],[70,-132],[91,-143],[95,-126],[65,-108],[40,-148]],robe);
- poly([[-32,-137],[0,-125],[33,-137],[28,-117],[0,-108],[-28,-117]],metal);
- poly([[-30,-190],[-35,-225],[-20,-250],[0,-263],[24,-250],[36,-222],[29,-190],[0,-177]],robe,'#65776b',2);
- poly([[-20,-223],[-11,-237],[11,-237],[22,-222],[17,-203],[7,-194],[-7,-194],[-17,-203]],grad(-20,-235,20,-195,['#bfc8b5','#65736c','#e0dcc0']),'#273c36');
- poly([[-18,-222],[-4,-219],[-7,-210],[-17,-213]],'#102b21');poly([[18,-222],[4,-219],[7,-210],[17,-213]],'#102b21');
- c.shadowColor='#50ff9d';c.shadowBlur=13;c.fillStyle='#a7ffd0';c.fillRect(-15,-218,9,3);c.fillRect(6,-218,9,3);c.shadowBlur=0;
- poly([[-3,-213],[3,-213],[0,-207]],'#26332d');for(let i=-2;i<=2;i++){c.fillStyle='#333c35';c.fillRect(i*4-1,-202,2,7)}
- c.strokeStyle='#5d695b';c.lineWidth=7;c.beginPath();c.moveTo(89,2);c.lineTo(98,-238);c.stroke();c.strokeStyle='#d0c7a7';c.lineWidth=2;c.stroke();
- poly([[98,-272],[117,-251],[108,-229],[98,-218],[88,-229],[79,-251]],metal,'#c3c8b1');c.shadowColor='#4bff9d';c.shadowBlur=20;poly([[98,-265],[108,-249],[98,-231],[88,-249]],'#72ffc0','#d2ffe2');c.shadowBlur=0;
- for(let i=0;i<16;i++){const a=i*2.4+t*.5,r=65+18*Math.sin(i*4);const x=Math.cos(a)*r,y=-25-((t*24+i*19)%235);c.globalAlpha=.25+.35*Math.sin(i+t)**2;c.fillStyle='#6bffc0';c.beginPath();c.arc(x,y,1.5+i%3*.5,0,Math.PI*2);c.fill()}c.globalAlpha=1;c.restore();
- }}
+ const c=canvas.getContext('2d');
+ const tau=Math.PI*2;
+ function path(points,fill,stroke='#27352f',width=1.5){
+  c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+  c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+ }
+ function line(points,color,width=2){
+  c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke()
+ }
+ function glow(x,y,r,color){
+  const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#4cff9900');
+  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
+ }
+ function limb(side,swing,cast,metal){
+  c.save();c.translate(side*43,-155);c.rotate(side*(swing*.22-cast*.46));
+  path([[-15,-16],[11,-18],[20,13],[7,39],[-12,20]],metal,'#a7b8a7');
+  path([[-10,15],[10,22],[11,55],[-2,64],[-16,45]],'#17231f','#667d6b');
+  line([[-7,47],[3,53],[12,43]],'#a5bda2',2);
+  path([[-8,54],[5,49],[13,57],[6,67],[-6,67]],'#d1d3b9','#627a68');
+  if(cast>.1&&side<0){
+   glow(-3,61,25+cast*19,'#91ffc788');
+   for(let j=0;j<4;j++){const a=j*tau/4+cast*2;line([[Math.cos(a)*15-3,Math.sin(a)*15+61],[Math.cos(a+.4)*20-3,Math.sin(a+.4)*20+61]],'#aaffd7',2)}
+  }
+  c.restore()
+ }
+ return (t=0,selected=false,pose={})=>{
+  const w=canvas.width,h=canvas.height,combat=!!pose.combat;
+  c.clearRect(0,0,w,h);c.save();c.translate(w/2,h*.83);
+  c.scale(Math.min(w/420,h/380),Math.min(w/420,h/380));
+  const stride=pose.walk||0,casting=Math.max(0,Math.min(1,pose.cast||0));
+  const breath=Math.sin(t*2.4)*2.3,walkBob=Math.abs(Math.sin(t*10))*2.5*stride;
+  c.translate(0,breath-walkBob);
+  const robe=c.createLinearGradient(-70,-190,70,8);
+  robe.addColorStop(0,'#101720');robe.addColorStop(.5,'#364b40');robe.addColorStop(1,'#10171e');
+  const metal=c.createLinearGradient(-60,-180,65,-120);
+  metal.addColorStop(0,'#28343b');metal.addColorStop(.48,'#b4c4b6');metal.addColorStop(1,'#29333a');
+  c.save();c.scale(1,.23);glow(0,0,105,'#5ae6a04a');c.strokeStyle='#69c99b66';c.lineWidth=3;
+  c.beginPath();c.arc(0,0,80+Math.sin(t*2)*4,0,tau);c.stroke();c.restore();
+  // Feet and the robe move independently when travelling through the city.
+  for(const side of [-1,1]){
+   c.save();c.translate(side*24,-18);c.rotate(side*Math.sin(t*10)*.14*stride);
+   path([[-17,-75],[15,-75],[17,1],[-20,4]],'#111b21','#42574b');
+   path([[-20,-3],[16,-3],[22,9],[-24,10]],'#2c3937','#7d9384');c.restore()
+  }
+  const hem=Math.sin(t*3)*3+Math.sin(t*10)*5*stride;
+  path([[-34,-172],[-60,-108],[-80-hem,-4],[-32,9],[0,-5],[43,8],[74+hem,-4],[54,-110],[32,-172]],robe,'#687b6e');
+  for(let i=-2;i<=2;i++)path([[i*15,-130],[i*25-9-hem*.3,-5],[i*25+9+hem*.3,-3]],'#162229','#394f43',.7);
+  const lift=casting*.095+Math.sin(t*2.4)*.012;
+  c.save();c.translate(0,-145);c.rotate(lift);c.translate(0,145);
+  // The far arm trails on a walk and rises to summon.
+  limb(-1,Math.sin(t*10)*stride,casting,metal);
+  path([[-34,-185],[-55,-155],[-33,-114],[0,-130],[34,-114],[55,-155],[32,-185]],metal,'#899d8d');
+  path([[-32,-137],[0,-125],[33,-137],[28,-117],[0,-108],[-28,-117]],metal);
+  path([[-30,-190],[-35,-225],[-20,-250],[0,-263],[24,-250],[36,-222],[29,-190],[0,-177]],robe,'#6d8673',2);
+  path([[-20,-223],[-11,-237],[11,-237],[22,-222],[17,-203],[7,-194],[-7,-194],[-17,-203]],'#a9b6a5','#314238');
+  path([[-18,-222],[-4,-219],[-7,-210],[-17,-213]],'#102b21');
+  path([[18,-222],[4,-219],[7,-210],[17,-213]],'#102b21');
+  c.shadowColor='#50ff9d';c.shadowBlur=12+casting*13;c.fillStyle='#b5ffda';
+  c.fillRect(-15,-218,9,3);c.fillRect(6,-218,9,3);c.shadowBlur=0;
+  path([[-3,-213],[3,-213],[0,-207]],'#26332d');
+  for(let i=-2;i<=2;i++){c.fillStyle='#333c35';c.fillRect(i*4-1,-202,2,7)}
+  // Forearm and staff pivot together during a cast.
+  c.save();c.translate(43,-153);c.rotate(-casting*.48+Math.sin(t*10)*stride*.13);
+  path([[-15,-16],[11,-18],[20,13],[7,39],[-12,20]],metal,'#a7b8a7');
+  path([[-10,15],[10,22],[14,49],[-2,58],[-15,44]],'#182520','#637b67');
+  path([[-6,48],[8,46],[13,57],[-2,64]],'#c4ceb7','#5f7664');
+  const staffSway=Math.sin(t*2.9)*.028;
+  c.translate(40,4);c.rotate(staffSway-casting*.11);
+  line([[0,151],[8,-90]],'#263028',8);line([[0,151],[8,-90]],'#c2b99a',2);
+  path([[8,-119],[27,-98],[18,-76],[8,-65],[-2,-76],[-11,-98]],metal,'#d5d5bb');
+  glow(8,-96,20+casting*25,'#64ffaeaa');
+  path([[8,-113],[19,-96],[8,-79],[-3,-96]],'#78ffc0','#d6ffe8');
+  if(casting>.12){
+   c.strokeStyle='#a3ffd3';c.lineWidth=2;for(let j=0;j<3;j++){
+    const r=20+j*9+casting*8;c.beginPath();c.ellipse(8,-96,r,r*.38,t*.8+j,0,tau);c.stroke()
+   }
+  }
+  c.restore();c.restore();
+  if(combat&&casting>.05){glow(0,-177,36*casting,'#85ffc266')}
+  for(let i=0;i<12;i++){
+   const a=i*2.4+t*.55,r=55+17*Math.sin(i*4),x=Math.cos(a)*r;
+   const y=-25-((t*28+i*19)%225);
+   c.globalAlpha=.14+.32*Math.sin(i+t)**2;c.fillStyle='#72ffc0';
+   c.beginPath();c.arc(x,y,1.2+i%3*.5,0,tau);c.fill()
+  }
+  c.globalAlpha=1;c.restore()
+ }
+}
