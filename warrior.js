@@ -1,4 +1,4 @@
-import {skillArt} from './skill-art.js?v=1';
+import {skillArt} from './skill-art.js?v=2';
 import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon} from './equipment.js?v=24';
