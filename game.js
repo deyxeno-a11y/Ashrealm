@@ -320,6 +320,9 @@ mode(false);requestAnimationFrame(animate);
 const remembered=read(rememberedKey);
 if(remembered?.name)$('nick').value=remembered.name;
 const cached=read(key);
+let cityResume=null;
+try{const raw=sessionStorage.getItem('ash.resume.city.v1');if(raw){const candidate=JSON.parse(raw);if(candidate.name===cached?.name&&Object.hasOwn(classes,candidate.selected))cityResume=candidate}}catch{}
+if(cityResume)$('hall').hidden=true;
 if(cached?.token&&cached?.name){
  selected=Object.hasOwn(classes,cached.selected)?cached.selected:'mage';
  user=cached;
@@ -332,7 +335,7 @@ if(cached?.token&&cached?.name){
   serverReady=true;rememberAccount();
   $('message').textContent='';$('retry').hidden=true;
   profile();
-  try{const raw=sessionStorage.getItem('ash.resume.city.v1');if(raw){sessionStorage.removeItem('ash.resume.city.v1');const resume=JSON.parse(raw);if(resume.name===user.name&&Object.hasOwn(classes,resume.selected)){selected=resume.selected;active=resume.selected;openCity(resume.state)}}}catch(error){console.error('City resume failed:',error);$('hall').hidden=false;$('city').hidden=true}
+  if(cityResume){selected=cityResume.selected;active=selected;openCity(cityResume.state);sessionStorage.removeItem('ash.resume.city.v1')}
  }catch(e){
   if(e.message==='auth'){
    serverReady=false;write(key,null);user=null;profile();mode(false);
@@ -342,7 +345,7 @@ if(cached?.token&&cached?.name){
    serverReady=false;$('message').textContent=problem(e)+' Нажми «Повторить подключение».';
    profile();$('retry').hidden=false;
   }
- }finally{lock(false)}
+ }finally{lock(false);document.documentElement.classList.remove('ash-city-resuming');if($('city').hidden)$('hall').hidden=false}
 }else{
  mode(false);
  if(remembered?.selected&&Object.hasOwn(classes,remembered.selected))choose(remembered.selected);
