@@ -1,4 +1,4 @@
-import {gear,icon,qualityPercent,exchangeAvailable,exchangeOdds,exchangeGear,exchangeRarities,exchangeItemLevel} from './equipment.js?v=24';
+import {gear,icon,qualityPercent,exchangeAvailable,exchangeOdds,exchangeGear,exchangeRarities,exchangeItemLevel} from './equipment.js?v=gear45a';
 
 const colors=['#d8dce4','#87d99b','#82baff','#f38a88','#f0cf72','#ff9f50'];
 const labels=['Обычная','Улучшенная','Редкая','Героическая','Золотая','Уникальная'];
