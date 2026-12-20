@@ -5,7 +5,7 @@ import {skillDetails} from './skill-catalog.js?v=1';
 import {skillArt} from './skill-art.js?v=2';
 import {necroSkillIcon} from './necromancer-skill-art.js?v=1';
 import {gear,gearStats} from './equipment.js?v=24';
-import {openAlchemy} from './alchemy.js?v=cinematic6';
+import {openAlchemy} from './alchemy.js?v=testitems7';
 import {goldAmount} from './currency.js?v=1';
 import {attributes,combatPower} from './attributes.js?v=hud4';
 const BW=1672,BH=941;
