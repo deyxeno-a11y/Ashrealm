@@ -19,6 +19,9 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const sprite=document.createElement('canvas');sprite.width=420;sprite.height=380;
  const drawHero=classes[id](sprite);
  const guide={x:836,y:540},gate={x:890,y:361},alchemist={x:390,y:605},archivist={x:1140,y:640};
+ const merchant={x:1270,y:715};
+ const marketLessonKey='ash.market.lesson.v1.'+encodeURIComponent(nickname)+'-'+id;
+ const marketLessonDone=()=>localStorage.getItem(marketLessonKey)==='complete';
  function grantAlchemyQuestItems(){
   const key='ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id;
   if(localStorage.getItem(key))return false;
@@ -181,7 +184,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
-  if(tutorialStep===3)return [guide,'guide'];
+  if(tutorialStep===3)return marketLessonDone()?[archivist,'archivist']:[merchant,'merchant'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
   if(tutorialStep===14)return [guide,'guide'];
@@ -189,7 +192,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   return null;
  }
  function updateQuestTracker(){
-  el('cityQuestShort').textContent=shortQuests[tutorialStep]||'Сюжетное задание';
+  el('cityQuestShort').textContent=tutorialStep===3&&!marketLessonDone()?'Новое задание · познакомиться с рынком':shortQuests[tutorialStep]||'Сюжетное задание';
   el('cityQuestProgress').textContent=(tutorialStep+1)+' / '+tutorialObjectives.length;
   el('cityQuestRoute').textContent=questDestination()?'Нажми для пути к цели →':'Нажми для открытия меню →';
   for(const [key,enabled] of [['cityAutoPath',autoPath],['cityAutoQuest',autoQuest]])el(key).setAttribute('aria-pressed',String(enabled));
@@ -313,7 +316,10 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  function showDialogue(kind){
   dialogue=kind;
   el('trialChain')?.remove();
-  if((kind==='guardLeft'||kind==='guardRight')&&tutorialStep===4){
+  if(kind==='merchant'){
+   el('cityDialogName').textContent='Торговец Риан · Рынок Эшгарда';
+   const lines=['Добро пожаловать на рынок! Здесь герои смогут продавать другим игрокам добытое в боях оружие, броню и редкие материалы.','Выбирай предмет из инвентаря, указывай цену в алмазах и подтверждай выставление. За размещение предусмотрен сбор 2% стоимости в золоте, а с успешной продажи удерживается 5% алмазов.','Покупатель увидит название, свойства и цену предмета. После продажи выручку можно будет забрать в разделе «Мои продажи». Пока общая торговля между игроками не подключена — это ознакомительная версия рынка.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Открыть рынок':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{closeDialogue();openMarket();if(tutorialStep===3&&!marketLessonDone()){localStorage.setItem(marketLessonKey,'complete');updateQuestTracker();showQuestCompletion('Ты познакомился с рынком и правилами торговли.',()=>approach(archivist,'archivist'))}}}};next();
+  }else if((kind==='guardLeft'||kind==='guardRight')&&tutorialStep===4){
    el('cityDialogName').textContent='Страж Врат · Наставник новобранцев';
    const lines=['Стой, новобранец. Врата Башни запечатаны. До первого похода каждый хранитель проходит инструктаж.','Внутри Башни нельзя полагаться только на силу. Следи за здоровьем, применяй способности вовремя и проверяй экипировку после каждого сражения.','Впереди тебя ждёт подготовка у Элиры, изучение умений и алхимия. Только после её разрешения мы снимем печать с Врат.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить инструктаж':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{advanceTutorial(5);showQuestCompletion('Инструктаж пройден. Башня остаётся закрытой до разрешения Элиры.',()=>approach(guide,'guide'))}}};next();
   }else if(kind==='archivist'&&tutorialStep===14){
@@ -450,9 +456,26 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   el('cityDialog').hidden=false;
   decorateDialogueAction();
  }
+ function openMarket(){
+  el('cityMarketWindow')?.remove();
+  const d=document.createElement('dialog');d.id='cityMarketWindow';
+  d.style.cssText='box-sizing:border-box;width:min(560px,94vw);max-height:86dvh;overflow:auto;padding:20px;background:linear-gradient(145deg,#263746,#101923);color:#f2e1bf;border:1px solid #c7a46b;border-radius:13px';
+  const heading=document.createElement('h2');heading.textContent='⚖ Рынок Эшгарда';heading.style.cssText='margin:0 0 12px;font:24px Georgia';
+  const notice=document.createElement('p');notice.textContent='Ознакомительный режим. Торговля между аккаунтами ещё не подключена, реальные предметы и валюты не списываются.';notice.style.cssText='font:13px system-ui;color:#e2bb87;line-height:1.5';
+  const rules=document.createElement('p');rules.textContent='Продажа добычи игрокам: цена в алмазах · размещение 2% в золоте · комиссия при продаже 5% в алмазах. Выручка — в «Мои продажи».';
+  const inventory=document.createElement('div');inventory.style.cssText='display:grid;gap:8px;margin:12px 0';
+  const items=gear(nickname,id).items||[];
+  const title=document.createElement('h3');title.textContent='Твои предметы · '+items.length;inventory.append(title);
+  if(!items.length){const empty=document.createElement('p');empty.textContent='Пока нет добытых предметов. Получай экипировку в боях и возвращайся к торговцу.';inventory.append(empty)}
+  for(const item of items.slice(0,30)){const line=document.createElement('div');line.style.cssText='padding:9px;border:1px solid #576274;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between';const name=document.createElement('span');name.textContent=String(item.name||item.title||'Предмет');const btn=document.createElement('button');btn.textContent='Оценить';btn.style.cssText='padding:8px;color:#fbe2b0;background:#345064;border:1px solid #9b835d;border-radius:6px';btn.onclick=()=>{const value=prompt('Укажи цену в алмазах (минимум 10):','10');if(value===null)return;const price=Number(value);if(!Number.isSafeInteger(price)||price<10){alert('Минимальная цена — 10 алмазов.');return}alert('Предварительный расчёт: цена '+price+' алмазов; комиссия при продаже '+Math.ceil(price*.05)+' алмазов; выручка '+(price-Math.ceil(price*.05))+' алмазов. Выставление пока недоступно: общий серверный рынок ещё не подключён.')};line.append(name,btn);inventory.append(line)}
+  const close=document.createElement('button');close.textContent='Закрыть рынок';close.style.cssText='width:100%;padding:12px;background:#3d594f;color:#fff;border:1px solid #9eac83;border-radius:8px';close.onclick=()=>d.close();
+  d.append(heading,notice,rules,inventory,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+ }
  function nearestInteraction(x,y){
+  if(Math.hypot(x-merchant.x,y-(merchant.y-65))<95){approach(merchant,'merchant');return true}
   for(const g of gateGuards){if(Math.hypot(x-g.x,y-(g.y-65))<66){approach(g,g.side<0?'guardLeft':'guardRight');return true}}
-  if(Math.hypot(x-archivist.x,y-(archivist.y-65))<95){approach(archivist,'archivist');return true}
+  if(Math.hypot(x-merchant.x,y-merchant.y)<145)approach(merchant,'merchant');
+  else if(Math.hypot(x-archivist.x,y-(archivist.y-65))<95){approach(archivist,'archivist');return true}
   if(Math.hypot(x-alchemist.x,y-(alchemist.y-65))<95){approach(alchemist,'alchemist');return true}
   if(Math.hypot(x-guide.x,y-(guide.y-65))<100){approach(guide,'guide');return true}
   if(Math.abs(x-gate.x)<170&&y<410){target.x=hero.x;target.y=hero.y;arrival=null;showDialogue('gate');return true}
@@ -666,6 +689,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    c.strokeStyle='#f6cf8690';c.lineWidth=1.7;c.beginPath();c.ellipse(target.x,target.y,18+Math.sin(t*6)*3,8,0,0,Math.PI*2);c.stroke();
   }
   labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
+  c.save();c.translate(merchant.x,merchant.y);oval(0,0,24,7,'#0009');poly([-18,-56,18,-56,22,-8,-22,-8],'#66503d','#251d22',2);oval(0,-71,14,17,'#d5ad85');poly([-25,-65,0,-105,25,-65],'#3d6170','#c9a66b',2);c.restore();labelAt(merchant.x,merchant.y-116,'Риан · Рынок',null,'#f2cf91');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
@@ -674,7 +698,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);addEventListener('blur',clearKeys);addEventListener('resize',resize);
  resize();raf=requestAnimationFrame(draw);
  return {stop(){
-  clearInterval(cityAlertTimer);el('cityLearnToast')?.remove();el('gearToast')?.remove();el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();el('citySkillDialog')?.remove();el('cityQuestJournal')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
+  clearInterval(cityAlertTimer);el('cityLearnToast')?.remove();el('gearToast')?.remove();el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();el('citySkillDialog')?.remove();el('cityQuestJournal')?.remove();el('cityMarketWindow')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
   document.removeEventListener('click',tutorialClick,true);
   el('sheet').removeEventListener('close',tutorialSheetClosed);
   el('cityDialog').hidden=true;
