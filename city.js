@@ -422,7 +422,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   width=Math.max(1,canvas.clientWidth);height=Math.max(1,canvas.clientHeight);
   ratio=Math.min(devicePixelRatio||1,1.65,1920/Math.max(width,height));
   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
-  scale=Math.max(width/BW,height/BH);
+  // Portrait camera framing only; desktop world coordinates and guards stay untouched.
+  scale=Math.max(width/BW,height/BH)*(width<=650&&height>width?1.10:1);
  }
  function poly(points,fill,edge=null,line=1.3){
   c.beginPath();c.moveTo(points[0],points[1]);
@@ -573,7 +574,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   }
   const camRate=Math.min(1,dt*7);
   camX+=(hero.x-camX)*camRate;
-  camY+=(hero.y*.62+BH*.19-camY)*camRate;
+  const portraitPhone=width<=650&&height>width;
+  camY+=(hero.y*.62+BH*.19+(portraitPhone?85:0)-camY)*camRate;
   const vw=width/scale,vh=height/scale;
   ox=-clamp(camX-vw/2,0,Math.max(0,BW-vw))*scale;
   oy=-clamp(camY-vh*.55,0,Math.max(0,BH-vh))*scale;
