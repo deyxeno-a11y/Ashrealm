@@ -582,7 +582,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   labelAt(gate.x,gate.y-64,'Врата испытаний',null,'#a0f6ed');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   refreshPointer();
-  if(autoQuest&&lastAutoStep!==tutorialStep&&!el('cityDialog')?.hidden===false){lastAutoStep=tutorialStep;navigateQuest()}
+  if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
  }
  canvas.addEventListener('pointerdown',click);
