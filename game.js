@@ -137,9 +137,11 @@ function openCity(stateOverride=null){
   onDetails:()=>showSheet(gearStats(attributes(active,state.level||1,state.bonus||0),gear(user.name,active)),state.xp||0,state.hp)
  });
 }
-let currentTowerFloor=null, towerInitialKills=0;
+let currentTowerFloor=null, towerInitialKills=0, towerClearTimer=null, towerCleared=false;
+const towerFloorEnemyCount=floor=>10+Math.min(15,Math.floor((floor-1)/5)*2);
 function openFight(floor=null){
  currentTowerFloor=floor;
+ towerCleared=false;clearInterval(towerClearTimer);
  closeCity();
  active=selected;const state=cityState||user.heroes?.[active]||{};cityState=null;
  $('hall').hidden=true;$('arena').hidden=false;monitor.style.display='block';
@@ -147,6 +149,12 @@ function openFight(floor=null){
   battle=classes[active](null,state,user.name);
   towerInitialKills=Number(battle.snapshot().kills)||0;
   setupArenaMenu();
+  if(currentTowerFloor!==null){
+   const floorNumber=currentTowerFloor,needed=towerFloorEnemyCount(floorNumber);
+   const banner=document.createElement('div');banner.id='towerClearStatus';banner.style.cssText='position:fixed;top:max(58px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:200;min-width:180px;max-width:90vw;text-align:center;padding:9px 14px;border:1px solid #bb9b63;border-radius:9px;background:#101b29ef;color:#ffe1a0;font:600 13px system-ui;pointer-events:none';$('arena').append(banner);
+   const update=()=>{if(!battle||$('arena').hidden){clearInterval(towerClearTimer);return}const count=Math.max(0,(Number(battle.snapshot().kills)||0)-towerInitialKills);banner.textContent='Этаж '+floorNumber+' · Зачистка '+Math.min(count,needed)+' / '+needed;if(count>=needed&&!towerCleared){towerCleared=true;clearInterval(towerClearTimer);banner.textContent='Этаж '+floorNumber+' полностью зачищен!';$('back').textContent='✓ Забрать награду и в город';const done=document.createElement('button');done.type='button';done.textContent='✓ Этаж зачищен · Вернуться в город';done.style.cssText='position:fixed;left:50%;bottom:85px;transform:translateX(-50%);z-index:201;padding:14px 18px;border:1px solid #d6b77b;border-radius:10px;background:#264d40;color:#fff3cf;font:700 14px system-ui;max-width:90vw';done.onclick=leave;$('arena').append(done)}};
+   towerClearTimer=setInterval(update,450);update();
+  }
  }catch(error){
   console.error('Arena entry failed:',active,error);
   battle=null;$('arena').replaceChildren();$('arena').hidden=true;monitor.style.display='none';
@@ -191,11 +199,11 @@ async function save(){
 }
 async function leave(){
  if(!battle||$('back').disabled)return;
- $('back').disabled=true;clearInterval(timer);
+ $('back').disabled=true;clearInterval(timer);clearInterval(towerClearTimer);
  let finalState;
  try{finalState=battle.snapshot()}catch(e){console.error('Battle snapshot:',e);finalState=cityState||user.heroes?.[active]||{}}
  try{write(localKey(),{rev:user.rev,state:finalState})}catch{}
- try{const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;if(currentTowerFloor===1&&localStorage.getItem(quest)==='13'&&(Number(finalState.kills)||0)-towerInitialKills>=5)localStorage.setItem(quest+'.tower1','complete')}catch(e){console.warn('Tower quest tracking:',e)}
+ try{const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;if(currentTowerFloor===1&&localStorage.getItem(quest)==='13'&&towerCleared)localStorage.setItem(quest+'.tower1','complete')}catch(e){console.warn('Tower quest tracking:',e)}
  currentTowerFloor=null;
  try{battle.stop()}catch(e){console.warn('Battle stop:',e)}
  battle=null;
