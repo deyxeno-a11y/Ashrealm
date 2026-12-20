@@ -782,7 +782,51 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   poly([-32,-111,-20,-117,20,-117,32,-111,24,-105,-24,-105],'#344c50','#c3a36b',2);
   poly([-3,-123,3,-123,6,-115,-6,-115],'#c39b56','#71512f',1);
   c.restore();labelAt(merchant.x,merchant.y-145,'Риан · Торговец',null,'#f2cf91');
-  c.save();c.translate(asterion.x,asterion.y+Math.sin(t*1.5)*.7);oval(0,0,25,7,'#07121bb0');for(const x of [-10,10]){poly([x-7,-33,x+7,-33,x+8,-4,x-8,-4],'#343f52','#17202b',2);poly([x-9,-9,x+9,-9,x+10,1,x-10,1],'#1c2935','#b99a66',1)}poly([-23,-86,23,-86,26,-32,0,-23,-26,-32],'#3b495c','#111d2b',2);poly([-18,-80,18,-80,14,-41,0,-36,-14,-41],'#778393','#202c3b',2);poly([-6,-72,6,-72,0,-52],'#b9a477','#473d37',1);for(const x of [-23,23]){line([x,-73,x*1.15,-42],'#445368',12);oval(x*1.15,-40,6,8,'#8895a1')}oval(0,-99,15,18,'#a9917c');poly([-18,-108,-12,-123,12,-123,18,-108,11,-95,-11,-95],'#5b6575','#192635',2);poly([-3,-124,3,-124,7,-114,-7,-114],'#c5a267','#67502e',1);line([32,-1,32,-130],'#a18a67',4);poly([32,-144,24,-130,32,-117,40,-130],'#c8b17d','#544a4c',2);c.restore();labelAt(asterion.x,asterion.y-151,'Астерион · Смотритель',null,'#d7d0ba');
+  c.save();c.translate(asterion.x,asterion.y+Math.sin(t*1.25)*1.3);c.lineJoin='round';c.lineCap='round';
+  const pulse=.5+.5*Math.sin(t*2.4),flutter=Math.sin(t*1.7)*3;
+  oval(0,3,37,10,'#030b16b0');
+  // Torn indigo cloak, separated from the armored silhouette.
+  poly([-17,-91,-36,-82,-44+flutter,-10,-30+flutter,0,-17,-25,0,-34,18,-25,31-flutter,-1,41-flutter,-10,33,-82,18,-91],'#25283e','#101724',2.5);
+  poly([-31,-68,-39+flutter,-14,-24+flutter,-5,-17,-35],'#42405c','#131726',1.5);
+  poly([26,-68,38-flutter,-16,27-flutter,-4,18,-31],'#34344c','#131726',1.5);
+  // Heavy greaves and distinct feet.
+  for(const x of [-12,12]){
+   poly([x-9,-42,x+8,-42,x+9,-14,x-8,-14],'#39485a','#111b2b',2);
+   poly([x-10,-28,x+10,-28,x+9,-12,x-10,-12],'#8393a0','#293849',2);
+   poly([x-9,-14,x+10,-14,x+13,2,x-12,2],'#263342','#a08c68',1.5);
+   line([x-7,-20,x+7,-20],'#bca87c',2);
+  }
+  // Segmented cuirass, asymmetrical broken shoulder armor.
+  poly([-23,-90,22,-90,26,-43,14,-32,-15,-32,-28,-43],'#39495b','#111b2a',3);
+  poly([-18,-84,18,-84,15,-54,0,-44,-16,-54],'#87939c','#263444',2);
+  poly([-12,-78,12,-78,10,-63,0,-57,-11,-63],'#526477','#b5a17b',1.5);
+  poly([-4,-77,4,-77,6,-65,0,-60,-6,-65],'#c6a36e','#3d3740',1.3);
+  line([-19,-44,19,-44],'#192535',8);line([-19,-44,19,-44],'#b6a078',3);
+  // Left oversized cracked pauldron and articulated gauntlet.
+  poly([-20,-88,-37,-91,-44,-79,-38,-64,-23,-65,-17,-75],'#77818c','#192536',2.5);
+  line([-36,-68,-39,-48],'#3c4a5e',13);line([-36,-68,-39,-48],'#788491',6);
+  oval(-40,-44,8,10,'#7d8896');line([-41,-48,-44,-36],'#b9a378',2);
+  // Right arm gripping a separate, clearly visible rune staff.
+  poly([20,-85,35,-79,40,-63,28,-59,19,-70],'#67778b','#172334',2);
+  line([34,-64,40,-41],'#39485a',13);line([34,-64,40,-41],'#8794a2',6);
+  oval(40,-41,8,9,'#b7a58c');
+  // Staff rises beside, not through, the body.
+  line([45,2,45,-150],'#1b2634',8);line([45,2,45,-150],'#8f806b',3);
+  for(const y of [-21,-45,-72,-103])line([42,y,48,y-5],'#c3ab80',2);
+  poly([45,-163,32,-148,36,-130,45,-124,54,-130,58,-148],'#778b9b','#263649',2.5);
+  poly([45,-159,38,-144,45,-133,52,-144],'#65b7c2','#d7e7e4',1.5);
+  oval(45,-144,5+pulse*2,7+pulse*2,'#9adbe2');
+  // Neck, uncovered older face and short silver beard.
+  poly([-9,-105,9,-105,8,-89,-8,-89],'#a38c7d','#273140',1.5);
+  oval(0,-112,15,20,'#c2aa92');
+  poly([-12,-106,-7,-96,0,-89,7,-96,12,-106,7,-94,0,-86,-7,-94],'#b5b6b0','#485563',1.3);
+  oval(-6,-113,2,2,'#2a343d');oval(6,-113,2,2,'#2a343d');
+  line([-10,-119,-3,-121],'#666c71',2);line([3,-121,10,-119],'#666c71',2);
+  // Ancient hood with an open face, crowned by a fractured golden crest.
+  poly([-19,-115,-21,-131,-10,-142,10,-142,21,-131,19,-115,14,-123,0,-130,-14,-123],'#3a4057','#141e2e',2.5);
+  poly([-8,-140,-2,-152,5,-143,11,-149,9,-133,-9,-133],'#b9a477','#4d4851',1.5);
+  line([-18,-127,-13,-133],'#8993a1',2);line([13,-133,18,-127],'#8993a1',2);
+  c.restore();labelAt(asterion.x,asterion.y-177,'Астерион · Смотритель',null,'#d7d0ba');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
