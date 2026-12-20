@@ -421,7 +421,7 @@ function draw(){
  for(const f of fx)if(f.type==='text')renderEffect(f)
 }
 let uiAt=0;
-function openSkillUpgrade(){if(revive)return;const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';d.append(necroSkillMenu(progress,level,()=>gold,n=>{gold-=n}));const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close);document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});d.showModal()}
+function openSkillUpgrade(){if(revive)return;const existing=document.getElementById('skillUpgradeDialog');if(existing){if(!existing.open)existing.showModal();return}const wasPaused=paused;paused=true;const d=document.createElement('dialog');d.id='skillUpgradeDialog';d.style.cssText='width:min(460px,90vw);max-height:88dvh;overflow:auto;background:#151c28;color:#eee0c9;border:1px solid #a88a59;border-radius:12px;padding:14px';d.append(necroSkillMenu(progress,level,()=>gold,n=>{gold-=n}));const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close);document.body.append(d);d.addEventListener('close',()=>{d.remove();paused=wasPaused;ui()},{once:true});try{d.showModal()}catch(e){d.remove();paused=wasPaused;console.error('Necromancer skill dialog failed',e)}}
 function refreshSkillUpgradeAlert(){
  const d=progress.data,choices=[];
  for(let i=0;i<necroSkills.length;i++){
