@@ -18,7 +18,7 @@ export default function necromancer(canvas){
   // Character and staff remain one articulated unit, including in the city.
   c.translate(0,moving?-Math.abs(Math.sin(t*9))*2:0);
   c.rotate(walk*.08);
-  drawNecromancerModel(c,{time:t,swing:swing+walk,cast,skill:Number.isInteger(pose.skill)?pose.skill:-1});
+  drawNecromancerModel(c,{time:t,swing:swing+walk,cast,skill:Number.isInteger(pose.skill)?pose.skill:-1,cityPose:{moving,stride:Number.isFinite(pose.stride)?pose.stride:t*9}});
   c.restore();
  };
 }
