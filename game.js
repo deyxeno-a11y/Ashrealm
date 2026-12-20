@@ -151,8 +151,21 @@ function openFight(floor=null){
   setupArenaMenu();
   if(currentTowerFloor!==null){
    const floorNumber=currentTowerFloor,needed=towerFloorEnemyCount(floorNumber);
+   if(floorNumber===2){
+    const atmosphere=document.createElement('div');
+    atmosphere.id='towerFloor2Atmosphere';
+    atmosphere.setAttribute('aria-hidden','true');
+    atmosphere.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 35%,#a66c3920,transparent 55%),linear-gradient(145deg,#32253b23,transparent 50%,#704e2929);box-shadow:inset 0 0 100px #160c22a8';
+    $('arena').append(atmosphere);
+    const sigil=document.createElement('div');
+    sigil.id='towerFloor2Sigil';
+    sigil.setAttribute('aria-hidden','true');
+    sigil.textContent='◇';
+    sigil.style.cssText='position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);pointer-events:none;z-index:1;font:160px Georgia,serif;color:#d3a16b15;text-shadow:0 0 50px #d2a46a33';
+    $('arena').append(sigil);
+   }
    const banner=document.createElement('div');banner.id='towerClearStatus';banner.style.cssText='position:fixed;top:max(58px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:200;min-width:180px;max-width:90vw;text-align:center;padding:9px 14px;border:1px solid #bb9b63;border-radius:9px;background:#101b29ef;color:#ffe1a0;font:600 13px system-ui;pointer-events:none';$('arena').append(banner);
-   const update=()=>{if(!battle||$('arena').hidden){clearInterval(towerClearTimer);return}const count=Math.max(0,(Number(battle.snapshot().kills)||0)-towerInitialKills);banner.textContent='Этаж '+floorNumber+' · Зачистка '+Math.min(count,needed)+' / '+needed;if(count>=needed&&!towerCleared){towerCleared=true;clearInterval(towerClearTimer);banner.textContent='Этаж '+floorNumber+' полностью зачищен!';$('back').textContent='✓ Забрать награду и в город';const done=document.createElement('button');done.type='button';done.textContent='✓ Этаж зачищен · Вернуться в город';done.style.cssText='position:fixed;left:50%;bottom:85px;transform:translateX(-50%);z-index:201;padding:14px 18px;border:1px solid #d6b77b;border-radius:10px;background:#264d40;color:#fff3cf;font:700 14px system-ui;max-width:90vw';done.onclick=leave;$('arena').append(done)}};
+   const update=()=>{if(!battle||$('arena').hidden){clearInterval(towerClearTimer);return}const count=Math.max(0,(Number(battle.snapshot().kills)||0)-towerInitialKills);banner.textContent=floorNumber===2?'II этаж · Пепельная печать · '+Math.min(count,needed)+' / '+needed:'Этаж '+floorNumber+' · Зачистка '+Math.min(count,needed)+' / '+needed;if(count>=needed&&!towerCleared){towerCleared=true;clearInterval(towerClearTimer);banner.textContent=floorNumber===2?'II этаж · Печать очищена!':'Этаж '+floorNumber+' полностью зачищен!';$('back').textContent='✓ Забрать награду и в город';const done=document.createElement('button');done.type='button';done.textContent='✓ Этаж зачищен · Вернуться в город';done.style.cssText='position:fixed;left:50%;bottom:85px;transform:translateX(-50%);z-index:201;padding:14px 18px;border:1px solid #d6b77b;border-radius:10px;background:#264d40;color:#fff3cf;font:700 14px system-ui;max-width:90vw';done.onclick=leave;$('arena').append(done)}};
    towerClearTimer=setInterval(update,450);update();
   }
  }catch(error){
