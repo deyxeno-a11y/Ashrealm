@@ -130,7 +130,7 @@ function openCity(stateOverride=null){
  cityState=state;
  $('hall').hidden=true;$('arena').hidden=true;$('prologue').hidden=true;$('city').hidden=false;
  monitor.style.display='none';document.title='AshRealm · Эшгард';
- city=startCity({id:active,label:labels[active],nickname:user.name,state,classes,
+ city=startCity({id:active,label:labels[active],nickname:user.name,state,classes:portraitsByClass,
   onFight:(floor)=>{closeCity();openFight(floor)},
   onExit:()=>{closeCity();cityState=null;$('hall').hidden=false;document.title='AshRealm · Выбор героя';profile();requestAnimationFrame(animate)},
   onReplay:()=>startIntro(true),
