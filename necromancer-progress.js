@@ -2,10 +2,10 @@ import {necroActivePanel} from './necromancer-active-ui.js?v=1';
 import {necroPassivePanel,necroPassiveBook,necroPassiveRank} from './necromancer-passive-ui.js?v=2';
 export function necroProgress(nickname){
  const key='ash.skills.v1.'+String(nickname||'preview').toLowerCase()+'.necromancer';
- const data={ranks:[1,0,0,0],books:[0,0,0,0],passiveRanks:[0,0,0,0,0],passiveBooks:[0,0,0,0,0],ascension:-1,specialization:-1};
+ const data={ranks:[0,0,0,0],books:[0,0,0,0],passiveRanks:[0,0,0,0,0],passiveBooks:[0,0,0,0,0],ascension:-1,specialization:-1};
  try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(stored&&typeof stored==='object')Object.assign(data,stored)}catch{}
  const save=()=>localStorage.setItem(key,JSON.stringify(data));
- return {data,save,rank:(level,i)=>level>=[1,10,20,30][i]?Math.max(1,Math.min(10,Number(data.ranks[i])||1)):0,passive:(level,i)=>necroPassiveRank(data,level,i),dropBook(level,boss){const book=necroPassiveBook(data,level,boss);if(book)save();return book}};
+ return {data,save,rank:(level,i)=>level>=[1,10,20,30][i]?Math.max(0,Math.min(10,Number(data.ranks[i])||0)):0,passive:(level,i)=>necroPassiveRank(data,level,i),dropBook(level,boss){const book=necroPassiveBook(data,level,boss);if(book)save();return book}};
 }
 export function necroSkillMenu(progress,level,getGold,spend){
  const root=document.createElement('div'),tabs=document.createElement('div'),body=document.createElement('div');let active=0;
