@@ -3,7 +3,7 @@ import {equipment,icon,gear,gearStats,equip,canEquip,delta,breakthrough,qualityP
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=primaryonly3';
-import {startCity} from './city.js?v=chapter6quest8';
+import {startCity} from './city.js?v=towerchapter7';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
 import mage from './mage.js?v=cityvitals16';
 import archer from './archer.js?v=cityvitals16';
@@ -203,7 +203,7 @@ async function leave(){
  let finalState;
  try{finalState=battle.snapshot()}catch(e){console.error('Battle snapshot:',e);finalState=cityState||user.heroes?.[active]||{}}
  try{write(localKey(),{rev:user.rev,state:finalState})}catch{}
- try{const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;if(currentTowerFloor===1&&localStorage.getItem(quest)==='13'&&towerCleared)localStorage.setItem(quest+'.tower1','complete')}catch(e){console.warn('Tower quest tracking:',e)}
+ try{const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;if(towerCleared&&currentTowerFloor===1&&localStorage.getItem(quest)==='13')localStorage.setItem(quest+'.tower1','complete');if(towerCleared&&currentTowerFloor===2&&localStorage.getItem(quest)==='18')localStorage.setItem(quest+'.tower2','complete')}catch(e){console.warn('Tower quest tracking:',e)}
  currentTowerFloor=null;
  try{battle.stop()}catch(e){console.warn('Battle stop:',e)}
  battle=null;
