@@ -119,7 +119,14 @@ const loadout=gear(nickname,'necromancer');
  const pendingAscension=()=>pendingFirst()||pendingSecond();
  const statsNow=()=>gearStats(attributes('necromancer',level,bonus,false),loadout);
  let boltAt=-10;
-const makeCombat=()=>createNecroSkills({stats:()=>({...statsNow(),rate:Math.max(.1,1/(statsNow().recovery+statsNow().windup))}),targets:()=>mobs,hero:()=>hero,damage:(m,n,skill)=>damage(m,n,'#8ef4a4',skill),effect:(type,x,y)=>{burst(x,y,'#8ef4a4',type==='corpseExplosion'?32:10);effect('blast',x,y,.35,'#8ef4a4',{r:type==='corpseExplosion'?115:35})},rank:i=>progress.rank(level,i),passive:i=>progress.passive(level,i),heal:n=>{hp=Math.min(statsNow().health,hp+n)},specialization:()=>progress.data.specialization,ascension:()=>progress.data.ascension,onAttack:()=>{boltAt=time}});
+const makeCombat=()=>createNecroSkills({stats:()=>({...statsNow(),rate:Math.max(.1,1/(statsNow().recovery+statsNow().windup))}),targets:()=>mobs,hero:()=>hero,damage:(m,n,skill)=>damage(m,n,'#8ef4a4',skill),effect:(type,x,y)=>{
+ if(type==='deathCast'){burst(x,y-18,'#8ef4a4',2,30);return}
+ if(type==='skeletonSlash'){burst(x,y,'#b8e8c5',3,30);return}
+ const large=type==='corpseExplosion',summon=type==='summon',curse=type==='deathCurse';
+ const col=large?'#d0ff9d':curse?'#c49aff':'#8ef4a4';
+ burst(x,y,col,large?20:summon?9:5,large?150:70);
+ effect('blast',x,y,large?.55:.28,col,{r:large?115:summon?60:curse?45:22})
+},rank:i=>progress.rank(level,i),passive:i=>progress.passive(level,i),heal:n=>{hp=Math.min(statsNow().health,hp+n)},specialization:()=>progress.data.specialization,ascension:()=>progress.data.ascension,onAttack:()=>{boltAt=time}});
 let necro=makeCombat(),necroStart=0;
 function damage(m,n,col,skill=false){if(pendingAscension())return;
  if(!m||m.hp<=0)return;
