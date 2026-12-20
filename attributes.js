@@ -21,7 +21,7 @@ export function attributes(id,level=1,bonus=0,rage=false){
  return {
   name:base.name,level,base:base.unit,rage,primaryStat:primary,primaryStatName:id==='warrior'?'Сила':id==='archer'?'Ловкость':'Интеллект',summonPower:primary*(effects.summonPower||0),
   health:base.health+steps*75,mana:({mage:350,archer:250,warrior:200,necromancer:400}[id]+steps*15),defense:(base.defense+steps*2)*(1+primary*(effects.defense||0)),
-  attack:base.attack*(1+steps*.15)*(rage?1.5:1)*(1+primary*effects.attack),
+  attack:base.attack*(rage?1.5:1)*(1+primary*effects.attack),
   skillDamage:primary*(effects.skillDamage||0),cooldownReduction:primary*(effects.cooldownReduction||0),speed,rate:rate*(1+primary*(effects.rate||0)),recovery,windup:1/(rate*(1+primary*(effects.rate||0)))-recovery,chance:base.chance+primary*(effects.chance||0),multiplier:base.multiplier
  }
 }
