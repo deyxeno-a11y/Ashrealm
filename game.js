@@ -6,8 +6,8 @@ import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentPr
 import {startCity} from './city.js?v=20261220-loginfix1';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
 import mage from './mage.js?v=20261220-ascension1';
-import archer from './archer.js?v=20261220-loginfix1';
-import warrior from './warrior.js?v=20261220-loginfix1';
+import archer from './archer.js?v=20261220-ascension2';
+import warrior from './warrior.js?v=20261220-ascension2';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк'};
