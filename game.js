@@ -5,11 +5,11 @@ const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=gear45a';
 import {startCity} from './city.js?v=passive45';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
-import mage from './mage.js?v=passive45';
-import archer from './archer.js?v=passive45';
-import warrior from './warrior.js?v=passive45';
+import mage from './mage.js?v=towerbalance1';
+import archer from './archer.js?v=towerbalance1';
+import warrior from './warrior.js?v=towerbalance1';
 import necromancerPortrait from './necromancer.js?v=20261220-walk1';
-import necromancerArena from './necromancer-arena.js?v=passive45';
+import necromancerArena from './necromancer-arena.js?v=towerbalance1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer:necromancerArena},portraitsByClass={mage,archer,warrior,necromancer:necromancerPortrait};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин',necromancer:'Некромант'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк',necromancer:'Призыв скелетов  ·  Взрыв трупов  ·  Проклятие смерти  ·  Костяной голем'};
@@ -142,7 +142,7 @@ let currentTowerFloor=null, towerInitialKills=0, towerClearTimer=null, towerClea
 const towerFloorEnemyCount=floor=>10+Math.min(15,Math.floor((floor-1)/5)*2);
 function openFight(floor=null){
  currentTowerFloor=floor;
- if(floor===2){document.documentElement.dataset.ashTowerFloor='2';document.documentElement.dataset.ashTowerBoss='waiting'}else{delete document.documentElement.dataset.ashTowerFloor;delete document.documentElement.dataset.ashTowerBoss;}
+ if(floor===2){document.documentElement.dataset.ashTowerFloor='2';document.documentElement.dataset.ashTowerBoss='waiting'}else{if(floor===1)document.documentElement.dataset.ashTowerFloor='1';else delete document.documentElement.dataset.ashTowerFloor;delete document.documentElement.dataset.ashTowerBoss;}
  towerCleared=false;clearInterval(towerClearTimer);
  closeCity();
  active=selected;const state=cityState||user.heroes?.[active]||{};cityState=null;
