@@ -66,6 +66,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    document.body.append(toast);setTimeout(()=>toast.remove(),3500);
   }
  }
+ function tutorialSheetClosed(){if(!stopped&&tutorialStep===1)advanceTutorial(2)}
+ el('sheet').addEventListener('close',tutorialSheetClosed);
  function tutorialClick(e){
   if(stopped)return;
   if(tutorialStep===1&&e.target.closest('#cityDetails'))advanceTutorial(2);
@@ -304,6 +306,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  return {stop(){
   el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
   document.removeEventListener('click',tutorialClick,true);
+  el('sheet').removeEventListener('close',tutorialSheetClosed);
   el('cityDialog').hidden=true;
  }}
 }
