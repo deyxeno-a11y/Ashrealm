@@ -1,3 +1,5 @@
+import {passives} from './passives.js?v=learn1';
+import {necroPassives,necroPassiveIcon} from './necromancer-passive-art.js?v=1';
 import {skillDetails} from './skill-catalog.js?v=1';
 import {skillArt} from './skill-art.js?v=2';
 import {necroSkillIcon} from './necromancer-skill-art.js?v=1';
@@ -34,11 +36,33 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   d.style.cssText='width:min(540px,94vw);max-height:86dvh;overflow:auto;padding:20px;background:linear-gradient(145deg,#263445,#101924);color:#f0e0bd;border:1px solid #bd985b;border-radius:12px;box-shadow:0 18px 65px #000b';
   const h=document.createElement('h2');h.textContent='Умения · '+label;h.style.cssText='font:26px Georgia;margin:0 0 8px;color:#f4d49a';
   const intro=document.createElement('p');intro.textContent='Изучай способности, чтобы использовать их в испытаниях. Недоступные умения можно посмотреть заранее.';intro.style.cssText='color:#bdc9d0;line-height:1.5;font-size:13px';
+  const tabs=document.createElement('div');tabs.style.cssText='display:flex;gap:8px;margin:12px 0';let activeTab=0;
   const list=document.createElement('div');
   const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.style.cssText='min-height:44px;padding:10px 18px;margin-top:15px';close.onclick=()=>d.close();
   const render=()=>{
    list.replaceChildren();
    const data=starterSkillData(),ranks=data.ranks||[];
+   tabs.replaceChildren();
+   ['Активные','Пассивные'].forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.type='button';b.style.cssText='padding:9px 13px;border:1px solid #bd985b;border-radius:7px;background:'+(activeTab===i?'#5b4932':'#192736')+';color:#f2d8a4';b.onclick=()=>{activeTab=i;render()};tabs.append(b)});
+   if(activeTab===1){
+    const entries=id==='necromancer'?necroPassives.map(x=>[x.name,x.description]):passives[id].map(x=>[x[0],x[1]]);
+    entries.forEach(([name,desc],i)=>{
+     const rank=Number(data.passiveRanks?.[i])||0,required=i===0?1:(i+1)*5;
+     const row=document.createElement('div');row.style.cssText='display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #8f825744';
+     const icon=id==='necromancer'?necroPassiveIcon(i):questIcon('passive',50);
+     icon.style.width='50px';icon.style.height='50px';icon.style.flex='none';
+     const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+     const title=document.createElement('strong');title.textContent=name+' · '+(rank?'Ранг '+rank:'Не изучено');title.style.color='#f2d49b';
+     const details=document.createElement('div');details.textContent=id==='necromancer'?desc:'Усиливает «'+desc+'». За ранг: +'+passives[id][i][2]+'%.';details.style.cssText='font-size:13px;color:#c9d4d6;line-height:1.5;margin-top:5px';
+     info.append(title,details);row.append(icon,info);
+     if(i===0){const button=document.createElement('button');button.type='button';button.className='city-primary';button.textContent=rank?'Изучено':tutorialStep<9?'По заданию':'Изучить';button.disabled=!!rank||tutorialStep<9;button.style.cssText='padding:9px;min-height:42px;flex:none;font-size:12px';
+      button.onclick=()=>{const fresh=starterSkillData();fresh.passiveRanks=Array.isArray(fresh.passiveRanks)?fresh.passiveRanks:[0,0,0,0,0];if(fresh.passiveRanks[0]>0||tutorialStep<9)return;fresh.passiveRanks[0]=1;try{localStorage.setItem(skillStorageKey,JSON.stringify(fresh))}catch{}d.close();d.remove();if(tutorialStep===9)advanceTutorial(10);showQuestCompletion('Первое пассивное умение изучено.',()=>approach(guide,'guide'))};row.append(button)}
+     else{const lock=document.createElement('small');lock.textContent='Ур. '+required;lock.style.color='#aeb7b9';row.append(lock)}
+     list.append(row);
+    });
+    return;
+   }
+
    for(let i=0;i<4;i++){
     const [name,description,category]=skillDetails(id,i),rank=Number(ranks[i])||0;
     const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #8f825744';
@@ -73,7 +97,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     list.append(row);
    }
   };
-  d.append(h,intro,list,close);document.body.append(d);
+  d.append(h,intro,tabs,list,close);document.body.append(d);
   d.addEventListener('close',()=>d.remove(),{once:true});
   render();d.showModal();
  }
@@ -283,13 +307,13 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent="Изучить умение";
     el('cityDialogAction').onclick=()=>{closeDialogue();openCitySkills()};
    }else if(tutorialStep===8){
-    el('cityDialogText').textContent="Ты усилил свою искру. Но у первых хранителей были и скрытые дары — пассивные умения, которые укрепляют героя без отдельного заклинания. Открой вкладку пассивных способностей в бою.";
+    el('cityDialogText').textContent="Ты усилил свою искру. Но у первых хранителей были и скрытые дары — пассивные умения, которые укрепляют героя без отдельного заклинания. Открой вкладку «Пассивные» в меню умений города.";
     el('cityDialogAction').textContent="Глава III · наследие";
-    el('cityDialogAction').onclick=()=>{advanceTutorial(9);showQuestCompletion('Открыта глава пассивных способностей.',()=>approach(gate,'gate'))};
+    el('cityDialogAction').onclick=()=>{advanceTutorial(9);showQuestCompletion('Открыта глава пассивных способностей.',()=>openCitySkills())};
    }else if(tutorialStep===9){
     el('cityDialogText').textContent="Не все силы требуют приказа. Изучи вкладку «Пассивные» в меню умений и узнай, что пробуждается с ростом уровня.";
-    el('cityDialogAction').textContent="К вратам · пассивные";
-    el('cityDialogAction').onclick=()=>{approach(gate,'gate')};
+    el('cityDialogAction').textContent="Открыть пассивные";
+    el('cityDialogAction').onclick=()=>{closeDialogue();openCitySkills()};
    }else if(tutorialStep===10){
     el('cityDialogText').textContent="Теперь ты знаешь о наследии хранителей. Поговори с алхимиком Меридом. Он изучает пыль Печати и умеет превращать ненужные трофеи в новую экипировку.";
     el('cityDialogAction').textContent="Глава IV · алхимик";
