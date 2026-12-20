@@ -121,7 +121,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const tutorialObjectives=[
   'Обучение · поговори с Элирой',
   'Обучение · открой характеристики героя',
-  'Обучение · открой инвентарь',
+  'Глава I · узнай о добыче и открой инвентарь',
   'Глава I · поговори с летописцем о Затмении',
   'Квест · Первое испытание: вернись из боя',
   'Обучение · поговори с Элирой после испытания',
@@ -150,7 +150,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   return wrap;
  }
  const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done'];
- const shortQuests=['Поговорить с Элирой','Открыть характеристики','Открыть инвентарь','Узнать тайну Печати у Сайры','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире'];
+ const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти испытание Врат','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире'];
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
@@ -348,7 +348,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
     el('cityDialogAction').textContent='Открыть характеристики';
     el('cityDialogAction').onclick=()=>{closeDialogue();onDetails()};
    }else if(tutorialStep===2){
-    el('cityDialogText').textContent='Ты увидел свой основной стат — '+classPrimary.name+'. Именно он определяет направление развития твоего класса. Теперь изучи снаряжение. Открой инвентарь: найденные в боях вещи можно надевать, сравнивать и улучшать. Сила экипировки поможет пройти испытания.';
+    el('cityDialogText').textContent='Теперь ты знаешь, что '+classPrimary.name+' — основа силы твоего класса. Но одной врождённой силы недостаточно. После сражений враги оставляют добычу: оружие, доспехи, украшения, материалы и другие трофеи. Всё найденное попадает в твой инвентарь. Там можно рассмотреть предмет, сравнить его с надетым снаряжением и экипировать подходящую вещь. Не спеши избавляться от лишнего: некоторые предметы пригодятся для улучшений и алхимии. Открой сумку и познакомься с будущей добычей.';
     el('cityDialogAction').textContent='Открыть инвентарь';
     el('cityDialogAction').onclick=()=>{closeDialogue();el('cityBag').click()};
    }else if(tutorialStep===3){
