@@ -1,4 +1,4 @@
-import {drawAshGuard} from './ash-guard-model.js?v=1';
+import {drawAshGuard} from './ash-guard-model.js?v=2';
 import {drawTowerSecondFloor} from './tower-floor-art.js?v=1';
 import {skillDetails} from './skill-catalog.js?v=1';
 import {refreshSkillAlert} from './skill-upgrade-alert.js?v=alertstack4';
