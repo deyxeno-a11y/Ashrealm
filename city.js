@@ -16,6 +16,12 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const hero={x:836,y:700},target={...hero};
  let raf,last=0,scale=1,ox=0,oy=0,camX=hero.x,camY=BH/2,width=1,height=1,ratio=1;
  let walking=false,face=1,motion=0,arrival=null,dialogue=null,stopped=false,metGuide=false;
+ const classPrimary={
+  warrior:{name:'Сила',effects:'физическую атаку и урон умений'},
+  archer:{name:'Ловкость',effects:'физическую атаку, скорость атаки и шанс критического удара'},
+  mage:{name:'Интеллект',effects:'магическую атаку и урон умений'},
+  necromancer:{name:'Интеллект',effects:'магическую атаку и силу призванных существ'}
+ }[id]||{name:'Сила',effects:'боевые параметры'};
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
@@ -70,7 +76,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   tutorialObjective();
   if(step===2||step===3){
    const toast=document.createElement('div');
-   toast.textContent=step===2?'✓ Характеристики изучены. Теперь открой инвентарь.':'✓ Инвентарь изучен. Вернись к Элире.';
+   toast.textContent=step===2?'✓ Основной стат: '+classPrimary.name+'. Следующий шаг — инвентарь.':'✓ Инвентарь изучен. Вернись к Элире.';
    toast.style.cssText='position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:9999;max-width:90vw;padding:12px 18px;border:1px solid #c9a66c;border-radius:10px;background:#132535;color:#f6e4b8;box-shadow:0 8px 28px #0009;font:600 14px system-ui;text-align:center;pointer-events:none';
    document.body.append(toast);setTimeout(()=>toast.remove(),3500);
   }
@@ -119,15 +125,15 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    el('cityDialogName').textContent='Элира · Хранительница';
    decorateQuestDialogue();
    if(tutorialStep===0){
-    el('cityDialogText').textContent='Добро пожаловать в Эшгард, '+nickname+'. Печать ослабла, но её свет ещё защищает нас. Прежде чем идти к вратам, узнай, на что способен твой герой. Открой окно характеристик: там показаны твои сила, защита и развитие.';
+    el('cityDialogText').textContent='Добро пожаловать в Эшгард, '+nickname+'. Печать ослабла, но её свет ещё защищает нас. Прежде чем идти к вратам, узнай главное: у каждого класса своя основная характеристика. Твоя — '+classPrimary.name+'. Она влияет на '+classPrimary.effects+'. Открой окно героя и найди её значок над боевыми параметрами.';
     el('cityDialogAction').textContent='Понятно · открыть героя';
     el('cityDialogAction').onclick=()=>{advanceTutorial(1);closeDialogue();onDetails()};
    }else if(tutorialStep===1){
-    el('cityDialogText').textContent='Посмотри на характеристики своего героя. С каждым уровнем ты будешь становиться сильнее. Нажми кнопку персонажа в городе, чтобы открыть его параметры.';
+    el('cityDialogText').textContent='Не все герои получают силу одинаково. Твоя основная характеристика — '+classPrimary.name+'. Она усиливает '+classPrimary.effects+'. Найди её золотой значок в меню персонажа, прежде чем продолжить путь.';
     el('cityDialogAction').textContent='Открыть характеристики';
     el('cityDialogAction').onclick=()=>{closeDialogue();onDetails()};
    }else if(tutorialStep===2){
-    el('cityDialogText').textContent='Хорошо. Теперь изучи снаряжение. Открой инвентарь: найденные в боях вещи можно надевать, сравнивать и улучшать. Сила экипировки поможет пройти испытания.';
+    el('cityDialogText').textContent='Ты увидел свой основной стат — '+classPrimary.name+'. Именно он определяет направление развития твоего класса. Теперь изучи снаряжение. Открой инвентарь: найденные в боях вещи можно надевать, сравнивать и улучшать. Сила экипировки поможет пройти испытания.';
     el('cityDialogAction').textContent='Открыть инвентарь';
     el('cityDialogAction').onclick=()=>{closeDialogue();el('cityBag').click()};
    }else if(tutorialStep===3){
