@@ -194,7 +194,7 @@ function fight(dt){
   action=null;locked=null
  }
  if(!auto&&!queue.length&&!manual)return;
- if(!locked||locked.hp<=0||manual)locked=manual||closest(hero);
+ if(!locked||locked.hp<=0||manual||(floor3()&&locked.hp!==undefined&&!mobs.includes(locked)))locked=manual||closest(hero);
  if(!locked)return;
  const d=dist(locked,hero),walk=locked.hp===undefined;
  aim=Math.atan2(locked.y-hero.y,locked.x-hero.x);
@@ -256,11 +256,12 @@ function step(dt){if(pendingAscension())return;
 
  if(!left&&!mobs.length&&!['1','2','3'].includes(document.documentElement.dataset.ashTowerFloor)){if(!nextWave)nextWave=time+2.5;if(time>=nextWave)start(true)}
  for(const m of mobs){
-  if(m.swing)continue;
+  if(m.swing){if(floor3()){const mx=Math.max(0,W/S*.5-66),my=Math.max(0,H/S*.5-Math.min(135,H/S*.22));m.x=clamp(m.x,-mx,mx);m.y=clamp(m.y,-my,my);}continue;}
   const d=dist(m,hero),a=Math.atan2(hero.y-m.y,hero.x-m.x);
   const speed=clamp((d-(floor3()&&m.type==='cultist'?170:m.boss?60:49))*4,-65,m.v*1.85);
   const side=14*Math.sin(time*2+m.phase);
-  m.x+=dt*(speed*Math.cos(a)-side*Math.sin(a));m.y+=dt*(speed*Math.sin(a)+side*Math.cos(a))
+  m.x+=dt*(speed*Math.cos(a)-side*Math.sin(a));m.y+=dt*(speed*Math.sin(a)+side*Math.cos(a));
+  if(floor3()){const mx=Math.max(0,W/S*.5-66),my=Math.max(0,H/S*.5-Math.min(135,H/S*.22));m.x=clamp(m.x,-mx,mx);m.y=clamp(m.y,-my,my);}
  }
  for(let i=0;i<mobs.length;i++)for(let j=0;j<i;j++){
   const m=mobs[i],n=mobs[j],d=dist(m,n),gap=m.boss||n.boss?49:28;
