@@ -454,11 +454,11 @@ function refreshSkillUpgradeAlert(){
  const d=progress.data,choices=[];
  for(let i=0;i<necroSkills.length;i++){
   const skill=necroSkills[i],rank=level>=skill.level?Math.max(1,Math.min(10,Number(d.ranks?.[i])||1)):0;
-  if(rank&&rank<10&&(gold>=100*rank*rank||(Number(d.books?.[i])||0)>0))choices.push({name:skill.name,i,passive:false});
+  if(rank&&rank<Math.min(10,1+Math.floor(level/5))&&(gold>=100*rank*rank||(Number(d.books?.[i])||0)>0))choices.push({name:skill.name,i,passive:false});
  }
  for(let i=0;i<5;i++){
-  const required=[1,10,20,30,40][i],rank=level>=required?Math.max(1,Math.min(10,Number(d.passiveRanks?.[i])||1)):0;
-  if(rank&&rank<10&&(gold>=100*rank*rank||(Number(d.passiveBooks?.[i])||0)>0))choices.push({name:['Сила нежити','Костяная защита','Поглощение душ','Власть над смертью','Тёмное наследие'][i],i,passive:true});
+  const rank=progress.passive(level,i);
+  if(rank&&rank<Math.min(10,1+Math.floor(level/5))&&(gold>=100*rank*rank||(Number(d.passiveBooks?.[i])||0)>0))choices.push({name:['Сила нежити','Костяная защита','Поглощение душ','Власть над смертью','Тёмное наследие'][i],i,passive:true});
  }
  let toast=document.getElementById('necroSkillToast');
  if(!choices.length){toast?.remove();return}
