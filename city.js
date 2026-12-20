@@ -294,7 +294,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  c.restore();labelAt(alchemist.x,alchemist.y-119,'Мерид','Алхимик','#bce6a2');
  }
  // The two silent wardens flank the infernal portal; they are decorative NPCs.
- const gateGuards=[{x:gate.x-153,y:gate.y+33,side:-1},{x:gate.x+153,y:gate.y+33,side:1}];
+ const gateGuards=[{x:gate.x-155,y:gate.y-92,side:-1},{x:gate.x+155,y:gate.y-92,side:1}];
  function drawGateGuard(t,g){
   // Compact, readable human silhouette matching the city's painted fantasy NPCs.
   c.save();c.translate(g.x,g.y);c.scale(.96,.96);c.lineJoin='round';c.lineCap='round';
