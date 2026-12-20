@@ -718,6 +718,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  function draw(now){
   if(stopped)return;
+  if(canvas.clientWidth>1&&canvas.clientHeight>1&&(width!==canvas.clientWidth||height!==canvas.clientHeight))resize();
   const dt=last?Math.min(.05,(now-last)/1000):0;last=now;const t=now/1000;
   let dx=0,dy=0;
   if(keys.has('w')||keys.has('ц')||keys.has('arrowup'))dy--;
@@ -860,11 +861,12 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   c.restore();questMarker(asterion,'asterion',131,t);labelAt(asterion.x,asterion.y-131,'Астерион · Смотритель',null,'#d7d0ba');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},...(alchemyUnlocked()?[{y:alchemist.y,draw:drawAlchemist}]:[]),{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
-  raf=requestAnimationFrame(draw)
  }
+ let lastRenderError='';
+ function frame(now){if(stopped)return;try{draw(now);lastRenderError=''}catch(error){const message=String(error);if(message!==lastRenderError){console.error('AshRealm city render:',error);lastRenderError=message}c.reset?.();}finally{if(!stopped)raf=requestAnimationFrame(frame)}}
  canvas.addEventListener('pointerdown',click);
  addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);addEventListener('blur',clearKeys);addEventListener('resize',resize);
- resize();raf=requestAnimationFrame(draw);
+ resize();raf=requestAnimationFrame(frame);
  return {stop(){
   clearInterval(cityAlertTimer);el('cityLearnToast')?.remove();el('gearToast')?.remove();el('alchemyWindow')?.remove();el('cityAlchemist')?.remove();el('citySkillDialog')?.remove();el('cityQuestJournal')?.remove();el('cityMarketWindow')?.remove();stopped=true;cancelAnimationFrame(raf);keys.clear();canvas.removeEventListener('pointerdown',click);removeEventListener('keydown',keyDown);removeEventListener('keyup',keyUp);removeEventListener('blur',clearKeys);removeEventListener('resize',resize);
   document.removeEventListener('click',tutorialClick,true);
