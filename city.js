@@ -25,7 +25,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const marketLessonKey='ash.market.lesson.v1.'+encodeURIComponent(nickname)+'-'+id;
  const marketLessonDone=()=>localStorage.getItem(marketLessonKey)==='complete';
  const marketLessonStage=()=>localStorage.getItem(marketLessonKey)||'new';
- const storyFinished=()=>tutorialStep===22&&localStorage.getItem(tutorialKey+'.chapter8.final')==='complete';
+ const storyFinished=()=>tutorialStep===24&&localStorage.getItem(tutorialKey+'.chapter9.final')==='complete';
  function grantAlchemyQuestItems(){
   const key='ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id;
   if(localStorage.getItem(key))return false;
@@ -150,7 +150,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
  cityAlertTimer=setInterval(()=>{try{updateCityAlerts()}catch(error){console.warn('City alerts:',error)}},1300);
- try{tutorialStep=Math.max(0,Math.min(22,Number(localStorage.getItem(tutorialKey))||0));if(tutorialStep===16&&localStorage.getItem(tutorialKey+'.chapter6.final')==='complete'){tutorialStep=17;localStorage.setItem(tutorialKey,'17')}if(tutorialStep===14&&localStorage.getItem(chapterFinalKey)==='complete'){tutorialStep=marketLessonDone()?16:15;localStorage.setItem(tutorialKey,String(tutorialStep))}else if(tutorialStep===15&&marketLessonDone()){tutorialStep=16;localStorage.setItem(tutorialKey,'16')}}catch{}
+ try{tutorialStep=Math.max(0,Math.min(24,Number(localStorage.getItem(tutorialKey))||0));if(tutorialStep===16&&localStorage.getItem(tutorialKey+'.chapter6.final')==='complete'){tutorialStep=17;localStorage.setItem(tutorialKey,'17')}if(tutorialStep===14&&localStorage.getItem(chapterFinalKey)==='complete'){tutorialStep=marketLessonDone()?16:15;localStorage.setItem(tutorialKey,String(tutorialStep))}else if(tutorialStep===15&&marketLessonDone()){tutorialStep=16;localStorage.setItem(tutorialKey,'16')}}catch{}
  if(tutorialStep===19&&localStorage.getItem(tutorialKey+'.chapter7.final')==='complete'){tutorialStep=20;localStorage.setItem(tutorialKey,'20')}
  const tutorialObjectives=[
   'Обучение · поговори с Элирой',
@@ -175,7 +175,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Глава VII · передай Астериону осколок Печати',
   'Глава VIII · Память пепла: изучи осколок у Сайры',
   'Глава VIII · Тайный груз: расспроси Риана',
-  'Глава VIII · Цена молчания: вернись к Астериону'
+  'Глава VIII · Цена молчания: вернись к Астериону','Глава IX · зачисти третий этаж Башни','Глава IX · вернись к Астериону'
  ];
  const questIcons={
   scroll:'<path d="M8 5h13v19H8q-4 0-4-4V9q0-4 4-4zm0 0q-4 0-4 4t4 4h13M9 17h8m-8 4h6"/>',
@@ -194,11 +194,13 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   return wrap;
  }
  const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done','scroll','done','bag','scroll','scroll','gate','done','scroll','bag','done'];
- const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти инструктаж у стража','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке','Познакомиться с рынком Риана','Узнать о пропавших караванах','Поговорить с Астерионом','Зачистить второй этаж Башни','Вернуться к Астериону','Изучить память осколка','Расспросить Риана о грузе','Узнать правду у Астериона'];
+ const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти инструктаж у стража','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке','Познакомиться с рынком Риана','Узнать о пропавших караванах','Поговорить с Астерионом','Зачистить второй этаж Башни','Вернуться к Астериону','Изучить память осколка','Расспросить Риана о грузе','Узнать правду у Астериона','Зачистить третий этаж Башни','Вернуться к Астериону'];
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
   if(storyFinished())return null;
   if([0,5,8,10,12].includes(tutorialStep))return [guide,'guide'];
+  if(tutorialStep===23)return localStorage.getItem(tutorialKey+'.tower3')==='complete'?[asterion,'asterion']:[gate,'gate'];
+  if(tutorialStep===24)return [asterion,'asterion'];
   if(tutorialStep===3)return [archivist,'archivist'];
   if(tutorialStep===11)return [alchemist,'alchemist'];
   if(tutorialStep===13)return [localStorage.getItem(tutorialKey+'.tower1')==='complete'?archivist:gate,localStorage.getItem(tutorialKey+'.tower1')==='complete'?'archivist':'gate'];
@@ -351,9 +353,10 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    else if((tutorialStep===18&&localStorage.getItem(tutorialKey+'.tower2')==='complete')||tutorialStep===19){
     if(tutorialStep===18)advanceTutorial(19);
     storyPages(['Ты уничтожил Стража Печати. Но этот осколок... он тёплый. Страж не защищал сокровище. Он удерживал нечто внутри Башни.','Слышишь шёпот? Осколок хранит память о ночи Затмения. Отнеси его Сайре. Только она сможет прочесть её.'],'Передать осколок',()=>{localStorage.setItem(tutorialKey+'.chapter7.final','complete');advanceTutorial(20);showQuestCompletion('Глава VII завершена. Осколок хранит чужую память.',()=>approach(archivist,'archivist'))});
-   }else if(tutorialStep===22&&!storyFinished()){
-    storyPages(['Да. Это моя подпись. Я разрешил перевозку осколков, думая, что смогу восстановить Печать. Но приказ был подменён.','В ту ночь Стражи получили приказ запереть людей внутри Башни. Я покинул свой пост. С тех пор слышу их голоса каждую ночь.','Третий этаж — бывшее хранилище ордена. Там должны остаться подлинные приказы. Если найдём их, узнаем, кто направил караваны в ловушку. Не спеши: сначала я должен открыть путь.'],'Завершить главу VIII',()=>{localStorage.setItem(tutorialKey+'.chapter8.final','complete');tutorialObjective();showQuestCompletion('Глава VIII завершена. След ведёт в хранилище ордена.',()=>{})});
+   }else if(tutorialStep===22){
+    storyPages(['Да. Это моя подпись. Я разрешил перевозку осколков, думая, что смогу восстановить Печать. Но приказ был подменён.','В ту ночь Стражи получили приказ запереть людей внутри Башни. Я покинул свой пост. С тех пор слышу их голоса каждую ночь.','Третий этаж — бывшее хранилище ордена. Там должны остаться подлинные приказы. Если найдём их, узнаем, кто направил караваны в ловушку. Я открою тебе путь. Отправляйся к Вратам и зачисти третий этаж.'],'Завершить главу VIII',()=>{localStorage.setItem(tutorialKey+'.chapter8.final','complete');advanceTutorial(23);showQuestCompletion('Глава VIII завершена. Зачисти третий этаж Башни.',()=>approach(gate,'gate'))});
    }
+   else if(tutorialStep===23&&localStorage.getItem(tutorialKey+'.tower3')==='complete'||tutorialStep===24&&!storyFinished()){advanceTutorial(24);storyPages(['Ты вернулся из хранилища. Теперь мы можем продолжить расследование подлинных приказов.'],'Завершить поручение',()=>{localStorage.setItem(tutorialKey+'.chapter9.final','complete');closeDialogue();tutorialObjective()})}
    else{el('cityDialogText').textContent='Я Астерион, бывший смотритель Башни. Заверши текущие поручения, и мы поговорим о её этажах.';el('cityDialogAction').textContent='Закрыть';el('cityDialogAction').onclick=closeDialogue}
   }else if(kind==='merchant'){
    el('cityDialogName').textContent='Риан · Хранитель торговых рядов';
@@ -493,7 +496,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    el('trialChain')?.remove();
    const tower=document.createElement('div');tower.id='trialChain';tower.className='ash-trial-tower';
    tower.style.cssText='max-height:min(48dvh,420px);overflow-y:auto;overscroll-behavior:contain;padding:12px 10px;margin:10px 0;border:1px solid #7e694a;border-radius:12px;background:radial-gradient(ellipse at top,#254d59,#101a2a 70%);box-shadow:inset 0 0 35px #02070b';
-   const level=Math.max(1,Number(state.level)||1);let selectedFloor=tutorialStep===13?1:Math.min(45,level);
+   const level=Math.max(1,Number(state.level)||1);let selectedFloor=tutorialStep===23?3:tutorialStep===18?2:tutorialStep===13?1:Math.min(45,level);
    const roof=document.createElement('div');roof.textContent='✦  ВЕРШИНА БАШНИ  ✦';roof.style.cssText='text-align:center;color:#d8b978;letter-spacing:.15em;font:700 12px system-ui;padding:8px';tower.append(roof);
    const floorButtons=new Map();
    function chooseFloor(n){selectedFloor=n;for(const [floor,button] of floorButtons){const chosen=floor===n;button.style.borderColor=chosen?'#f5d18b':floor<=level?'#527e80':'#334656';button.style.background=chosen?'linear-gradient(110deg,#72532d,#324e55)':'linear-gradient(110deg,#142535,#1c2b38)';button.setAttribute('aria-pressed',String(chosen))}el('cityDialogAction').textContent='Войти · этаж '+n}
