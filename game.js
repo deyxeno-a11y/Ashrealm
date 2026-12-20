@@ -3,13 +3,13 @@ import {affixValue,itemLevel,equipment,icon,gear,gearStats,equip,canEquip,delta,
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=gear45a';
-import {startCity} from './city.js?v=ranklevel46';
+import {startCity} from './city.js?v=passive45';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
-import mage from './mage.js?v=ranklevel46';
-import archer from './archer.js?v=ranklevel46';
-import warrior from './warrior.js?v=ranklevel46';
+import mage from './mage.js?v=passive45';
+import archer from './archer.js?v=passive45';
+import warrior from './warrior.js?v=passive45';
 import necromancerPortrait from './necromancer.js?v=20261220-walk1';
-import necromancerArena from './necromancer-arena.js?v=ranklevel46';
+import necromancerArena from './necromancer-arena.js?v=passive45';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer:necromancerArena},portraitsByClass={mage,archer,warrior,necromancer:necromancerPortrait};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин',necromancer:'Некромант'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк',necromancer:'Призыв скелетов  ·  Взрыв трупов  ·  Проклятие смерти  ·  Костяной голем'};
