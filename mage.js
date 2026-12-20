@@ -510,6 +510,6 @@ function loop(now){
  $('details').onclick=()=>showSheet({...statsNow(),currentMana:mp},xp,hp);
  $('field').setAttribute('aria-label','Арена');
  addEventListener('resize',resize);
- resize();start();ui();frame=requestAnimationFrame(loop);
- return {loadout,statsNow,snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('ascensionDialog')?.remove();document.getElementById('skillUpgradeDialog')?.remove();deathMenu(0,wave);document.getElementById('gearToast')?.remove();document.getElementById('skillUpgradeToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
+ resize();start();ui();if(!state.balanceTest)frame=requestAnimationFrame(loop);
+ return {loadout,statsNow,...(state.balanceTest?{testStep:()=>{if(!pendingAscension()&&!revive)step(1/30);return {time,hp,mp,kills,level,xp,gold,dead:!!revive,blocked:pendingAscension(),maxHP:statsNow().health}}}:{}),snapshot:()=>({level,xp,bonus,kills,gold,wave:revive?Math.max(1,wave-1):wave,hp:revive?statsNow().health:hp}),stop(){document.getElementById('ascensionDialog')?.remove();document.getElementById('skillUpgradeDialog')?.remove();deathMenu(0,wave);document.getElementById('gearToast')?.remove();document.getElementById('skillUpgradeToast')?.remove();cancelAnimationFrame(frame);removeEventListener('resize',resize)}}
 }
