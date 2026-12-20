@@ -7,7 +7,7 @@ import {startCity} from './city.js?v=questmodal3';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
 import mage from './mage.js?v=cityvitals16';
 import archer from './archer.js?v=cityvitals16';
-import warrior from './warrior.js?v=cityvitals16';
+import warrior from './warrior.js?v=entryfix1';
 import necromancerPortrait from './necromancer.js?v=20261220-walk1';
 import necromancerArena from './necromancer-arena.js?v=passivequest14';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer:necromancerArena},portraitsByClass={mage,archer,warrior,necromancer:necromancerPortrait};
