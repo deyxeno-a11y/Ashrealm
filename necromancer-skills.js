@@ -1,0 +1,14 @@
+// Independent combat controller for the necromancer; arena adapter supplies targets and effects.
+export const necroSkills=[{name:'Призыв скелетов',level:1,cooldown:8,mana:30},{name:'Взрыв трупов',level:10,cooldown:6,mana:35}];
+export function createNecroSkills({stats,targets,damage,effect,hero,rank=()=>1,specialization=()=>-1}){
+ const summons=[],corpses=[],ready=[0,0];let time=0;
+ const boost=i=>1+.1*(Math.max(1,rank(i))-1);
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ function cast(i,level,mp){const skill=necroSkills[i];if(!skill||level<skill.level||mp<skill.mana||time<ready[i])return 0;
+ if(i===0){const count=specialization()===0?3:2,cap=count*2;if(summons.length>=cap)return 0;const p=hero(),s=stats();for(let j=0;j<count&&summons.length<cap;j++){const a=(summons.length+j)*2.4;const unit={x:p.x+Math.cos(a)*45,y:p.y+Math.sin(a)*45,hp:s.health*.3,maxHp:s.health*.3,until:time+20,next:time+.4,angle:a,hitAt:-10};summons.push(unit);effect?.('summon',unit.x,unit.y)}}
+ else{if(!corpses.length)return 0;for(const corpse of corpses.splice(0,3)){effect?.('corpseExplosion',corpse.x,corpse.y);for(const m of targets())if(m.hp>0&&distance(m,corpse)<115)damage(m,stats().attack*1.5*boost(1),true)}}
+ ready[i]=time+skill.cooldown*(1-(stats().cooldownReduction||0));return skill.mana}
+ function killed(m){corpses.push({x:m.x,y:m.y,until:time+15});if(corpses.length>30)corpses.shift()}
+ function step(dt){time+=dt;for(let i=corpses.length-1;i>=0;i--)if(corpses[i].until<=time)corpses.splice(i,1);for(let i=summons.length-1;i>=0;i--){const u=summons[i];if(u.hp<=0||u.until<=time){summons.splice(i,1);continue}const m=targets().filter(x=>x.hp>0).sort((a,b)=>distance(a,u)-distance(b,u))[0];if(!m)continue;const d=distance(u,m);u.angle=Math.atan2(m.y-u.y,m.x-u.x);if(d>35){const v=Math.min(d-35,dt*150);u.x+=Math.cos(u.angle)*v;u.y+=Math.sin(u.angle)*v}else if(time>=u.next){u.next=time+.85;u.hitAt=time;damage(m,stats().attack*.45*boost(0),false);effect?.('skeletonSlash',m.x,m.y)}}}
+ function draw(c){for(const u of summons){c.save();c.translate(u.x,u.y);const swing=Math.max(0,1-(time-u.hitAt)/.25);c.fillStyle='#163d2b66';c.beginPath();c.ellipse(0,12,18,6,0,0,Math.PI*2);c.fill();c.strokeStyle='#d5d5bd';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(0,-17);c.lineTo(0,7);c.moveTo(-9,-7);c.lineTo(9,-7);c.moveTo(-8,-7);c.lineTo(-13,4);c.moveTo(8,-7);c.lineTo(13,4);c.moveTo(0,7);c.lineTo(-7,19);c.moveTo(0,7);c.lineTo(7,19);c.stroke();for(let j=0;j<3;j++){c.beginPath();c.moveTo(-7,-4+j*4);c.lineTo(7,-4+j*4);c.stroke()}c.fillStyle='#dedcc3';c.beginPath();c.ellipse(0,-19,9,10,0,0,Math.PI*2);c.fill();c.fillStyle='#45e99c';c.fillRect(-5,-21,3,3);c.fillRect(2,-21,3,3);c.save();c.translate(13,4);c.rotate(u.angle+swing*1.8);c.strokeStyle='#a8c9b7';c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.lineTo(23,0);c.stroke();c.restore();c.restore()}}
+ return {cast,killed,step,draw,summons,corpses,ready}}
