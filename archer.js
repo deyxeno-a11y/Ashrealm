@@ -1,5 +1,5 @@
-import {updateSealWardenSkills,drawSealWardenSkills} from './seal-warden-skills.js?v=cleave3';
-import {drawSealWarden} from './seal-warden-model.js?v=cleave1';
+import {updateSealWardenSkills,drawSealWardenSkills} from './seal-warden-skills.js?v=nova1';
+import {drawSealWarden} from './seal-warden-model.js?v=nova1';
 import {drawCorruptedKeeper} from './corrupted-keeper-model.js?v=1';
 import {drawCursedKnight} from './cursed-knight-model.js?v=1';
 import {drawAshGuard} from './ash-guard-model.js?v=2';
