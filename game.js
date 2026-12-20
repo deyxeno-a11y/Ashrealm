@@ -1,5 +1,5 @@
 import {goldAmount} from './currency.js?v=1';
-import {affixValue,itemLevel,equipment,icon,gear,gearStats,equip,canEquip,delta,breakthrough,qualityPercent,canImprove,crystalCount,improveQuality,baseItemStats,dismantle,storeGear,exchangeAvailable} from './equipment.js?v=gear45a';
+import {affixValue,itemLevel,equipment,icon,gear,gearStats,equip,canEquip,delta,breakthrough,qualityPercent,canImprove,crystalCount,improveQuality,baseItemStats,dismantle,storeGear,exchangeAvailable,addPotion} from './equipment.js?v=gear45a';
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=gear45a';
@@ -148,6 +148,7 @@ function openFight(floor=null){
  active=selected;const state=cityState||user.heroes?.[active]||{};cityState=null;
  $('hall').hidden=true;$('arena').hidden=false;monitor.style.display='block';
  try{
+  if(floor!==null){const supplies=gear(user.name,active);addPotion(user.name,active,supplies,'hpPotion',10);addPotion(user.name,active,supplies,'mpPotion',10);}
   battle=classes[active](null,state,user.name);
   const towerStart=battle.snapshot();
   towerInitialKills=Number(towerStart.kills)||0;
