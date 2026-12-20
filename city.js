@@ -20,10 +20,11 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const drawHero=classes[id](sprite);
  const guide={x:836,y:540},gate={x:890,y:361},alchemist={x:390,y:605},archivist={x:1140,y:640};
  const merchant={x:1270,y:715};
+ const asterion={x:635,y:425};
  const marketLessonKey='ash.market.lesson.v1.'+encodeURIComponent(nickname)+'-'+id;
  const marketLessonDone=()=>localStorage.getItem(marketLessonKey)==='complete';
  const marketLessonStage=()=>localStorage.getItem(marketLessonKey)||'new';
- const storyFinished=()=>tutorialStep>=16&&localStorage.getItem(tutorialKey+'.chapter6.final')==='complete';
+ const storyFinished=()=>tutorialStep===19&&localStorage.getItem(tutorialKey+'.chapter7.final')==='complete';
  function grantAlchemyQuestItems(){
   const key='ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id;
   if(localStorage.getItem(key))return false;
@@ -148,7 +149,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
  cityAlertTimer=setInterval(()=>{try{updateCityAlerts()}catch(error){console.warn('City alerts:',error)}},1300);
- try{tutorialStep=Math.max(0,Math.min(16,Number(localStorage.getItem(tutorialKey))||0));if(tutorialStep===14&&localStorage.getItem(chapterFinalKey)==='complete'){tutorialStep=marketLessonDone()?16:15;localStorage.setItem(tutorialKey,String(tutorialStep))}else if(tutorialStep===15&&marketLessonDone()){tutorialStep=16;localStorage.setItem(tutorialKey,'16')}}catch{}
+ try{tutorialStep=Math.max(0,Math.min(19,Number(localStorage.getItem(tutorialKey))||0));if(tutorialStep===14&&localStorage.getItem(chapterFinalKey)==='complete'){tutorialStep=marketLessonDone()?16:15;localStorage.setItem(tutorialKey,String(tutorialStep))}else if(tutorialStep===15&&marketLessonDone()){tutorialStep=16;localStorage.setItem(tutorialKey,'16')}}catch{}
  const tutorialObjectives=[
   'Обучение · поговори с Элирой',
   'Обучение · открой характеристики героя',
@@ -166,7 +167,10 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   'Глава V · исследуй первый этаж Башни',
   'Глава V · расследуй следы Печати',
   'Глава VI · познакомься с рынком Риана',
-  'Глава VI · узнай у Сайры о пропавших караванах'
+  'Глава VI · узнай у Сайры о пропавших караванах',
+  'Глава VII · поговори с Астерионом у Башни',
+  'Глава VII · полностью зачисти второй этаж Башни',
+  'Глава VII · передай Астериону осколок Печати'
  ];
  const questIcons={
   scroll:'<path d="M8 5h13v19H8q-4 0-4-4V9q0-4 4-4zm0 0q-4 0-4 4t4 4h13M9 17h8m-8 4h6"/>',
@@ -184,8 +188,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   wrap.innerHTML='<svg width="'+Math.round(size*.76)+'" height="'+Math.round(size*.76)+'" viewBox="0 0 32 32" fill="none" stroke="#edcf91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(questIcons[type]||questIcons.scroll)+'</svg>';
   return wrap;
  }
- const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done','scroll','done','bag','scroll'];
- const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти инструктаж у стража','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке','Познакомиться с рынком Риана','Узнать о пропавших караванах'];
+ const questKinds=['scroll','hero','bag','gate','gate','skill','skill','skill','skill','passive','passive','bag','done','scroll','done','bag','scroll','scroll','gate','done'];
+ const shortQuests=['Поговорить с Элирой','Открыть характеристики','Изучить добычу в инвентаре','Узнать тайну Печати у Сайры','Пройти инструктаж у стража','Вернуться к Элире','Открыть активные умения','Изучить первый навык','Вернуться к Элире','Изучить пассивное умение','Вернуться к Элире','Поговорить с Меридом','Вернуться к Элире','Исследовать 1-й этаж Башни','Сообщить Сайре о находке','Познакомиться с рынком Риана','Узнать о пропавших караванах','Поговорить с Астерионом','Зачистить второй этаж Башни','Вернуться к Астериону'];
  let autoPath=false,autoQuest=false,lastAutoStep=-1;
  function questDestination(){
   if(storyFinished())return null;
@@ -196,6 +200,8 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(tutorialStep===14)return [guide,'guide'];
   if(tutorialStep===15)return marketLessonStage()==='practice'?null:[merchant,'merchant'];
   if(tutorialStep===16)return [archivist,'archivist'];
+  if(tutorialStep===17||tutorialStep===19)return [asterion,'asterion'];
+  if(tutorialStep===18)return [localStorage.getItem(tutorialKey+'.tower2')==='complete'?asterion:gate,localStorage.getItem(tutorialKey+'.tower2')==='complete'?'asterion':'gate'];
   if(tutorialStep===4)return [gateGuards[0], 'guardLeft'];
   return null;
  }
@@ -323,13 +329,20 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   else if(kind==='archivist')move(p.x-70,p.y+36,()=>showDialogue('archivist'));
   else if(kind==='alchemist')move(p.x+65,p.y+40,()=>showDialogue('alchemist'));
   else if(kind==='merchant')move(p.x-65,p.y+36,()=>showDialogue('merchant'));
+  else if(kind==='asterion')move(p.x+70,p.y+50,()=>showDialogue('asterion'));
   else if(kind==='guardLeft'||kind==='guardRight')move(p.x,p.y+100,()=>showDialogue(kind));
   else move(p.x,p.y+23,()=>showDialogue('gate'));
  }
  function showDialogue(kind){
   dialogue=kind;
   el('trialChain')?.remove();
-  if(kind==='merchant'){
+  if(kind==='asterion'){
+   el('cityDialogName').textContent='Астерион · Бывший смотритель Башни';
+   if(tutorialStep===17){const lines=['Ты видел руну первого этажа. Я узнаю её: она принадлежала смотрителям, которые удерживали Печать до Затмения.','Второй этаж хранит отклик той же силы. Не поднимайся выше, пока не очистишь его полностью. Я останусь у Врат и дождусь тебя.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Принять испытание':'Продолжить';el('cityDialogAction').onclick=()=>{if(++page<lines.length)next();else{advanceTutorial(18);showQuestCompletion('Астерион поручил зачистить второй этаж Башни.',()=>approach(gate,'gate'))}}};next()}
+   else if(tutorialStep===18&&localStorage.getItem(tutorialKey+'.tower2')==='complete'){advanceTutorial(19);el('cityDialogText').textContent='Ты вернулся со второго этажа. В твоём снаряжении осела пепельная пыль — знак осколка Печати. Покажи мне находку.';el('cityDialogAction').textContent='Передать осколок';el('cityDialogAction').onclick=()=>{localStorage.setItem(tutorialKey+'.chapter7.final','complete');closeDialogue();tutorialObjective();showQuestCompletion('Глава VII завершена. Астерион распознал осколок Печати.',()=>{})}}
+   else if(tutorialStep===19){el('cityDialogText').textContent='Осколок отозвался на мою печать. Второй этаж покорён, но тайна Башни только начинается.';el('cityDialogAction').textContent='Закрыть';el('cityDialogAction').onclick=closeDialogue}
+   else{el('cityDialogText').textContent='Я Астерион, бывший смотритель Башни. Заверши текущие поручения, и мы поговорим о её этажах.';el('cityDialogAction').textContent='Закрыть';el('cityDialogAction').onclick=closeDialogue}
+  }else if(kind==='merchant'){
    el('cityDialogName').textContent='Риан · Хранитель торговых рядов';
    if(tutorialStep===15&&marketLessonStage()==='priced'){
     el('cityDialogText').textContent='Отличная работа! Ты рассчитал цену, сбор за размещение и будущую выручку. Помни: даже обычная добыча может оказаться нужной другому хранителю. Пока торговые пути между героями закрыты, но ты уже знаешь правила рынка. Теперь отправляйся к Сайре — ей нужны сведения о старых караванах.';
@@ -344,7 +357,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
    const lines=['Стой, новобранец. Врата Башни запечатаны. До первого похода каждый хранитель проходит инструктаж.','Внутри Башни нельзя полагаться только на силу. Следи за здоровьем, применяй способности вовремя и проверяй экипировку после каждого сражения.','Впереди тебя ждёт подготовка у Элиры, изучение умений и алхимия. Только после её разрешения мы снимем печать с Врат.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить инструктаж':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{advanceTutorial(5);showQuestCompletion('Инструктаж пройден. Башня остаётся закрытой до разрешения Элиры.',()=>approach(guide,'guide'))}}};next();
   }else if(kind==='archivist'&&tutorialStep===16){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
-   const lines=['Риан отправил тебя ко мне? Пропавшие караваны перевозили не только припасы. Один из них вёз ящик с печатью старого ордена.','В последней записи караванщик упоминает пепельную руну — такую же, как та, что ты нашёл в Башне. Похоже, исчезновения связаны.','Я отмечу последний известный путь каравана. Пока это только след, но теперь у нас есть направление для следующей главы.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить главу VI':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{localStorage.setItem(tutorialKey+'.chapter6.final','complete');closeDialogue();tutorialObjective();showQuestCompletion('Глава VI завершена. Сайра обнаружила след пропавшего каравана.',()=>{})}}};next();
+   const lines=['Риан отправил тебя ко мне? Пропавшие караваны перевозили не только припасы. Один из них вёз ящик с печатью старого ордена.','В последней записи караванщик упоминает пепельную руну — такую же, как та, что ты нашёл в Башне. Похоже, исчезновения связаны.','Я отмечу последний известный путь каравана. Пока это только след, но теперь у нас есть направление для следующей главы.'];let page=0;const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить главу VI':'Продолжить';el('cityDialogAction').onclick=()=>{if(page<lines.length-1){page++;next()}else{localStorage.setItem(tutorialKey+'.chapter6.final','complete');advanceTutorial(17);showQuestCompletion('Сайра нашла связь с Башней. Поговори с бывшим смотрителем Астерионом.',()=>approach(asterion,'asterion'))}}};next();
   }else if(kind==='archivist'&&tutorialStep===14){
    el('cityDialogName').textContent='Сайра · Летописец Эшгарда';
    const lines=['Ты вернулся с первого этажа Башни? На найденных следах проступает древняя руна. Теперь я могу прочесть повреждённые строки. Вчера из-под выцветших строк хроники проступила новая запись. Печать не просто раскололи — её осколки кто-то намеренно рассеял за Вратами.','Я смогла разобрать только три слова: «Пепел помнит имя». Внизу — знак хранителей, но его перечёркивает чужая руна. Это похоже на предупреждение, оставленное до Затмения.','Возьми расшифровку и отнеси Элире. Не спеши за Врата: прежде нам нужно понять, кто оставил эту метку.'];
@@ -513,6 +526,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   d.append(heading,notice,rules,inventory,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
  }
  function nearestInteraction(x,y){
+  if(Math.hypot(x-asterion.x,y-(asterion.y-65))<95){approach(asterion,'asterion');return true}
   if(Math.hypot(x-merchant.x,y-(merchant.y-65))<95){approach(merchant,'merchant');return true}
   for(const g of gateGuards){if(Math.hypot(x-g.x,y-(g.y-65))<66){approach(g,g.side<0?'guardLeft':'guardRight');return true}}
   if(Math.hypot(x-archivist.x,y-(archivist.y-65))<95){approach(archivist,'archivist');return true}
@@ -768,6 +782,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   poly([-32,-111,-20,-117,20,-117,32,-111,24,-105,-24,-105],'#344c50','#c3a36b',2);
   poly([-3,-123,3,-123,6,-115,-6,-115],'#c39b56','#71512f',1);
   c.restore();labelAt(merchant.x,merchant.y-145,'Риан · Торговец',null,'#f2cf91');
+  c.save();c.translate(asterion.x,asterion.y+Math.sin(t*1.5)*.7);oval(0,0,25,7,'#07121bb0');for(const x of [-10,10]){poly([x-7,-33,x+7,-33,x+8,-4,x-8,-4],'#343f52','#17202b',2);poly([x-9,-9,x+9,-9,x+10,1,x-10,1],'#1c2935','#b99a66',1)}poly([-23,-86,23,-86,26,-32,0,-23,-26,-32],'#3b495c','#111d2b',2);poly([-18,-80,18,-80,14,-41,0,-36,-14,-41],'#778393','#202c3b',2);poly([-6,-72,6,-72,0,-52],'#b9a477','#473d37',1);for(const x of [-23,23]){line([x,-73,x*1.15,-42],'#445368',12);oval(x*1.15,-40,6,8,'#8895a1')}oval(0,-99,15,18,'#a9917c');poly([-18,-108,-12,-123,12,-123,18,-108,11,-95,-11,-95],'#5b6575','#192635',2);poly([-3,-124,3,-124,7,-114,-7,-114],'#c5a267','#67502e',1);line([32,-1,32,-130],'#a18a67',4);poly([32,-144,24,-130,32,-117,40,-130],'#c8b17d','#544a4c',2);c.restore();labelAt(asterion.x,asterion.y-151,'Астерион · Смотритель',null,'#d7d0ba');
   [{y:hero.y,draw:drawPlayer},{y:guide.y,draw:keeper},{y:alchemist.y,draw:drawAlchemist},{y:archivist.y,draw:drawArchivist},...gateGuards.map(g=>({y:g.y,draw:t=>drawGateGuard(t,g)}))].sort((a,b)=>a.y-b.y).forEach(o=>o.draw(t));
   if(autoQuest&&lastAutoStep!==tutorialStep&&el('cityDialog').hidden&&!el('cityQuestReward')?.open&&!el('citySkillDialog')?.open){lastAutoStep=tutorialStep;navigateQuest()}
   raf=requestAnimationFrame(draw)
