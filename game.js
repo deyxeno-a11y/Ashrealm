@@ -144,7 +144,22 @@ function openFight(){
  battle=classes[active](null,state,user.name);setupArenaMenu();
  document.title='AshRealm · '+labels[active];
  $('back').textContent='‹ В город';$('back').onclick=leave;
- last='';save();timer=setInterval(save,12000)
+ last='';save();timer=setInterval(save,12000);
+ // Elira's first combat lesson: five defeated enemies, then return to the guide.
+ try{
+  const quest='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active;
+  if(localStorage.getItem(quest)==='4'&&localStorage.getItem(quest+'.battle')==='started'){
+   const initialKills=Number(battle.snapshot().kills)||0;
+   const lessonTimer=setInterval(()=>{
+    if(!battle||$('arena').hidden){clearInterval(lessonTimer);return}
+    if((Number(battle.snapshot().kills)||0)-initialKills>=5){
+     clearInterval(lessonTimer);
+     try{localStorage.setItem(quest+'.battle','completed')}catch{}
+     leave();
+    }
+   },700);
+  }
+ }catch{}
 }
 async function save(){
  if(!battle||!user)return;
@@ -168,7 +183,7 @@ async function leave(){
  await pending;await save();
  if(last!==JSON.stringify(battle.snapshot())&&!$('message').textContent)$('message').textContent='Нет связи. Прогресс сохранён на устройстве.';
  $('bagClose').click();const finalState=battle.snapshot();
- try{const k='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active+'.battle';if(localStorage.getItem(k)==='started')localStorage.setItem(k,'returned')}catch{}
+ try{const k='ash.elira.tutorial.v1.'+encodeURIComponent(user.name)+'-'+active+'.battle';if(['started','completed'].includes(localStorage.getItem(k)))localStorage.setItem(k,'returned')}catch{}
  monitor.style.display='none';battle=null;$('arena').replaceChildren();$('arena').hidden=true;openCity(finalState)
 }
 async function play(){
