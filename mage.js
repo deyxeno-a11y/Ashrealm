@@ -1,10 +1,10 @@
-import {refreshSkillAlert} from './skill-upgrade-alert.js?v=1';
+import {refreshSkillAlert} from './skill-upgrade-alert.js?v=alertstack4';
 import {applyPassives,passiveBook,passivePanel} from './passives.js?v=1';
 import {skillArt} from './skill-art.js?v=1';
 import {showSpecialization,validSpecialization,updateSpecializationHUD,specializations} from './specialization.js?v=1';
 import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
-import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=27';
+import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=alertstack4';
 import {goldAmount} from './currency.js?v=1';
 import {attacks,attackingPose,warnings} from './melee.js?v=balance2';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=hud4';
