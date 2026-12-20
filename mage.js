@@ -13,7 +13,7 @@ import {ascensionArt} from './ascension-art.js?v=1';
 import {deathMenu} from './death.js?v=1';
 import {gear,gearStats,dropGear,addPotion,usePotion,icon as potionIcon,refreshGearAlerts} from './equipment.js?v=gear45a';
 import {goldAmount} from './currency.js?v=1';
-import {attacks,attackingPose,warnings} from './melee.js?v=balance2';
+import {attacks,attackingPose,warnings} from './melee.js?v=towerbalance2';
 import {attributes,hit,showSheet,updateVitals,combatPower} from './attributes.js?v=gear45a';
 export default function create(portrait,state,nickname){
  if(!portrait)document.getElementById('arena').innerHTML=`<canvas id="field"></canvas>
@@ -121,11 +121,11 @@ function damage(m,n,col,skill=false){if(pendingAscension())return;
  m.hp-=value;m.flash=time+.12;
  effect('text',m.x+R(20)-10,m.y-16,crit?1.05:.64,crit?'#ffdf8b':col,{value,crit,criticalHit:crit});
  if(m.hp>0)return;
- kills++;if(level-wave<5&&passiveBook(skillData,level,m.boss))saveSkills();if(level-wave<5&&Math.random()<(m.boss?.12:.008)){const i=1+Math.floor(Math.random()*2);skillData.books[i]++;saveSkills();}dropGear(nickname,'mage',loadout,level,attributes('mage',level,bonus),combatPower,wave,m.boss);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
+ kills++;if(level-wave<5&&passiveBook(skillData,level,m.boss))saveSkills();if(level-wave<5&&Math.random()<(m.boss?.12:.008)){const i=1+Math.floor(Math.random()*2);skillData.books[i]++;saveSkills();}dropGear(nickname,'mage',loadout,level,attributes('mage',level,bonus),combatPower,(document.documentElement.dataset.ashTowerFloor==='1'?3:wave),m.boss);streak=time-lastKill<1.6?streak+1:1;lastKill=time;
  burst(m.x,m.y,col,m.boss?65:12);effect('blast',m.x,m.y,.34,col,{r:m.boss?138:38});
  const roll=rand(),tier=m.boss?3:roll<.045?2:roll<.2?1:0;
  drops.push({x:m.x,y:m.y,t:time,tier});
- xp+=m.boss?75:10;
+ xp+=document.documentElement.dataset.ashTowerFloor==='1'?(m.boss?40:18):(m.boss?75:10);
  if(xp>=level*95){xp-=level*95;level++;hp=Math.min(statsNow().health,hp+75);say('Уровень '+level+' · Новый противник!');burst(0,0,'#ffda82',45)}
 }
 function closest(p,list=mobs){let best=null,d=Infinity;for(const m of list)if(m.hp>0&&dist(p,m)<d){best=m;d=dist(p,m)}return best}
@@ -214,7 +214,7 @@ function step(dt){if(pendingAscension())return;
  sparks=sparks.filter(p=>p.l>0);
  for(const d of drops)if(time-d.t>1.12){
  const k=Math.min(1,dt*7);d.x*=1-k;d.y*=1-k;
- if(dist(d)<10){d.dead=true;gold+=[5,20,65,240][d.tier];
+ if(dist(d)<10){d.dead=true;gold+=(document.documentElement.dataset.ashTowerFloor==='1'?[4,10,20,40]:[5,20,65,240])[d.tier];
  if(d.tier){feed.unshift({text:'Золото +'+[5,20,65,240][d.tier],t:time,color:rarity[d.tier]});feed.length=Math.min(feed.length,3)}
  }}
  drops=drops.filter(d=>!d.dead)
