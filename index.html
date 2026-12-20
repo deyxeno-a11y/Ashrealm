@@ -128,7 +128,7 @@
 <section id="city" hidden aria-label="Город Эшгард">
 <canvas id="cityCanvas" aria-label="Городская площадь"></canvas>
 <div class="city-hud">
-<div class="city-profile"><strong id="cityHeroName"></strong><span id="cityHeroClass"></span><span id="cityGold"></span><span id="cityPower" style="color:#f2ce85;font-weight:700"></span><div class="city-vitals"><div class="city-vital city-hp"><span>♥ HP</span><strong id="cityHPText"></strong><div class="city-vital-fill" id="cityHPFill"></div></div><div class="city-vital city-mp"><span>◆ MP</span><strong id="cityMPText"></strong><div class="city-vital-fill" id="cityMPFill"></div></div><div class="city-vital city-xp"><span>✦ XP</span><strong id="cityXPText"></strong><div class="city-vital-fill" id="cityXPFill"></div></div></div></div>
+<div class="city-profile"><strong id="cityHeroName"></strong><span id="cityHeroClass"></span><span id="cityMobileLevel" aria-label="Уровень"></span><span id="cityGold"></span><span id="cityPower" style="color:#f2ce85;font-weight:700"></span><div class="city-vitals"><div class="city-vital city-hp"><span>♥ HP</span><strong id="cityHPText"></strong><div class="city-vital-fill" id="cityHPFill"></div></div><div class="city-vital city-mp"><span>◆ MP</span><strong id="cityMPText"></strong><div class="city-vital-fill" id="cityMPFill"></div></div><div class="city-vital city-xp"><span>✦ XP</span><strong id="cityXPText"></strong><div class="city-vital-fill" id="cityXPFill"></div></div></div></div>
 <div class="city-title"><h1>ЭШГАРД</h1><span>Безопасная зона</span></div>
 <div class="city-menu"><button id="cityBag" type="button" title="Инвентарь" aria-label="Инвентарь"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h22l-2 15H7L5 12Z"/><path d="M10 12V9a6 6 0 0 1 12 0v3"/><path d="M12 19h8M16 16v6"/></svg></button><button id="citySkills" type="button" title="Умения" aria-label="Умения"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h9c3 0 5 2 5 5v17c-2-2-4-3-7-3H6zM20 11c1-3 3-5 6-5v19c-3 0-5 1-6 3M11 12l2 4 4 1-4 2-2 4-1-4-3-2 3-1z"/></svg></button><button id="cityQuests" type="button" title="Задания" aria-label="Журнал заданий"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h16v24H8zM12 10h8m-8 5h8m-8 5h5M4 9v4m0 5v4"/></svg></button><button id="cityDetails" type="button" title="Герой" aria-label="Герой"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l8 3v8c0 6-4 10-8 13-4-3-8-7-8-13V7l8-3Z"/><path d="M16 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM10 23c1-3 3-4 6-4s5 1 6 4"/></svg></button><button hidden style="display:none!important" id="cityReplay" type="button">Пролог</button><button id="cityExit" type="button" title="Выход" aria-label="Выход"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="#e7c88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10"/><path d="M12 16h15m-6-6 6 6-6 6"/><path d="M17 9V7"/></svg></button></div>
 </div>
@@ -241,5 +241,18 @@
  panel.append(toggle);
 })();
 </script>
+
+<style id="ashrealm-mobile-profile-compact">
+#cityMobileLevel{display:none}
+@media(max-width:650px) and (orientation:portrait){
+ #city .city-profile{flex:0 0 auto;width:clamp(135px,39vw,172px);max-width:42vw;min-width:0;padding:7px 8px;border-radius:9px}
+ #city .city-profile #cityHeroName,#city .city-profile #cityHeroClass,#city .city-profile #cityGold{display:none}
+ #city .city-profile #cityMobileLevel{display:block;margin:0 0 3px;font:600 12px/1.2 system-ui;color:#f1d49b}
+ #city .city-profile #cityPower{display:block;margin:0 0 5px!important;font:700 12px/1.2 system-ui;color:#f2ce85}
+ #city .city-profile .city-vitals{gap:3px;margin:0}
+ #city .city-profile .city-vital{min-height:16px;padding:0 4px;border-radius:4px}
+ #city .city-profile .city-vital span,#city .city-profile .city-vital strong{font-size:9px;line-height:1.2}
+}
+</style>
 </body></html>
 
