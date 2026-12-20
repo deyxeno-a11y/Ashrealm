@@ -216,7 +216,8 @@ function step(dt){if(pendingAscension())return;
  for(const f of fx)if(f.type==='nova')for(const m of mobs)if(!f.hit.has(m)&&dist(m)<f.r*(time-f.t)/f.d){m.frozen=Math.max(m.frozen||0,time+(specialization()===1?2:1.55));damage(m,85*boost(2),f.color,true);f.hit.add(m)}
  for(const f of fx)if(f.type==='burn'){while(f.ticks<4&&time>=f.t+f.ticks+1){f.ticks++;for(const m of mobs)if(dist(m,f)<f.r)damage(m,f.power,f.color,true)}}
  receive();
- floor3Bounds(hero);for(const m of mobs)floor3Bounds(m);
+ if(floor3()){hero.x=clamp(hero.x,-W/S*.5+12,W/S*.5-12);hero.y=clamp(hero.y,(H*350/650-Y)/S,(H*.97-Y)/S);}
+ for(const m of mobs)floor3Bounds(m);
  fx=fx.filter(f=>time<f.t+f.d);mobs=mobs.filter(m=>m.hp>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.l-=dt}
  sparks=sparks.filter(p=>p.l>0);
