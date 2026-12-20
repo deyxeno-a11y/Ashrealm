@@ -3,13 +3,13 @@ import {equipment,icon,gear,gearStats,equip,canEquip,delta,breakthrough,qualityP
 const ACCOUNT_RPC='https://nizbpetjrupbiguovhnn.supabase.co/rest/v1/rpc/';
 const ACCOUNT_KEY='sb_publishable_IZyQwP0YNjK74C90I0kx2A_rsrmaORI';
 import {attributes,showSheet,setCharacterPortraitFactory,setCharacterEquipmentProvider,setCharacterNicknameProvider,combatPower} from './attributes.js?v=hud4';
-import {startCity} from './city.js?v=20261220-elira-battle1';
+import {startCity} from './city.js?v=20261220-storychapters1';
 import {startCinematic} from './prologue.js?v=20261220-cinema1';
-import mage from './mage.js?v=20261220-alertstack4';
-import archer from './archer.js?v=20261220-alertstack4';
-import warrior from './warrior.js?v=20261220-alertstack4';
+import mage from './mage.js?v=20261220-storychapters1';
+import archer from './archer.js?v=20261220-storychapters1';
+import warrior from './warrior.js?v=20261220-storychapters1';
 import necromancerPortrait from './necromancer.js?v=20261220-walk1';
-import necromancerArena from './necromancer-arena.js?v=20261220-alertstack4';
+import necromancerArena from './necromancer-arena.js?v=20261220-storychapters1';
 const $=id=>document.getElementById(id),classes={mage,archer,warrior,necromancer:necromancerArena},portraitsByClass={mage,archer,warrior,necromancer:necromancerPortrait};
 const labels={mage:'Маг',archer:'Лучник',warrior:'Воин',necromancer:'Некромант'};
 const specs={mage:'Цепная молния  ·  Три метеора  ·  Стужа',archer:'Веер стрел  ·  Дождь стрел  ·  Пробой',warrior:'Вихрь клинков  ·  Раскол земли  ·  Берсерк',necromancer:'Призыв скелетов  ·  Взрыв трупов  ·  Проклятие смерти  ·  Костяной голем'};
