@@ -115,11 +115,29 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  function approach(p,kind){
   if(kind==='guide'){move(p.x-76,p.y+39,()=>showDialogue('guide'))}
-  else if(kind==='alchemist')move(p.x+65,p.y+40,()=>showDialogue('alchemist'));else move(p.x,p.y+23,()=>showDialogue('gate'));
+  else if(kind==='alchemist')move(p.x+65,p.y+40,()=>showDialogue('alchemist'));
+  else if(kind==='guardLeft'||kind==='guardRight')move(p.x,p.y+100,()=>showDialogue(kind));
+  else move(p.x,p.y+23,()=>showDialogue('gate'));
  }
  function showDialogue(kind){
   dialogue=kind;
-  if(kind==='guide'){
+  el('trialChain')?.remove();
+  if(kind==='guardLeft'||kind==='guardRight'){
+   const left=kind==='guardLeft';
+   const lines=left?[
+    'Остановись, путник. Перед тобой Врата ада. Когда-то они были дорогой между мирами, пока Затмение не разорвало древнюю Печать.',
+    'Из разлома хлынули создания, которых не знали даже старейшие летописи. Хранители Эшгарда отдали свои жизни, чтобы удержать врата закрытыми.',
+    'Теперь Печать слабеет. Каждый, кто проходит сквозь врата, приближает нас либо к спасению, либо к новой катастрофе. Помни об этом.'
+   ]:[
+    'Будь осторожен, воин. За этими вратами не существует безопасных дорог. Даже тишина там может быть ловушкой.',
+    'Не полагайся только на силу. Проверь снаряжение, подготовь умения и не забывай возвращаться в Эшгард, когда раны станут слишком глубокими.',
+    'Если увидишь свет, похожий на нашу Печать, не спеши к нему. Тьма умеет подражать надежде. Пусть твой путь приведёт тебя обратно.'
+   ];
+   let page=0;
+   el('cityDialogName').textContent=left?'Страж врат · Летописец':'Страж врат · Дозорный';
+   const next=()=>{el('cityDialogText').textContent=lines[page];el('cityDialogAction').textContent=page===lines.length-1?'Завершить разговор':'Далее · '+(page+1)+'/'+lines.length;el('cityDialogAction').onclick=()=>{if(page===lines.length-1)closeDialogue();else{page++;next()}}};
+   next();
+  }else if(kind==='guide'){
    metGuide=true;
    el('trialChain')?.remove();
    el('cityDialogName').textContent='Элира · Хранительница';
@@ -195,7 +213,9 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   }
   el('cityDialog').hidden=false;
  }
- function nearestInteraction(x,y){if(Math.hypot(x-alchemist.x,y-(alchemist.y-65))<95){approach(alchemist,'alchemist');return true}
+ function nearestInteraction(x,y){
+  for(const g of gateGuards){if(Math.hypot(x-g.x,y-(g.y-65))<66){approach(g,g.side<0?'guardLeft':'guardRight');return true}}
+  if(Math.hypot(x-alchemist.x,y-(alchemist.y-65))<95){approach(alchemist,'alchemist');return true}
   if(Math.hypot(x-guide.x,y-(guide.y-65))<100){approach(guide,'guide');return true}
   if(Math.abs(x-gate.x)<145&&y<385){approach(gate,'gate');return true}
   return false;
@@ -211,7 +231,9 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','ц','ф','ы','в'].includes(k)){e.preventDefault();keys.add(k)}
   if(k==='e'||k==='у'){
    e.preventDefault();
-   if(Math.hypot(hero.x-guide.x,hero.y-guide.y)<140)approach(guide,'guide');
+   const nearGuard=gateGuards.find(g=>Math.hypot(hero.x-g.x,hero.y-g.y)<155);
+   if(nearGuard)approach(nearGuard,nearGuard.side<0?'guardLeft':'guardRight');
+   else if(Math.hypot(hero.x-guide.x,hero.y-guide.y)<140)approach(guide,'guide');
    else if(Math.hypot(hero.x-alchemist.x,hero.y-alchemist.y)<140)approach(alchemist,'alchemist');else if(Math.hypot(hero.x-gate.x,hero.y-gate.y)<120)approach(gate,'gate');
   }
  }
