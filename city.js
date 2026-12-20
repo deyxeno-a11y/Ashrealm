@@ -99,6 +99,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
   };
   d.append(h,intro,tabs,list,close);document.body.append(d);
   d.addEventListener('close',()=>d.remove(),{once:true});
+  if(tutorialStep===9)activeTab=1;
   render();d.showModal();
  }
  el('citySkills').onclick=openCitySkills;
@@ -165,7 +166,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  }
  function refreshPointer(){
   if(stopped)return;
-  const target=tutorialStep===1?'cityDetails':tutorialStep===2?'cityBag':tutorialStep===6||tutorialStep===7?'citySkills':null;
+  const target=tutorialStep===1?'cityDetails':tutorialStep===2?'cityBag':tutorialStep===6||tutorialStep===7||tutorialStep===9?'citySkills':null;
   if(el('citySkillDialog')?.open||el('sheet')?.open||!el('bagOverlay')?.hidden){pointTo(null);return}
   pointTo(target);
  }
