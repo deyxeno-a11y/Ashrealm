@@ -23,7 +23,6 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  const marketLessonKey='ash.market.lesson.v1.'+encodeURIComponent(nickname)+'-'+id;
  const marketLessonDone=()=>localStorage.getItem(marketLessonKey)==='complete';
  const marketLessonStage=()=>localStorage.getItem(marketLessonKey)||'new';
- const chapterFinalKey=tutorialKey+'.chapter5.final';
  const storyFinished=()=>tutorialStep===14&&localStorage.getItem(chapterFinalKey)==='complete';
  function grantAlchemyQuestItems(){
   const key='ash.alchemy.quest.v1.'+String(nickname).toLowerCase()+'.'+id;
@@ -145,6 +144,7 @@ export function startCity({id,label,nickname,state,classes,onFight,onExit,onRepl
  // Start alerts only after tutorialStep and all city state are initialized.
 
  const tutorialKey='ash.elira.tutorial.v1.'+encodeURIComponent(nickname)+'-'+id;
+ const chapterFinalKey=tutorialKey+'.chapter5.final';
  let tutorialStep=0;
  const battleQuestKey=tutorialKey+'.battle';
  cityAlertTimer=setInterval(()=>{try{updateCityAlerts()}catch(error){console.warn('City alerts:',error)}},1300);
