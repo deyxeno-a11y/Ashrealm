@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ashrealm — лаборатория 2D-стилей</title><style>*{box-sizing:border-box}body{margin:0;background:#0d121b;color:#f0e7d8;font:15px system-ui}header{padding:24px max(16px,calc((100vw - 1160px)/2));background:linear-gradient(120deg,#202a35,#11141d);border-bottom:1px solid #776248}h1{font:700 28px Georgia;margin:0 0 7px;color:#f3d3a3}p{color:#bcb5ac;line-height:1.5;margin:7px 0}.grid{max-width:1160px;margin:22px auto;padding:0 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:#19212b;border:1px solid #4a4b4b;border-radius:15px;overflow:hidden;transition:.2s}.card.chosen{border-color:#f4b36b;box-shadow:0 0 0 2px #a66a36}.stage{position:relative;aspect-ratio:1.08;background:#20272c}.stage canvas{width:100%;height:100%;display:block}.name{font:700 19px Georgia;color:#e9c89b}.info{padding:14px}.info p{font-size:13px;min-height:58px}.info button{width:100%;padding:11px;border:1px solid #ad895a;background:#2a3540;color:#fff1dc;border-radius:9px;font-weight:700;cursor:pointer}.chosen button{background:#8a5a32}.toolbar{max-width:1160px;margin:18px auto 0;padding:0 14px;display:flex;flex-wrap:wrap;gap:9px;align-items:center}.toolbar button{padding:9px 14px;border:1px solid #76644e;border-radius:8px;background:#28313d;color:#f0e3d1;cursor:pointer}.result{max-width:1160px;margin:10px auto 30px;padding:15px;background:#20252e;border-radius:10px;border:1px solid #50483d}.sub{font-size:12px;color:#c6b7a2}.chip{display:inline-block;border-radius:5px;background:#57452e;padding:2px 7px;font-size:11px;color:#f5dab1;margin-left:6px}@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.grid{grid-template-columns:1fr}header{padding:17px}h1{font-size:24px}.info p{min-height:0}}</style></head><body><header><h1>ASHREALM · Лаборатория графики</h1><p>Шесть собственных 2D-подходов без покупных моделей и чужих изображений. Каждый персонаж шагает на месте. Сравни силуэт, анимацию и атмосферу — это технические наброски, не финальные арты.</p><span class="sub">Нажми «Выбрать стиль» под понравившимся вариантом. Выбор сохраняется в этом браузере.</span></header><div class="toolbar"><button id="toggle">Ⅱ Остановить анимацию</button><button id="bg">◐ Сменить фон</button><span class="sub">Анимация: шаги, руки, плащ и лёгкое покачивание.</span></div><main id="grid" class="grid"></main><div class="result" id="result">Стиль пока не выбран.</div><script>
+const styles=[
+['Пиксель-арт','Крупные пиксели, чёткий силуэт, легко создавать много врагов и кадров.','pixel'],
+['Рисованный 2D','Контурная иллюстрация, выразительные формы и яркие цвета.','ink'],
+['Полуреалистичный 2D','Человеческие пропорции, мягкие тени, детальная одежда.','paint'],
+['Силуэтный 2D','Тёмный герой на атмосферном фоне, эффектное освещение.','shadow'],
+['Бумажная кукла','Раздельные части тела, удобная смена брони и анимаций.','puppet'],
+['Изометрический 2D','Персонаж под углом для игры с видом сверху; удобно для коридоров.','iso']];
+const grid=document.getElementById('grid');let selected=localStorage.getItem('ash-style-choice')||'',playing=true,light=false;
+for(const [i,s] of styles.entries()){const card=document.createElement('article');card.className='card';card.dataset.kind=s[2];card.innerHTML='<div class="stage"><canvas width="360" height="340"></canvas></div><div class="info"><div class="name">'+s[0]+'</div><p>'+s[1]+'</p><button>Выбрать стиль</button></div>';card.querySelector('button').onclick=()=>{selected=s[2];localStorage.setItem('ash-style-choice',selected);updateChoice()};grid.append(card)}
+function updateChoice(){for(const el of grid.children){const yes=el.dataset.kind===selected;el.classList.toggle('chosen',yes);el.querySelector('button').textContent=yes?'✓ Выбран':'Выбрать стиль'}const s=styles.find(x=>x[2]===selected);document.getElementById('result').textContent=s?'Твой выбор: '+s[0]+'. Это сохранено только в браузере; игра пока не изменена.':'Стиль пока не выбран.'}updateChoice();
+document.getElementById('toggle').onclick=()=>{playing=!playing;this.textContent='';document.getElementById('toggle').textContent=playing?'Ⅱ Остановить анимацию':'▶ Запустить анимацию'};document.getElementById('bg').onclick=()=>light=!light;
+function poly(c,pts,fill,stroke,w=2){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
+function limb(c,x,y,angle,length,wide,color,outline){c.save();c.translate(x,y);c.rotate(angle);c.fillStyle=color;c.strokeStyle=outline;c.lineWidth=2;c.beginPath();c.roundRect(-wide/2,0,wide,length,wide/2);c.fill();c.stroke();c.restore()}
+function draw(canvas,kind,t){const c=canvas.getContext('2d');const w=360,h=340;c.clearRect(0,0,w,h);let bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,light?'#4d5c64':'#111e2b');bg.addColorStop(1,light?'#b3a18b':'#344036');c.fillStyle=bg;c.fillRect(0,0,w,h);
+c.fillStyle=light?'#7c8175':'#253c43';for(let j=0;j<6;j++){const x=j*83-30;c.fillRect(x,120+j%3*17,40,180);c.fillRect(x-9,120+j%3*17,58,11)}
+c.fillStyle=light?'#8a8b80':'#34413c';c.fillRect(0,282,360,58);c.strokeStyle='#8b806c66';for(let i=0;i<10;i++){c.beginPath();c.moveTo(i*44,282);c.lineTo(i*44-28,340);c.stroke()}
+const phase=Math.sin(t*6),phase2=Math.cos(t*6),bounce=Math.abs(phase)*3;
+c.save();c.translate(180,271-bounce);if(kind==='iso'){c.transform(.82,.13,-.32,.88,0,0)}if(kind==='pixel'){c.translate(0,0);c.imageSmoothingEnabled=false}
+const dark=kind==='shadow',pixel=kind==='pixel',puppet=kind==='puppet',paint=kind==='paint',outline=dark?'#9ec7cf':pixel?'#101620':paint?'#3b3539':'#181d28',coat=dark?'#101c2b':pixel?'#5a3453':paint?'#634050':puppet?'#48677a':'#514469',metal=dark?'#233e4a':paint?'#a79b87':'#b3a58b',skin=dark?'#19333f':paint?'#c59d82':'#e0b18b';
+c.fillStyle='#0008';c.beginPath();c.ellipse(0,5,43,11,0,0,Math.PI*2);c.fill();
+if(pixel){c.translate(-6,0);c.scale(1.16,1.16)}
+// Back cape, with visible swaying edge.
+poly(c,[[-26,-102],[-36+phase*4,-33],[-23+phase*6,-12],[28+phase*4,-14],[31,-102]],coat,outline,2);
+limb(c,-12,-64,phase*.35,62,15,metal,outline);limb(c,12,-64,-phase*.35,62,15,metal,outline);
+poly(c,[[-24,-114],[23,-114],[21,-65],[0,-55],[-22,-65]],coat,outline,2);
+poly(c,[[-24,-114],[-13,-122],[13,-122],[24,-114],[14,-99],[-14,-99]],metal,outline,2);
+limb(c,-25,-111,-phase*.4+.18,49,13,coat,outline);limb(c,25,-111,phase*.4-.2,49,13,coat,outline);
+poly(c,[[-11,-141],[11,-141],[11,-119],[-11,-119]],skin,outline,2);
+c.fillStyle=skin;c.strokeStyle=outline;c.lineWidth=2;c.beginPath();c.ellipse(0,-151,17,23,0,0,Math.PI*2);c.fill();c.stroke();
+poly(c,[[-19,-153],[-14,-176],[0,-186],[17,-174],[21,-153],[8,-160],[-10,-160]],coat,outline,2);
+c.fillStyle=dark?'#83c3d5':'#322a30';c.fillRect(-9,-151,5,2);c.fillRect(6,-151,5,2);
+c.strokeStyle='#c59e68';c.lineWidth=5;c.beginPath();c.moveTo(37,-91);c.lineTo(40,-185);c.stroke();c.fillStyle='#e9af6c';c.beginPath();c.arc(40,-188,7+Math.sin(t*4)*1.3,0,Math.PI*2);c.fill();
+if(puppet){for(const [x,y] of [[-25,-111],[25,-111],[-12,-64],[12,-64]]){c.fillStyle='#f4cf8c';c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill()}}
+if(paint){let glow=c.createRadialGradient(40,-185,2,40,-185,38);glow.addColorStop(0,'#f4b96380');glow.addColorStop(1,'#f4b96300');c.fillStyle=glow;c.beginPath();c.arc(40,-185,38,0,Math.PI*2);c.fill();c.fillStyle='#ffffff24';c.fillRect(-17,-112,8,43)}
+if(pixel){const pixels=[[ -18,-145,8,6],[11,-145,8,6],[-23,-112,7,9],[19,-105,9,9],[-15,-75,8,8],[8,-75,8,8]];for(const [x,y,w,h] of pixels){c.fillStyle='#dfbba1';c.fillRect(x,y,w,h)}}
+if(kind==='ink'){c.strokeStyle='#ebbb81';c.lineWidth=3;c.beginPath();c.moveTo(-25,-118);c.lineTo(-30,-80);c.moveTo(20,-116);c.lineTo(29,-87);c.stroke()}
+c.restore();
+c.fillStyle='#f1d3a3';c.font='12px system-ui';c.fillText('Анимация ходьбы · собственная геометрия',12,326)}
+let tick=0;function frame(ms){if(playing)tick=ms/1000;for(const card of grid.children)draw(card.querySelector('canvas'),card.dataset.kind,tick);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></body></html>
